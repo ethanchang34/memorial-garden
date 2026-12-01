@@ -162,6 +162,7 @@ On https://memorial-garden-2ub.pages.dev unless noted:
 ### Reminders
 
 - `pnpm-workspace.yaml` ignores audit advisory GHSA-fc5q-39xc-vjpf (picomatch ReDoS, no patched version yet; only reached through `@sentry/cloudflare` → `vite` at build time, not in the Worker bundle). Remove the `auditConfig` entry once picomatch ships a fix.
+- `pnpm-workspace.yaml` overrides `miniflare>ws` to `^8.23.0` for audit advisory GHSA-37g9-w4hg-h9qr (ws memory exhaustion; every miniflare release still pins ws 8.21.0). miniflare only runs inside wrangler for local API development and deploys, not in the Worker or the website. Remove the override once a miniflare release depends on ws 8.23.0 or later.
 - When adding Turnstile, Stripe, or Cloudflare Web Analytics, extend the CSP in `apps/web/public/_headers`.
 - R2 (M1) needs a card on file; the $5 billing alert is already set under Notifications.
 - At launch, publish the Google OAuth app, add the production domain to Supabase's redirect URLs, and remove `X-Robots-Tag: noindex` from `apps/web/public/_headers` (see the NAMING.md rename checklist).
