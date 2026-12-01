@@ -39,7 +39,7 @@ export function DrawerContent({ side, className, children, ...props }: DrawerCon
         />
         {children}
         <DialogPrimitive.Close
-          className="size-touch text-muted-foreground focus-visible:outline-ring can-hover:hover:bg-accent can-hover:hover:text-foreground absolute top-3 right-3 grid place-items-center rounded-full transition-colors focus-visible:outline-3 focus-visible:outline-offset-3"
+          className="size-touch text-muted-foreground focus-visible:outline-ring can-hover:hover:bg-accent can-hover:hover:text-foreground press absolute top-3 right-3 grid place-items-center rounded-full transition-[background-color,color,scale] duration-150 focus-visible:outline-3 focus-visible:outline-offset-3"
           aria-label={t('common.close')}
         >
           <X className="size-5" aria-hidden="true" />

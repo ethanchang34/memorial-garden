@@ -89,7 +89,7 @@ function MemorialView({ memorial }: { memorial: Memorial }) {
 
   useEffect(() => {
     if (wipeFrom === null) return undefined;
-    const timer = window.setTimeout(() => setWipeFrom(null), 1600);
+    const timer = window.setTimeout(() => setWipeFrom(null), 2200);
     return () => window.clearTimeout(timer);
   }, [wipeFrom]);
 
@@ -197,7 +197,7 @@ function MemorialView({ memorial }: { memorial: Memorial }) {
           dates={format.lifespan(memorial.born, memorial.died)}
           label={t('memorial.page.gardenLabel', { name: memorial.fullName })}
           candlesLit={candleState.lit}
-          justLit={light.isSuccess}
+          justLit={light.isPending || light.isSuccess}
           flowers={flowerState.types}
           justPlaced={placeFlower.isPending || placeFlower.isSuccess}
           incenseLit={incenseState.lit}

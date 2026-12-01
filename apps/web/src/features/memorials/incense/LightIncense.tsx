@@ -45,6 +45,7 @@ export function LightIncense({ name, state, pending, onLight }: LightIncenseProp
           showFlash(done ? t('memorial.incense.dailyLimit') : t('memorial.incense.hold'))
         }
         data-incense-button=""
+        data-ack={flash === t('memorial.incense.dailyLimit') || undefined}
       >
         <svg viewBox="0 0 64 64" className="size-14 -rotate-90" aria-hidden="true">
           <circle

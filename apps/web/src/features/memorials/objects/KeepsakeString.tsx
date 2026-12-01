@@ -7,8 +7,9 @@ import { cn } from '@/lib/utils';
 
 const MIN_CELL_PX = 248;
 const MAX_PER_VIEW = 5;
+const OPENING_MS = 900;
 
-export type StringItem = { key: string; node: ReactNode };
+export type StringItem = { key: string; node: ReactNode; arriving?: boolean };
 
 type KeepsakeStringProps = {
   open: boolean;
@@ -60,7 +61,8 @@ function Clothespin() {
     <svg
       aria-hidden="true"
       viewBox="0 0 10 24"
-      className="pointer-events-none absolute top-1.5 left-1/2 z-10 h-6 w-2.5 -translate-x-1/2"
+      className="keepsake-pin pointer-events-none absolute top-1.5 left-1/2 z-10 h-6 w-2.5 -translate-x-1/2"
+      data-clothespin=""
     >
       <rect x="0.5" y="0.5" width="9" height="23" rx="2" className="fill-wood stroke-gold-deep" />
       <line x1="5" y1="2" x2="5" y2="22" className="stroke-gold-deep" strokeWidth="0.8" />
@@ -98,12 +100,50 @@ export function KeepsakeString({
       ? t('pager.item', { index: first, total: items.length })
       : t('pager.range', { from: first, to: last, total: items.length });
   const firstReset = useRef(true);
+  const motion = useRef({ left: 0, time: 0, settle: 0, readyAt: 0 });
+  const [tugged, setTugged] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (tugged === null) return undefined;
+    const timer = window.setTimeout(() => setTugged(null), 500);
+    return () => window.clearTimeout(timer);
+  }, [tugged]);
+
+  useEffect(() => () => window.clearTimeout(motion.current.settle), []);
+
+  function swing(degrees: number) {
+    if (!track) return;
+    track.style.setProperty('--swing', `${degrees.toFixed(2)}deg`);
+    window.clearTimeout(motion.current.settle);
+    motion.current.settle = window.setTimeout(() => track.style.setProperty('--swing', '0deg'), 90);
+  }
+
+  function atEdge(direction: 1 | -1) {
+    if (!track) return false;
+    const end = track.scrollWidth - track.clientWidth;
+    return direction > 0 ? track.scrollLeft >= end - 2 : track.scrollLeft <= 2;
+  }
+
+  function bump(direction: 1 | -1) {
+    if (!track || prefersReducedMotion()) return;
+    track.animate(
+      [
+        { translate: '0px' },
+        { translate: `${-direction * 18}px`, offset: 0.3 },
+        { translate: '0px' },
+      ],
+      { duration: 480, easing: 'ease-out' },
+    );
+    swing(-direction * 5);
+  }
 
   useEffect(() => {
     if (!track) return undefined;
     const measure = () =>
       setPerView(Math.min(MAX_PER_VIEW, Math.max(1, Math.floor(track.clientWidth / MIN_CELL_PX))));
     measure();
+    motion.current.readyAt = performance.now() + OPENING_MS;
+    motion.current.left = track.scrollLeft;
     const observer = new ResizeObserver(measure);
     observer.observe(track);
     return () => observer.disconnect();
@@ -120,15 +160,36 @@ export function KeepsakeString({
   function sync() {
     if (!track || track.clientWidth === 0) return;
     setPosition(Math.round((track.scrollLeft * perView) / track.clientWidth));
+    const now = performance.now();
+    const last = motion.current;
+    const elapsed = now - last.time;
+    const moved = track.scrollLeft - last.left;
+    last.left = track.scrollLeft;
+    last.time = now;
+    if (now < last.readyAt || elapsed > 200 || Math.abs(moved) < 2 || prefersReducedMotion())
+      return;
+    const velocity = moved / Math.max(16, elapsed);
+    swing(Math.max(-7, Math.min(7, -velocity * 4)));
   }
 
   function step(direction: 1 | -1) {
     if (!track) return;
+    if (atEdge(direction)) {
+      bump(direction);
+      return;
+    }
     track.scrollBy({
       left: (direction * track.clientWidth) / perView,
       behavior: prefersReducedMotion() ? 'auto' : 'smooth',
     });
   }
+
+  const edgeRef = useRef(atEdge);
+  const bumpRef = useRef(bump);
+  useEffect(() => {
+    edgeRef.current = atEdge;
+    bumpRef.current = bump;
+  });
 
   useEffect(() => {
     if (!track) return undefined;
@@ -148,12 +209,17 @@ export function KeepsakeString({
       if (Math.sign(event.deltaY) !== Math.sign(pending)) pending = 0;
       pending += event.deltaY;
       if (Math.abs(pending) < 30) return;
-      track.scrollBy({
-        left: (Math.sign(pending) * track.clientWidth) / Math.max(1, perView),
-        behavior: prefersReducedMotion() ? 'auto' : 'smooth',
-      });
+      const direction = pending > 0 ? 1 : -1;
       pending = 0;
       lockedUntil = now + 260;
+      if (edgeRef.current(direction)) {
+        bumpRef.current(direction);
+        return;
+      }
+      track.scrollBy({
+        left: (direction * track.clientWidth) / Math.max(1, perView),
+        behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+      });
     };
     track.addEventListener('wheel', onWheel, { passive: false });
     return () => track.removeEventListener('wheel', onWheel);
@@ -210,7 +276,7 @@ export function KeepsakeString({
               </DialogPrimitive.Title>
               {action ? <div className="ml-auto shrink-0">{action}</div> : null}
               <DialogPrimitive.Close
-                className="size-touch bg-card/90 text-foreground focus-visible:outline-ring can-hover:hover:bg-card grid shrink-0 place-items-center rounded-full shadow-sm transition-colors focus-visible:outline-3 focus-visible:outline-offset-3"
+                className="size-touch bg-card/90 text-foreground focus-visible:outline-ring can-hover:hover:bg-card press grid shrink-0 place-items-center rounded-full shadow-sm transition-[background-color,scale] duration-150 focus-visible:outline-3 focus-visible:outline-offset-3"
                 aria-label={t('common.close')}
               >
                 <X className="size-5" aria-hidden="true" />
@@ -228,7 +294,13 @@ export function KeepsakeString({
                 {items.map((item, index) => (
                   <li
                     key={item.key}
-                    className="keepsake-follow relative w-[calc(100%/var(--per-view))] shrink-0 snap-start px-3 pt-5 pb-6"
+                    className={cn(
+                      'relative w-[calc(100%/var(--per-view))] shrink-0 snap-start px-3 pt-5 pb-6',
+                      !item.arriving && 'keepsake-follow',
+                    )}
+                    data-tugged={tugged === item.key || undefined}
+                    data-arriving={item.arriving || undefined}
+                    onClick={() => setTugged(item.key)}
                     style={
                       {
                         animationDelay: `${Math.min(index, 6) * 70}ms`,
@@ -239,10 +311,12 @@ export function KeepsakeString({
                     <Twine />
                     <Clothespin />
                     <div
-                      className="keepsake-sway relative mx-auto w-full max-w-[min(17rem,82vw)]"
+                      className="keepsake-sway keepsake-swing relative mx-auto w-full max-w-[min(17rem,82vw)]"
                       style={{ animationDelay: `${-((index * 1.7) % 5.5)}s` }}
                     >
-                      {item.node}
+                      <div className={item.arriving ? 'keepsake-arrive' : undefined}>
+                        {item.node}
+                      </div>
                     </div>
                   </li>
                 ))}

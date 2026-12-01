@@ -1,3 +1,4 @@
+import { useEffect, useMemo, useState } from 'react';
 import type { FlowerType } from '@/core/flowers';
 import { mixHex } from '@/core/timeOfDay';
 import {
@@ -39,10 +40,34 @@ type FlowerVasesProps = {
 };
 
 export function FlowerVases({ types, justPlaced, p, id }: FlowerVasesProps) {
-  const stems = bouquet(types);
-  const newest = justPlaced ? stems.length - 1 : -1;
+  const stems = useMemo(() => bouquet(types), [types]);
+  const [previous, setPrevious] = useState(stems);
+  const [arrived, setArrived] = useState<string | null>(null);
+  const [leaving, setLeaving] = useState<Stem | null>(null);
+  if (previous !== stems) {
+    setPrevious(stems);
+    const before = new Set(previous.map((stem) => stem.key));
+    const after = new Set(stems.map((stem) => stem.key));
+    const added = stems.filter((stem) => !before.has(stem.key));
+    const removed = previous.filter((stem) => !after.has(stem.key));
+    if (added.length === 1 && removed.length === 0) setArrived(added[0]!.key);
+    if (removed.length === 1 && added.length === 0) {
+      setLeaving(removed[0]!);
+      if (removed[0]!.key === arrived) setArrived(null);
+    }
+  }
+
+  useEffect(() => {
+    if (!leaving) return undefined;
+    const timer = window.setTimeout(() => setLeaving(null), 800);
+    return () => window.clearTimeout(timer);
+  }, [leaving]);
+
+  const newKey = justPlaced ? arrived : null;
+  const wobbleVase = stems.find((stem) => stem.key === newKey)?.vase ?? leaving?.vase ?? null;
   const lit = (hex: string) => sceneLit(hex, p);
   const url = (key: string) => `url(#${id(key)})`;
+  const shown = shownVases(stems.length + (leaving ? 1 : 0));
 
   return (
     <g aria-hidden="true" data-slot="vase" data-flowers={stems.length}>
@@ -58,7 +83,7 @@ export function FlowerVases({ types, justPlaced, p, id }: FlowerVasesProps) {
           <feComposite in2="SourceGraphic" operator="in" />
         </filter>
       </defs>
-      {shownVases(stems.length).map((slot) => (
+      {shown.map((slot) => (
         <g
           key={slot.index}
           transform={vaseTransform(slot)}
@@ -73,29 +98,46 @@ export function FlowerVases({ types, justPlaced, p, id }: FlowerVasesProps) {
             fill={p.shadow}
             opacity="0.2"
           />
-          <path d={VASE.body} fill={url('vase-clay')} />
-          <path d={VASE.body} fill={p.clay} filter={url('vase-grain')} />
-          <ellipse
-            cx={VASE_ORIGIN.x}
-            cy={VASE.rimY}
-            rx={VASE.rimRx}
-            ry={VASE.rimRy + 3}
-            fill={mixHex(p.clay, p.clayShade, 0.15)}
-          />
-          <ellipse
-            cx={VASE_ORIGIN.x}
-            cy={VASE.rimY + 1}
-            rx="13"
-            ry="2.5"
-            fill={mixHex(p.clayShade, p.shadow, 0.4)}
-          />
-          {stems
-            .map((stem, index) => ({ stem, index }))
-            .filter(({ stem }) => stem.vase === slot.index)
-            .map(({ stem, index }) => (
-              <Flower key={stem.key} stem={stem} isNew={index === newest} lit={lit} />
-            ))}
-          <path d={LIP} fill={mixHex(p.clay, p.clayShade, 0.15)} />
+          <g
+            className={
+              slot.index !== wobbleVase
+                ? undefined
+                : newKey !== null && stems.some((stem) => stem.key === newKey)
+                  ? 'garden-vase-wobble'
+                  : 'garden-vase-wobble-out'
+            }
+          >
+            <path d={VASE.body} fill={url('vase-clay')} />
+            <path d={VASE.body} fill={p.clay} filter={url('vase-grain')} />
+            <ellipse
+              cx={VASE_ORIGIN.x}
+              cy={VASE.rimY}
+              rx={VASE.rimRx}
+              ry={VASE.rimRy + 3}
+              fill={mixHex(p.clay, p.clayShade, 0.15)}
+            />
+            <ellipse
+              cx={VASE_ORIGIN.x}
+              cy={VASE.rimY + 1}
+              rx="13"
+              ry="2.5"
+              fill={mixHex(p.clayShade, p.shadow, 0.4)}
+            />
+            {stems
+              .filter((stem) => stem.vase === slot.index)
+              .map((stem) => (
+                <Flower
+                  key={stem.key}
+                  stem={stem}
+                  motion={stem.key === newKey ? 'arrive' : undefined}
+                  lit={lit}
+                />
+              ))}
+            {leaving && leaving.vase === slot.index ? (
+              <Flower key={`leaving-${leaving.key}`} stem={leaving} motion="leave" lit={lit} />
+            ) : null}
+            <path d={LIP} fill={mixHex(p.clay, p.clayShade, 0.15)} />
+          </g>
         </g>
       ))}
     </g>
@@ -104,11 +146,11 @@ export function FlowerVases({ types, justPlaced, p, id }: FlowerVasesProps) {
 
 function Flower({
   stem,
-  isNew,
+  motion,
   lit,
 }: {
   stem: Stem;
-  isNew: boolean;
+  motion?: 'arrive' | 'leave';
   lit: (hex: string) => string;
 }) {
   const [bx, by] = stem.base;
@@ -120,7 +162,17 @@ function Flower({
   );
 
   return (
-    <g className={isNew ? 'garden-flower-new' : undefined} data-flower={stem.type}>
+    <g
+      className={
+        motion === 'arrive'
+          ? 'garden-flower-new'
+          : motion === 'leave'
+            ? 'garden-flower-leave'
+            : undefined
+      }
+      data-flower={motion === 'leave' ? undefined : stem.type}
+      data-leaving={motion === 'leave' || undefined}
+    >
       {anchor}
       <g className="garden-flower-sway" style={{ animationDuration: `${stem.sway}s` }}>
         {anchor}

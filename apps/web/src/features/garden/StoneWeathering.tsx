@@ -33,6 +33,11 @@ export function StoneWeathering({ level, seed, wiping, stonePath, p, id }: Stone
           <stop offset="0.55" stopColor={p.grime} stopOpacity="0.25" />
           <stop offset="1" stopColor={p.grime} stopOpacity="0.8" />
         </linearGradient>
+        <linearGradient id={id('gleam')} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor={p.wax} stopOpacity="0" />
+          <stop offset="0.5" stopColor={p.wax} stopOpacity="0.55" />
+          <stop offset="1" stopColor={p.wax} stopOpacity="0" />
+        </linearGradient>
       </defs>
       <g clipPath={`url(#${id('stone-clip')})`} className={wiping ? 'garden-moss-wipe' : undefined}>
         <rect
@@ -103,6 +108,19 @@ export function StoneWeathering({ level, seed, wiping, stonePath, p, id }: Stone
             ))}
           </g>
         ))}
+      {wiping ? (
+        <g clipPath={`url(#${id('stone-clip')})`}>
+          <rect
+            className="garden-gleam"
+            x={STONE.left - 90}
+            y={STONE.top}
+            width="70"
+            height={STONE.base - STONE.top}
+            fill={`url(#${id('gleam')})`}
+            data-gleam=""
+          />
+        </g>
+      ) : null}
     </g>
   );
 }

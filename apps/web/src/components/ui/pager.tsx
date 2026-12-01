@@ -26,7 +26,7 @@ function Chevron({ direction }: { direction: 'left' | 'right' }) {
 }
 
 const arrowClass =
-  'size-touch text-foreground focus-visible:outline-ring can-hover:hover:bg-accent grid place-items-center rounded-full transition-colors focus-visible:outline-3 focus-visible:outline-offset-3 disabled:opacity-30';
+  'size-touch text-foreground focus-visible:outline-ring can-hover:hover:bg-accent press grid place-items-center rounded-full transition-[background-color,color,scale] duration-150 focus-visible:outline-3 focus-visible:outline-offset-3 disabled:opacity-30';
 
 export function Pager({ page, pageCount, onPage, className, label, ...rest }: PagerProps) {
   const { t } = useTranslation();

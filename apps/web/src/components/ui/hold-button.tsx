@@ -29,7 +29,9 @@ export function HoldButton({
   ...props
 }: HoldButtonProps) {
   const [holding, setHolding] = useState(false);
+  const [finished, setFinished] = useState(false);
   const timer = useRef<number | undefined>(undefined);
+  const finishTimer = useRef<number | undefined>(undefined);
   const complete = useRef(onHoldComplete);
   const tap = useRef(onTap);
 
@@ -38,7 +40,20 @@ export function HoldButton({
     tap.current = onTap;
   }, [onHoldComplete, onTap]);
 
-  useEffect(() => () => window.clearTimeout(timer.current), []);
+  useEffect(
+    () => () => {
+      window.clearTimeout(timer.current);
+      window.clearTimeout(finishTimer.current);
+    },
+    [],
+  );
+
+  function finish() {
+    setFinished(true);
+    window.clearTimeout(finishTimer.current);
+    finishTimer.current = window.setTimeout(() => setFinished(false), 650);
+    complete.current();
+  }
 
   function start() {
     if (inactive) {
@@ -50,7 +65,7 @@ export function HoldButton({
     timer.current = window.setTimeout(() => {
       timer.current = undefined;
       setHolding(false);
-      complete.current();
+      finish();
     }, holdMs);
   }
 
@@ -75,7 +90,7 @@ export function HoldButton({
   }
 
   function onClick(event: MouseEvent<HTMLButtonElement>) {
-    if (event.detail === 0 && !inactive && timer.current === undefined) complete.current();
+    if (event.detail === 0 && !inactive && timer.current === undefined) finish();
   }
 
   return (
@@ -83,6 +98,7 @@ export function HoldButton({
       type="button"
       aria-disabled={inactive || undefined}
       data-holding={holding || undefined}
+      data-hold-done={finished || undefined}
       className={cn('touch-none select-none [-webkit-touch-callout:none]', className)}
       style={{ ...style, '--hold-ms': `${holdMs}ms` } as CSSProperties}
       onPointerDown={(event) => {
