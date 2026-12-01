@@ -9,3 +9,5 @@ allowBuilds:
 auditConfig:
   ignoreGhsas:
     - GHSA-fc5q-39xc-vjpf
+overrides:
+  miniflare>ws: ^8.23.0
