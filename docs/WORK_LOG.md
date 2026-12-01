@@ -1,10 +1,10 @@
 # Implementation work log
 
-Updated: 2026-11-11
+Updated: 2026-12-01
 
 ## Current stopping point
 
-M0's code work is done and the first M1 slice (sign-in and profile) is live; the design deep dive is in review; `main` is protected (changes go through PRs with passing checks). Remaining M0 items are the checklists below. Hosted accounts exist: Supabase project `qihwhgxpfvwvnuobgfbq` with the `profiles` migration applied, Google OAuth wired into Supabase, Cloudflare Pages deploying `main` to `memorial-garden-2ub.pages.dev` (public; `memorial-garden.pages.dev` is someone else's site), and Sentry projects `web` and `api`.
+The core loop is built and live through PR #77: memorial pages with the garden, candles, flowers, incense, cleaning the stone, notes on the string, reports and admin report review, plus the garden polish and tactile-feedback passes. Next is your testing pass (Owner testing checklist below), then the core-loop test with 5–10 people. Waiting on you: a storage choice for photos and voice memos (R2 or Supabase Storage), and a Resend account for report alerts. `main` is protected (changes go through PRs with passing checks). Hosted accounts exist: Supabase project `qihwhgxpfvwvnuobgfbq` with the `profiles` migration applied, Google OAuth wired into Supabase, Cloudflare Pages deploying `main` to `memorial-garden-2ub.pages.dev` (public; `memorial-garden.pages.dev` is someone else's site), and Sentry projects `web` and `api`.
 
 ## Done
 
@@ -115,49 +115,88 @@ Done earlier: cozy UI kit (restyle by changing role tokens in `apps/web/src/styl
 - [x] Made yourself an admin (`profiles.is_admin = true`).
 - [x] Death date: settled as required, but it can be just the year or "Around"; birth date can also be "Not sure".
 
-- [ ] Work through the **Owner testing checklist** below on the live site, especially the core loop: light a candle, write and hide notes, and clean the stone. Tell me anything that looks or feels wrong. Do this before the core-loop test with 5–10 people.
-- [ ] Art style: decided during the design deep dive (or share an asset pack or reference site anytime) and recorded in `docs/ASSETS.md`.
+- [ ] Work through the **Owner testing checklist** below on the live site (it's grouped by area; start with sections 2, 4 and 5), especially the core loop: light a candle, write and hide notes, and clean the stone. Tell me anything that looks or feels wrong. Do this before the core-loop test with 5–10 people.
+- [x] Art style: decided (honeyed orchard palette, layered style B, code-drawn 2D art); see DESIGN §7.0.
 - [ ] Shortlist names in `docs/NAMING.md` and run the clearance checks, including a **USPTO trademark search**. Decide by the start of M6, before buying the domain.
 - [ ] Create a free **Resend** account (resend.com; free plan: 3,000 emails a month, 100 a day) for report alerts to your email. Don't paste the API key in chat: when I build the alerts I'll tell you which GitHub or Cloudflare secret to put it in. Until there's a domain it sends from Resend's test address to your Resend account email only, which is all admin alerts need.
 - [x] Keep an anonymous visitor's candles when they sign in with Google (DESIGN §6.3). You turned on **Allow manual linking**; a visitor who has lit a candle or cleaned the stone now links Google to the same account (`linkIdentity`) and gets their Google name and photo (migration `20261115000000_linked_identities`). If that Google account already has an account here, the app signs in to it instead.
 
 Already done: Supabase redirect URLs (`http://localhost:5173/**`, `https://memorial-garden-2ub.pages.dev/**`), Cloudflare Pages variables (`VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` in Production and Preview), the `production` environment (main only, required reviewer `ethanchang34`) with `SUPABASE_DB_URL` (verified by a dry run: "Remote database is up to date"), auto-delete merged branches, secret scanning with push protection, Dependabot alerts and security updates, `main` ruleset (PR required, no force pushes or deletion, `quality`/`database`/`e2e`/`gitleaks`/`semgrep` required).
 
-### Owner testing checklist (test when convenient; building continues meanwhile)
+### Owner testing checklist
 
-On https://memorial-garden-2ub.pages.dev unless noted:
+Test on https://memorial-garden-2ub.pages.dev whenever it suits you; building carries on meanwhile. "Signed out" means a private (incognito) window. Once-a-day gestures (candle, flower, incense, cleaning) can only be repeated the next day or on another memorial, so the tactile checks in section 4 are easiest on a memorial you haven't visited today. To turn on Reduce Motion: iPhone Settings → Accessibility → Motion; Mac System Settings → Accessibility → Display.
+
+#### 1. Creating and sharing a memorial
+
+- [ ] Dates: create a memorial from the home page and try Year, Around and Not sure. The stone shows e.g. "1932 – 2024" or "c. 1890 – 1952".
+- [ ] Draft limit: a third draft is refused with the 2-draft message.
+- [ ] Your gardens (account menu) lists your drafts, and "Share this garden" publishes one.
+- [ ] Signed out, a shared memorial has no draft notice and no Edit memorial link (Share is still there). A draft's link shows "This path leads nowhere".
+- [ ] On a phone, the create form and the memorial page don't scroll sideways.
+- [ ] Editing: on your memorial, tap "Edit memorial" under the name, change the epitaph and save. Write a few paragraphs in the Life story drawer, save, and check a signed-out window shows them. On a draft, change the name and the address changes with it.
+- [ ] Share: on your phone, Share opens the phone's share sheet with the link. On a computer, it shows the link and Copy link works.
+- [ ] Link preview: text yourself a shared memorial's link (iMessage, WhatsApp or Slack). The preview shows the name, years, epitaph and a garden picture. A draft's link shows the plain site preview.
+
+#### 2. Garden gestures (signed out)
+
+- [ ] Candle: press and hold until the ring fills. The flame appears right away, the label says "Your candle is lit", and the header still says "Sign in". Holding again the same day does nothing; the next day you can add another.
+- [ ] Candles from two devices (a phone and a computer): the cluster shows both, and the glow spreads.
+- [ ] Incense: the bowl sits on the grass right of the path, between the path and the candles. Hold it until the ring fills; a stick appears with a glowing tip and smoke. Holding again the same day does nothing.
+- [ ] Flowers: tap the vase, pick a flower and place it. It appears right away and the header still says "Sign in". The same day the vase says "You placed a flower today". Check it looks right in the morning and at night.
+- [ ] Flower extras: place a flower and tap Undo in the toast; it comes back out. Signed in, add a short message; tap the vase again to see "from you" with the message. On your own memorial, hide someone else's message.
+- [ ] Cleaning: a memorial shared more than a week ago has moss (a newer one stays clean until then). Tap the stone and choose "Clean the stone"; the wipe starts right away and the header still says "Sign in". Trying again the same day says you've already cleaned it today. "Not now" leaves the stone as it is.
+
+#### 3. Garden hover and hints
+
+- [ ] On a computer, pointing at the stone, vase, candle or incense lifts it slightly with a soft shadow and shows its hint as plain text, with no white box or oval. Pointing at the lower half of the incense bowl lifts it too.
+- [ ] On a phone, a quick tap on the candle shows "Hold to light a candle" for a moment.
+- [ ] After lighting, holding the candle again shows "You've already lit a candle here today" briefly in the garden.
+
+#### 4. Tactile feel (new, PR #74)
+
+- [ ] Hold the candle: it sinks a little while pressed. The ring fills slightly faster at first, then brightens and thickens near the end. When it completes, the ring swells and fades, and the flame pops up a touch too big, settles, and gives off a few sparks.
+- [ ] Hold the candle and let go halfway: the ring drains back smoothly instead of vanishing.
+- [ ] Light incense: the new stick gives a small puff of smoke.
+- [ ] Place a flower: it drops into the vase with a small bounce, and the vase wobbles once. Tap Undo: the flower lifts back out.
+- [ ] Clean the stone: after the moss wipes away, a soft gleam sweeps across it.
+- [ ] Tap the candle, incense or stone again after today's gesture: it glows briefly, alongside the message.
+- [ ] Buttons dip slightly while pressed: Share, Write a note, the ‹ › arrows, ×, the keepsakes on the garden's sides, and the phone toolbar.
+- [ ] With Reduce Motion on, none of this moves: pressed objects and buttons dim slightly instead, and there are no sparks, puffs, wobbles or gleams.
+
+#### 5. Notes and the string
+
+- [ ] On a computer, Notes slides in from the right across the whole screen with a slow-fast-slow pull. Notes lift when you point at them, and the counter reads like "1–3 of 8".
+- [ ] On a phone, with one note the string opens on that note with "1 of 1", and "Write a note" is a button in the header. Photos, notes, life story and voice memos open from the bottom toolbar; swipe or use the arrows to move one note at a time; the life story opens as a sheet.
+- [ ] Tap a note to read it in full; edit, delete and hide are there.
+- [ ] With 4 or more notes on a computer, ← → and the mouse wheel each move one note. Scroll down a few notches and then up: it turns around on the first notch up.
+- [ ] Moving along, the notes swing slightly the opposite way and settle when the string stops.
+- [ ] At the first or last note, pressing ← or → (or scrolling further) stretches the string a little and it springs back.
+- [ ] With 6 notes, scrolling all the way right ends with the last note at the right edge ("2–6 of 6"), not one note and empty twine.
+- [ ] Tapping a note wiggles its clothespin as the note opens.
+- [ ] Post a note: it flies onto the line from above and the clothespin clips it.
+- [ ] Clicking or tapping outside the notes (above, below, or in the gaps) pulls the string back in, sliding toward its keepsake as the dim fades. Escape and × do the same. Clicking a note, a button or the counter keeps it open.
+
+#### 6. Reports (needs a second Google account)
+
+- [ ] Report review: report one of your notes from a second account. Open **Reports** in your account menu, choose Keep the note, write a reason and save; the queue empties. Report again from a third account (or later) and try Remove.
+
+#### 7. Optional, on your laptop
+
+- [ ] Run `pnpm dev` and look at `/dev/art` (swaying flowers, flickering flame, drifting petal), `/dev/palettes` and `/dev/directions`.
+
+#### Already passed
 
 - [x] Sign in with Google; the header shows your display name (no photo).
 - [x] Profile settings: rejected names (`Free $$$`, `Admin`, an emoji) show the right message; a valid name saves and the header updates.
 - [x] Sign out from Profile settings lands on the home page with no flash of the settings page.
-- [ ] Create a memorial from the home page: try Year, Around, and Not sure; the stone shows e.g. "1932 – 2024" or "c. 1890 – 1952".
-- [ ] A third draft is refused with the 2-draft message.
-- [ ] Your gardens (account menu) lists drafts; "Share this garden" publishes (you are admin).
-- [ ] Open a shared memorial in a private window (signed out): it shows without the draft notice or Edit memorial link (the Share button is there for everyone); a draft's link shows "This path leads nowhere".
-- [ ] On a phone: the form and memorial page fit without sideways scrolling.
-- [x] The memorial page garden matches your local time of day (morning, day, golden hour, evening, night); refresh after the hour changes.
-- [x] The garden fills the width and most of the screen on your phone and computer, with the path centered on the stone, the tree canopy across the top, and a few leaves falling.
-- [x] In the evening (around 9 pm) a few fireflies blink; late at night (after 10:30 pm) more of them, brighter, blinking and moving between flashes. With Reduce Motion on (phone accessibility settings), they hold still.
-- [x] On a computer, the photos, life story, notes and voice memos objects sit on the garden's left and right edges and lift when you hover over them. Photos, notes and voice memos pull out on a string from that side (items sway and stop when you point at them); the ‹ › arrows move along it. The life story opens a drawer. Escape or × closes either.
-- [ ] On a phone, with one note the string opens on that note with "Page 1 of 1", and "Write a note" is a button in the header. the same four open from the bottom toolbar: one note or photo per screen on the string, swipe or use the arrows to move along; the life story opens as a sheet. Tap a note to read it in full; edit, delete and hide are there.
-- [ ] On a shared memorial in a private window: press and hold the candle until the ring fills; a flame appears, the label says "Your candle is lit", and the header still says "Sign in". A quick tap does nothing. Holding again the same day does nothing; the next day you can add another.
-- [x] Notes: signed out, the Notes drawer asks you to sign in; after signing in, write a note with a blank line in it, edit it (shows "edited"), then delete it. On your own memorial, hide a note from a second account and check it disappears in a private window.
-- [ ] Light candles from two browsers (or a phone and a computer): the cluster shows both, and the glow spreads.
-- [ ] In a private window, holding the candle or confirming "Clean the stone" shows the flame or starts the wipe right away, with no pause.
-- [ ] Editing: on your own memorial, tap "Edit memorial" under the name, change the epitaph and save. Open the Life story drawer, write a few paragraphs, save, and check a private window shows them. On a draft, fix the name and see the address change with it.
-- [ ] Share: on your phone, tap Share under the name; the share sheet opens with the link. On a computer, Share shows the link and Copy link works.
-- [ ] Link preview: text yourself a shared memorial's link (iMessage, WhatsApp, or Slack). The preview shows the name, years, epitaph and a garden picture. A draft's link shows the plain site preview.
-- [ ] Incense: in a private window, press and hold the bowl in front of the stone until the ring fills; a stick appears with a glowing tip and smoke. Holding again the same day does nothing.
-- [ ] Flower extras: place a flower and tap Undo in the toast; it comes back out. Signed in, add a short message; tap the vase again to see "from you" with the message. On your own memorial, hide someone else's message.
-- [x] Reporting: with a second account, open one of your notes, tap Report, choose a reason and send it. Then check the `reports` table in the Supabase dashboard (Table Editor) shows it.
-- [ ] Report review: after reporting a note from a second account, open **Reports** in your account menu, choose Keep the note, write a reason and save; the queue empties. Report again from a third account (or dismiss later) to try Remove.
-- [ ] Garden polish: point at the stone, vase, candle and incense on a computer; each lifts a little and shows its hint, with no white box. On a phone, tap the candle quickly; "Hold to light a candle" appears for a moment. After lighting, holding again shows "You've already lit a candle here today" briefly. Open Notes; the string comes in from the right across the whole screen, notes lift when you point at them, and the counter reads like "1–3 of 8".
-- [ ] Incense and strings: the incense bowl sits on the grass beside the path, and pointing at its lower half still lifts it. With 4 or more notes, open Notes on a computer: the arrow keys and the mouse wheel each move one note, and reversing the wheel goes back the other way on the first notch; clicking above or below the notes pulls the string back in, sliding back toward the keepsake. With 6 notes, scrolling all the way right ends with the last note at the right edge, not one note and empty twine.
-- [ ] Tactile feel: on a phone, press and hold the candle; it sinks a little, the ring fills and brightens, and the flame pops up with sparks. Let go halfway on another day and the ring drains back. Place a flower (it drops in and the vase wobbles), then Undo (it lifts out). Clean the stone and watch for the gleam afterward. Tap the candle again the same day; it glows. On the notes string, swipe and watch the notes swing and settle; press → at the last note and the string stretches back; tap a note and its clothespin wiggles; post a note and it flies onto the line. Buttons dip when pressed.
-- [ ] Flowers: in a private window, tap the vase, pick a flower, and place it; it grows in right away and the header still says "Sign in". The same day the vase says "You placed a flower today". Check it looks right in the morning and at night.
-- [x] Linking: in a private window, light a candle, then Sign in with a Google account that has never used the site. You come back signed in with that Google name, and the candle still shows "Your candle is lit". Doing the same with your usual Google account just signs you in to it.
-- [ ] Cleaning: a memorial shared more than a week ago shows moss on the stone (a newer one stays clean until then). In a private window, tap the stone, choose "Clean the stone", and the moss wipes away; the header still says "Sign in". Trying again the same day explains you've already cleaned it today; "Not now" leaves the stone as it is.
-- [ ] Locally (`pnpm dev`): `/dev/art` animation (swaying flowers, flickering flame, drifting petal), `/dev/palettes`, `/dev/directions`.
+- [x] The garden matches your local time of day (morning, day, golden hour, evening, night).
+- [x] The garden fills the width and most of the screen on phone and computer, with the path centered on the stone, the canopy across the top, and a few leaves falling.
+- [x] Fireflies blink in the evening and more of them late at night; with Reduce Motion they hold still.
+- [x] On a computer, the photos, life story, notes and voice memos keepsakes sit on the garden's edges and lift on hover; photos, notes and memos pull out on a string, the life story opens a drawer, and Escape or × closes either.
+- [x] Notes: signed out you're asked to sign in; signed in you can write (with a blank line), edit ("edited") and delete. On your own memorial, a hidden note disappears for others.
+- [x] Reporting: from a second account, report one of your notes; it shows in the `reports` table.
+- [x] Linking: light a candle signed out, then sign in with a new Google account; you keep the candle and get the Google name. Your usual Google account just signs you in.
 
 ### Reminders
 
