@@ -71,7 +71,7 @@ export function MemorialObjects({ memorial, counts, notes, notesLoading }: Memor
               {...trigger(key)}
               data-object={key}
               className={cn(
-                'group flex flex-col items-center gap-1 px-3 py-1 transition-transform duration-300 ease-out',
+                'group press flex flex-col items-center gap-1 px-3 py-1 transition-transform duration-300 ease-out',
                 side === 'left'
                   ? 'can-hover:hover:translate-x-1 -translate-x-2'
                   : 'can-hover:hover:-translate-x-1 translate-x-2',
@@ -96,7 +96,7 @@ export function MemorialObjects({ memorial, counts, notes, notesLoading }: Memor
             {...trigger(key)}
             data-toolbar={key}
             className={cn(
-              'group min-h-touch flex flex-col items-center justify-center gap-0.5 py-1.5',
+              'group press min-h-touch flex flex-col items-center justify-center gap-0.5 py-1.5 transition-[scale] duration-150',
               focusRing,
             )}
           >

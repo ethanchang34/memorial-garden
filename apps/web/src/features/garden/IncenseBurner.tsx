@@ -72,6 +72,16 @@ export function IncenseBurner({ lit, justLit, p, id }: IncenseBurnerProps) {
               className="garden-ember"
             />
             <circle cx={tx} cy={ty} r="0.9" fill={C.ember} />
+            {slot.index === newest && justLit ? (
+              <circle
+                className="garden-puff"
+                cx={tx}
+                cy={ty - 6}
+                r="5"
+                fill={C.smoke}
+                data-puff=""
+              />
+            ) : null}
             {[0, 1].map((strand) => (
               <path
                 key={strand}

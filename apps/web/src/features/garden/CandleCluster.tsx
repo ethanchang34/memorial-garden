@@ -1,5 +1,13 @@
+import type { CSSProperties } from 'react';
 import { clusterGlow, clusterSlots, flamePath } from './candleSlots';
 import type { GardenPalette } from './palette';
+
+const SPARKS: readonly (readonly [number, number, number])[] = [
+  [-7, 22, 120],
+  [5, 28, 200],
+  [-2, 34, 300],
+  [8, 18, 380],
+];
 
 type CandleClusterProps = {
   lit: number;
@@ -102,6 +110,27 @@ export function CandleCluster({ lit, justLit, p, glow, id }: CandleClusterProps)
                     opacity="0.9"
                   />
                 </g>
+              </g>
+            ) : null}
+            {isLit && slot.index === newest && justLit ? (
+              <g data-sparks="">
+                {SPARKS.map(([dx, rise, delay], spark) => (
+                  <circle
+                    key={spark}
+                    className="garden-spark"
+                    cx={slot.x}
+                    cy={wickTop - 4 * slot.scale}
+                    r={0.9 * slot.scale}
+                    fill={p.flameCore}
+                    style={
+                      {
+                        '--spark-dx': `${dx * slot.scale}px`,
+                        '--spark-rise': `${-rise * slot.scale}px`,
+                        animationDelay: `${delay}ms`,
+                      } as CSSProperties
+                    }
+                  />
+                ))}
               </g>
             ) : null}
           </g>

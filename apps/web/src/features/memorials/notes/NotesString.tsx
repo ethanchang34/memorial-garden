@@ -17,7 +17,7 @@ import { useNoteActions } from './useNotes';
 const slipFocus =
   'group/slip focus-visible:outline-ring block w-full cursor-pointer rounded-sm text-left focus-visible:outline-3 focus-visible:outline-offset-4';
 const slipLift =
-  'transition-transform duration-300 ease-out can-hover:group-hover/slip:-translate-y-1.5 can-hover:group-hover/slip:scale-[1.03] group-focus-visible/slip:-translate-y-1.5 group-focus-visible/slip:scale-[1.03] motion-reduce:transform-none';
+  'transition-transform duration-300 ease-out can-hover:group-hover/slip:-translate-y-1.5 can-hover:group-hover/slip:scale-[1.03] group-focus-visible/slip:-translate-y-1.5 group-focus-visible/slip:scale-[1.03] group-active/slip:translate-y-0 group-active/slip:scale-[0.98] motion-reduce:transform-none';
 
 type NotesStringProps = {
   memorial: Memorial;
@@ -47,6 +47,7 @@ export function NotesString({
   const [writing, setWriting] = useState(false);
   const [readingId, setReadingId] = useState<string | null>(null);
   const [posted, setPosted] = useState(0);
+  const [arrivingId, setArrivingId] = useState<string | null>(null);
   const opener = useRef<HTMLElement | null>(null);
   const remember = (event: MouseEvent<HTMLElement>) => {
     opener.current = event.currentTarget;
@@ -82,6 +83,7 @@ export function NotesString({
     const hidden = note.status === 'hidden_by_owner';
     items.push({
       key: note.id,
+      arriving: note.id === arrivingId,
       node: (
         <button
           type="button"
@@ -121,7 +123,10 @@ export function NotesString({
   return (
     <KeepsakeString
       open={open}
-      onOpenChange={onOpenChange}
+      onOpenChange={(next) => {
+        if (!next) setArrivingId(null);
+        onOpenChange(next);
+      }}
       kind="notes"
       side={side}
       title={title}
@@ -158,9 +163,10 @@ export function NotesString({
               pending={create.isPending}
               onCancel={() => setWriting(false)}
               onSubmit={(body) =>
-                create.mutateAsync(body).then(() => {
+                create.mutateAsync(body).then((note) => {
                   setWriting(false);
                   setPosted((count) => count + 1);
+                  setArrivingId(note.id);
                   toast(t('memorial.notes.posted'));
                 })
               }

@@ -52,6 +52,7 @@ export function CleanStone({ name, level, cleanedToday, pending, onClean }: Clea
           aria-label={t('memorial.stone.clean')}
           aria-disabled={cleanedToday || pending || undefined}
           data-stone-button=""
+          data-ack={flash === t('memorial.stone.dailyLimit') || undefined}
           data-level={level.toFixed(2)}
           onClick={(event) => {
             if (!cleanedToday && !pending) return;

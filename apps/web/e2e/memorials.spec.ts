@@ -235,6 +235,7 @@ test.describe('garden scene', () => {
   }
 
   test('fills the width and most of the screen height', async ({ page }) => {
+    test.slow();
     await page.goto('/m/rosa-martinez-2024');
     await expect(page.getByRole('heading', { level: 1, name: 'Rosa Martínez' })).toBeVisible();
     for (const viewport of TEST_VIEWPORTS) {

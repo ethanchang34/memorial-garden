@@ -45,6 +45,7 @@ export function LightCandle({ name, state, pending, onLight }: LightCandleProps)
           showFlash(done ? t('memorial.candles.dailyLimit') : t('memorial.candles.hold'))
         }
         data-candle-button=""
+        data-ack={flash === t('memorial.candles.dailyLimit') || undefined}
       >
         <svg viewBox="0 0 64 64" className="size-full -rotate-90" aria-hidden="true">
           <circle
