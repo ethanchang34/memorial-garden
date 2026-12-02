@@ -2,7 +2,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(26);
+select plan(27);
 
 insert into auth.users (id, raw_user_meta_data) values
   ('00000000-0000-0000-0000-0000000000a1', '{"full_name": "Owen Owner"}'),
@@ -58,7 +58,7 @@ select throws_ok(
   '22023', 'Unknown flower type', 'only known flower types can be placed'
 );
 select results_eq(
-  $$select flower_types, bloom_until = now() + interval '14 days', placed_today from public.place_flower((select shared from ids), 'tulip')$$,
+  $$select flower_types, bloom_until between now() + interval '14 days' and clock_timestamp() + interval '14 days', placed_today from public.place_flower((select shared from ids), 'tulip')$$,
   $$values ('{tulip}'::text[], true, true)$$,
   'an anonymous visitor places the first flower for fourteen days'
 );
@@ -121,9 +121,9 @@ reset role;
 insert into public.flowers (memorial_id, placed_by, flower_type, placed_on)
   select (select shared from ids), null, 'rose', current_date from generate_series(1, 20);
 select results_eq(
-  $$select cardinality(flower_types), flower_types[1:3] from public.flower_state((select shared from ids))$$,
-  $$values (15, '{tulip,daisy,poppy}'::text[])$$,
-  'the vases hold at most 15 stems, oldest first'
+  $$select cardinality(flower_types), array_position(flower_types, 'tulip') from public.flower_state((select shared from ids))$$,
+  $$values (15, null::integer)$$,
+  'the vases hold the 15 freshest stems'
 );
 
 update public.flowers set placed_on = placed_on - 1 where placed_by = '00000000-0000-0000-0000-0000000000a3';
@@ -131,18 +131,26 @@ set local role authenticated;
 set local request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000a3';
 set local request.jwt.claims = '{"sub": "00000000-0000-0000-0000-0000000000a3", "role": "authenticated", "is_anonymous": true}';
 select results_eq(
-  $$select cardinality(flower_types), bloom_until = now() + interval '14 days' from public.place_flower((select shared from ids), 'daisy')$$,
-  $$values (15, true)$$,
-  'when the vases are full a new flower only refreshes the bloom'
+  $$select cardinality(flower_types), flower_types[15] from public.place_flower((select shared from ids), 'daisy')$$,
+  $$values (15, 'daisy'::text)$$,
+  'when the vases are full a new flower takes the oldest one''s place'
 );
 reset role;
 
-update public.gesture_timers set started_at = now() - interval '20 days', expires_at = now() - interval '1 day';
+update public.flowers set placed_at = now() - interval '15 days';
+update public.flowers set placed_at = now() - interval '13 days'
+  where id = (select id from public.flowers where flower_type = 'daisy' and placed_by is not null limit 1);
+select results_eq(
+  $$select flower_types, bloom_until = now() + interval '1 day' from public.flower_state((select shared from ids))$$,
+  $$values ('{daisy}'::text[], true)$$,
+  'each flower fades 14 days after it was placed'
+);
+
 update public.flowers set placed_at = now() - interval '15 days';
 select results_eq(
   $$select flower_types, bloom_until from public.flower_state((select shared from ids))$$,
   $$values ('{}'::text[], null::timestamptz)$$,
-  'flowers fade when the shared timer runs out'
+  'the vases empty once every flower has faded'
 );
 
 update public.flowers set placed_on = placed_on - 1 where placed_by = '00000000-0000-0000-0000-0000000000a2';
@@ -158,8 +166,8 @@ reset role;
 
 select is(
   (select count(*)::int from public.gesture_timers where kind = 'flower'),
-  1,
-  'flowers share one timer per memorial'
+  0,
+  'flowers no longer use a shared timer'
 );
 
 set local role authenticated;

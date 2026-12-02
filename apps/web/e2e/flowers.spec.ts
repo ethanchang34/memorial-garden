@@ -294,7 +294,7 @@ test.describe('flower extras', () => {
         flower_id: `flower-${index + 1}`,
         flower_type: type,
         giver_name: giver,
-        placed_at: new Date(Date.UTC(2026, 10, 3 + index, 12)).toISOString(),
+        placed_at: new Date(Date.now() - (3 - index) * 86_400_000 - 3_600_000).toISOString(),
         message,
         message_hidden: false,
         mine: false,
@@ -313,7 +313,13 @@ test.describe('flower extras', () => {
     await button.click();
     const sheet = page.getByRole('dialog', { name: 'Place a flower' });
     const credits = sheet.locator('[data-flower-credits]');
-    await expect(credits).toContainText('In bloom for 14 more days');
+    await expect(credits).toContainText('Each flower blooms for 14 days.');
+    await expect(credits.locator('[data-credit="rose"] [data-fades]')).toHaveText(
+      'in bloom 11 more days',
+    );
+    await expect(credits.locator('[data-credit="daisy"] [data-fades]')).toHaveText(
+      'in bloom 14 more days',
+    );
     await expect(credits.locator('li')).toHaveCount(4);
     await expect(credits.locator('[data-credit="rose"]')).toContainText('Rose from Sam R.');
     await expect(credits.locator('[data-credit="rose"]')).toContainText('“Thinking of you”');

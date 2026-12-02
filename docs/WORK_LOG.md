@@ -97,6 +97,7 @@ Build free, pay once to share ($20 to start, test $29); visitors never pay; no c
     - Notes swing as the string pulls out and as it slides back in.
     - A posted note flies from the writing box onto the line (it starts where the box was, at its size), the twine dips under it and the neighbors swing.
     - Still to do from this feedback: a more ornate stone with fuzzy moss that grows from its edges (options first), a crafted look for dialogs and sheets (options first), deleting drafts (drafts only), and flowers fading 14 days after each one is placed (no wilting yet).
+14. [x] Flowers fade one by one (migration `20261123000000_flower_fading`; owner decision 2026-12-01, no wilting yet). Each flower blooms for 14 days from when it was placed, instead of one shared timer that every new flower restarted. The vases hold the 15 freshest; a new flower in a full vase takes the oldest one's place. The flower sheet shows each flower's days left. No extra storage: each flower already had its placement time.
 
 ### Before building further: core-loop test
 
@@ -149,6 +150,8 @@ Test on https://memorial-garden-2ub.pages.dev whenever it suits you; building ca
 - [ ] Notes swing as the string pulls out, then settle; they swing the other way as it slides back in.
 - [ ] Posting a note: the paper you wrote on shrinks out of the writing box and travels onto the line; the twine dips under it, the neighbors swing, and the clothespin clips it.
 - [ ] Vase lip: look closely at a vase with flowers; the stems disappear into the dark opening with no thin slit of stem showing through the front of the lip.
+
+- [ ] Flowers fade one by one: tap a vase with flowers; under "In the vases" it says each flower blooms for 14 days, and every flower shows its own days left ("in bloom 11 more days").
 
 #### 1. Creating and sharing a memorial
 
