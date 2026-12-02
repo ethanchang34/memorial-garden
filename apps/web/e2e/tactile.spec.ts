@@ -38,11 +38,26 @@ test.describe('tactile feedback', () => {
     await pressOn(page, button);
     await expect(button).toHaveAttribute('data-holding', 'true');
     await expect.poll(() => scaleOf(candle)).toBeLessThan(1);
-    await page.waitForTimeout(600);
     await page.mouse.up();
+    await expect(button).not.toHaveAttribute('data-holding');
 
-    const justAfter = await dashOffset(ring);
-    expect(justAfter).toBeLessThan(0.9);
+    const partial = await button.evaluate(async (el) => {
+      const ringEl = el.querySelector('.candle-hold-ring')!;
+      el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 }));
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      const offset = Number.parseFloat(getComputedStyle(ringEl).strokeDashoffset);
+      el.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, button: 0 }));
+      return offset;
+    });
+    expect(partial).toBeLessThan(0.9);
+    await expect(button).not.toHaveAttribute('data-holding');
+    const drain = await ring.evaluate((el) => {
+      const style = getComputedStyle(el);
+      const properties = style.transitionProperty.split(', ');
+      const durations = style.transitionDuration.split(', ');
+      return durations[properties.indexOf('stroke-dashoffset')];
+    });
+    expect(drain).toBe('0.36s');
     await expect.poll(() => dashOffset(ring)).toBeGreaterThan(0.99);
     await expect(candle).toHaveAttribute('data-candles', '0');
   });
@@ -52,13 +67,21 @@ test.describe('tactile feedback', () => {
   }) => {
     await page.goto(`/m/${SLUG}`);
     const button = page.getByRole('button', { name: 'Light a candle' });
+    await button.evaluate((el) => {
+      const target = window as unknown as { swell?: string };
+      new MutationObserver((_, observer) => {
+        if (!el.hasAttribute('data-hold-done')) return;
+        observer.disconnect();
+        target.swell = getComputedStyle(el.querySelector('.candle-hold-ring')!).animationName;
+      }).observe(el, { attributes: true, attributeFilter: ['data-hold-done'] });
+    });
     await pressOn(page, button);
-    await expect(button).toHaveAttribute('data-hold-done', 'true', { timeout: 3000 });
+    await expect
+      .poll(() => page.evaluate(() => (window as unknown as { swell?: string }).swell), {
+        timeout: 4000,
+      })
+      .toBe('candle-hold-done');
     await page.mouse.up();
-    await expect(button.locator('.candle-hold-ring')).toHaveCSS(
-      'animation-name',
-      'candle-hold-done',
-    );
     await expect(page.locator('.garden-flame-new')).toHaveCount(1);
     await expect(page.locator('[data-sparks] .garden-spark')).toHaveCount(4);
     await expect(button).not.toHaveAttribute('data-hold-done');

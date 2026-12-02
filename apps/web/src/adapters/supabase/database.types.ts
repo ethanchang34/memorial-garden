@@ -92,6 +92,10 @@ export type Database = {
         Args: { memorial_id: string };
         Returns: string;
       };
+      delete_draft: {
+        Args: { memorial_id: string };
+        Returns: undefined;
+      };
       public_display_names: {
         Args: { user_ids: string[] };
         Returns: { id: string; display_name: string }[];

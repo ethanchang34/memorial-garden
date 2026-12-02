@@ -55,6 +55,7 @@ function toColumns(input: MemorialInput) {
 function toError(error: { hint?: string | null }): MemorialError {
   if (error.hint === 'draft_limit') return new MemorialError('draft_limit');
   if (error.hint === 'sharing_closed') return new MemorialError('sharing_closed');
+  if (error.hint === 'not_a_draft') return new MemorialError('not_a_draft');
   return new MemorialError('unknown');
 }
 
@@ -116,6 +117,11 @@ export function createSupabaseMemorials(client: AppSupabaseClient): MemorialRepo
       const { data, error } = await client.rpc('publish_memorial', { memorial_id: id });
       if (error) throw toError(error);
       return data;
+    },
+
+    async deleteDraft(id) {
+      const { error } = await client.rpc('delete_draft', { memorial_id: id });
+      if (error) throw toError(error);
     },
   };
 }

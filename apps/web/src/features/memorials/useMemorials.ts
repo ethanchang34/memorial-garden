@@ -67,6 +67,18 @@ export function usePublishMemorial(slug: string) {
   });
 }
 
+export function useDeleteDraft() {
+  const services = useServices();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => {
+      if (!services) throw new Error('Unavailable');
+      return services.memorials.deleteDraft(id);
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['memorials'] }),
+  });
+}
+
 export function useUpdateMemorial(slug: string) {
   const services = useServices();
   const queryClient = useQueryClient();
