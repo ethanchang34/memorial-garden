@@ -1,13 +1,24 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
 import type { Memorial } from '@/core/memorial';
 import { useSession } from '@/features/auth/session';
 import { SignInPrompt } from '@/features/auth/SignInPrompt';
 import { NotFoundPage } from '@/features/not-found/NotFoundPage';
 import { MemorialForm } from './MemorialForm';
-import { useMemorial, useUpdateMemorial } from './useMemorials';
+import { useDeleteDraft, useMemorial, useUpdateMemorial } from './useMemorials';
 
 export function EditMemorialPage() {
   const { slug = '' } = useParams();
@@ -74,6 +85,61 @@ function EditForm({ memorial }: { memorial: Memorial }) {
           </Button>
         }
       />
+      {memorial.status === 'draft' ? <DeleteDraft memorial={memorial} /> : null}
+    </section>
+  );
+}
+
+function DeleteDraft({ memorial }: { memorial: Memorial }) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const remove = useDeleteDraft();
+  const [open, setOpen] = useState(false);
+
+  return (
+    <section
+      aria-labelledby="delete-draft-heading"
+      className="border-border mt-4 flex flex-col items-start gap-3 border-t pt-6"
+      data-delete-draft=""
+    >
+      <h2 id="delete-draft-heading" className="text-xl">
+        {t('memorial.edit.deleteHeading')}
+      </h2>
+      <p className="text-muted-foreground leading-relaxed">{t('memorial.edit.deleteBody')}</p>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogTrigger asChild>
+          <Button variant="outline">{t('memorial.edit.delete')}</Button>
+        </DialogTrigger>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>
+              {t('memorial.edit.deleteConfirmTitle', { name: memorial.fullName })}
+            </DialogTitle>
+            <DialogDescription>{t('memorial.edit.deleteConfirmBody')}</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <DialogClose asChild>
+              <Button variant="ghost">{t('memorial.edit.deleteKeep')}</Button>
+            </DialogClose>
+            <Button
+              variant="destructive"
+              disabled={remove.isPending}
+              onClick={() =>
+                remove.mutate(memorial.id, {
+                  onSuccess: () => {
+                    setOpen(false);
+                    toast(t('memorial.edit.deleted'));
+                    void navigate('/memorials', { replace: true });
+                  },
+                  onError: () => toast.error(t('memorial.edit.deleteFailed')),
+                })
+              }
+            >
+              {t('memorial.edit.delete')}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </section>
   );
 }

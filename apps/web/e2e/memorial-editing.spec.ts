@@ -110,6 +110,48 @@ test.describe('editing a memorial', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Ana Renamed' })).toBeVisible();
   });
 
+  test('the owner deletes a draft after confirming', async ({ page, supabase }) => {
+    supabase.memorials.push(
+      memorialRow({
+        slug: 'draft-person-2024',
+        full_name: 'Draft Person',
+        died_date: '2024-01-01',
+        owner_id: TEST_USER_ID,
+        status: 'draft',
+      }),
+    );
+    await page.goto('/m/draft-person-2024/edit');
+    await page.getByRole('button', { name: 'Delete draft' }).click();
+    const confirm = page.getByRole('dialog', { name: 'Delete the draft for Draft Person?' });
+    await confirm.getByRole('button', { name: 'Keep the draft' }).click();
+    await expect(confirm).toBeHidden();
+    expect(supabase.calls.some((call) => call.path === '/rest/v1/rpc/delete_draft')).toBe(false);
+
+    await page.getByRole('button', { name: 'Delete draft' }).click();
+    await page
+      .getByRole('dialog', { name: 'Delete the draft for Draft Person?' })
+      .getByRole('button', { name: 'Delete draft' })
+      .click();
+    await expect(page).toHaveURL('/memorials');
+    await expect(page.getByText('The draft was deleted.')).toBeVisible();
+    await expect(page.getByText('Draft Person')).toHaveCount(0);
+    expect(supabase.memorials).toHaveLength(0);
+  });
+
+  test('a shared memorial has no delete option', async ({ page, supabase }) => {
+    supabase.memorials.push(
+      memorialRow({
+        slug: 'shared-person-2020',
+        full_name: 'Shared Person',
+        died_date: '2020-01-01',
+        owner_id: TEST_USER_ID,
+      }),
+    );
+    await page.goto('/m/shared-person-2020/edit');
+    await expect(page.getByLabel('Their full name')).toHaveValue('Shared Person');
+    await expect(page.getByRole('button', { name: 'Delete draft' })).toHaveCount(0);
+  });
+
   test('cancel goes back without saving', async ({ page, supabase }) => {
     supabase.memorials.push(
       memorialRow({

@@ -14,7 +14,7 @@ export type Memorial = {
   status: MemorialStatus;
 };
 
-export type MemorialErrorCode = 'draft_limit' | 'sharing_closed' | 'unknown';
+export type MemorialErrorCode = 'draft_limit' | 'sharing_closed' | 'not_a_draft' | 'unknown';
 
 export class MemorialError extends Error {
   constructor(readonly code: MemorialErrorCode) {
@@ -29,4 +29,5 @@ export interface MemorialRepository {
   getBySlug(slug: string): Promise<Memorial | null>;
   listMine(ownerId: string): Promise<Memorial[]>;
   publish(id: string): Promise<string>;
+  deleteDraft(id: string): Promise<void>;
 }

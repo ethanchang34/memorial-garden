@@ -316,6 +316,31 @@ async function installSupabaseMock(page: Page): Promise<SupabaseMock> {
       row.status = 'published';
       return json(row.slug);
     }
+    if (url.pathname === '/rest/v1/rpc/delete_draft' && method === 'POST') {
+      const index = mock.memorials.findIndex(
+        (item) =>
+          item.id === (body as { memorial_id: string }).memorial_id &&
+          item.owner_id === TEST_USER_ID &&
+          mock.signedIn,
+      );
+      if (index < 0)
+        return json(
+          { code: 'P0002', message: 'Memorial not found', hint: null, details: null },
+          404,
+        );
+      if (mock.memorials[index]!.status !== 'draft')
+        return json(
+          {
+            code: '42501',
+            message: 'Only drafts can be deleted',
+            hint: 'not_a_draft',
+            details: null,
+          },
+          403,
+        );
+      mock.memorials.splice(index, 1);
+      return route.fulfill({ status: 204, headers });
+    }
     const viewerId = mock.signedIn ? TEST_USER_ID : mock.visitor ? TEST_VISITOR_ID : null;
     const eqParam = (key: string) => url.searchParams.get(key)?.replace(/^eq\./, '');
     if (url.pathname === '/rest/v1/notes' && method === 'GET') {
