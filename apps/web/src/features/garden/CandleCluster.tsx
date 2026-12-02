@@ -1,4 +1,6 @@
 import type { CSSProperties } from 'react';
+import { HOLD_MS } from '@/components/ui/hold-button';
+import { CANDLE_CLUSTER_MAX } from '@/core/candles';
 import { clusterGlow, clusterSlots, flamePath } from './candleSlots';
 import type { GardenPalette } from './palette';
 
@@ -12,19 +14,27 @@ const SPARKS: readonly (readonly [number, number, number])[] = [
 type CandleClusterProps = {
   lit: number;
   justLit: boolean;
+  catching: boolean;
   p: GardenPalette;
   glow: string;
   id: (key: string) => string;
 };
 
-export function CandleCluster({ lit, justLit, p, glow, id }: CandleClusterProps) {
-  const slots = clusterSlots(lit);
+export function CandleCluster({ lit, justLit, catching, p, glow, id }: CandleClusterProps) {
+  const next = lit < CANDLE_CLUSTER_MAX ? lit : -1;
+  const slots = clusterSlots(Math.min(CANDLE_CLUSTER_MAX, lit + 1));
   const light = clusterGlow(lit);
   const newest = lit - 1;
   const glowOpacity = (0.35 + 0.65 * p.candleGlow) * light.strength;
 
   return (
-    <g aria-hidden="true" data-slot="candle" data-candles={lit}>
+    <g
+      aria-hidden="true"
+      data-slot="candle"
+      data-candles={lit}
+      data-catching={catching || undefined}
+      style={{ '--hold-ms': `${HOLD_MS}ms` } as CSSProperties}
+    >
       <defs>
         <radialGradient id={id('flame')} cx="0.5" cy="0.72" r="0.62">
           <stop offset="0" stopColor={p.flameCore} />
@@ -63,8 +73,13 @@ export function CandleCluster({ lit, justLit, p, glow, id }: CandleClusterProps)
         const top = slot.base - slot.height;
         const wickTop = top - 6 * slot.scale;
         const isLit = slot.index < lit;
+        const isNext = slot.index === next;
         return (
-          <g key={slot.index}>
+          <g
+            key={slot.index}
+            className={isNext && lit > 0 ? 'garden-candle-next' : undefined}
+            data-next-candle={isNext || undefined}
+          >
             <ellipse
               cx={slot.x}
               cy={slot.base + 1}
@@ -110,6 +125,22 @@ export function CandleCluster({ lit, justLit, p, glow, id }: CandleClusterProps)
                     opacity="0.9"
                   />
                 </g>
+              </g>
+            ) : null}
+            {isNext ? (
+              <g className="garden-flame-catch" data-catch-flame="">
+                <path
+                  d={flamePath(slot.x, wickTop + 2, slot.scale)}
+                  fill={`url(#${id('flame')})`}
+                />
+                <ellipse
+                  cx={slot.x}
+                  cy={wickTop - 1.5 * slot.scale}
+                  rx={1.3 * slot.scale}
+                  ry={2.4 * slot.scale}
+                  fill={p.flameHeart}
+                  opacity="0.9"
+                />
               </g>
             ) : null}
             {isLit && slot.index === newest && justLit ? (

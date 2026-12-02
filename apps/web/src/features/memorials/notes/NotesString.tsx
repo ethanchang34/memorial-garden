@@ -48,6 +48,8 @@ export function NotesString({
   const [readingId, setReadingId] = useState<string | null>(null);
   const [posted, setPosted] = useState(0);
   const [arrivingId, setArrivingId] = useState<string | null>(null);
+  const [arrivingFrom, setArrivingFrom] = useState<DOMRect | null>(null);
+  const composer = useRef<HTMLDivElement>(null);
   const opener = useRef<HTMLElement | null>(null);
   const remember = (event: MouseEvent<HTMLElement>) => {
     opener.current = event.currentTarget;
@@ -84,6 +86,7 @@ export function NotesString({
     items.push({
       key: note.id,
       arriving: note.id === arrivingId,
+      arrivingFrom: note.id === arrivingId ? arrivingFrom : null,
       node: (
         <button
           type="button"
@@ -150,7 +153,7 @@ export function NotesString({
       }
     >
       <Dialog open={writing} onOpenChange={setWriting}>
-        <DialogContent aria-describedby={undefined} onCloseAutoFocus={returnFocus}>
+        <DialogContent ref={composer} aria-describedby={undefined} onCloseAutoFocus={returnFocus}>
           <DialogHeader>
             <DialogTitle>{t('memorial.notes.write')}</DialogTitle>
           </DialogHeader>
@@ -164,6 +167,7 @@ export function NotesString({
               onCancel={() => setWriting(false)}
               onSubmit={(body) =>
                 create.mutateAsync(body).then((note) => {
+                  setArrivingFrom(composer.current?.getBoundingClientRect() ?? null);
                   setWriting(false);
                   setPosted((count) => count + 1);
                   setArrivingId(note.id);

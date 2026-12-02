@@ -1,9 +1,18 @@
+import type { Locator, Page } from '@playwright/test';
 import { expectResponsiveLayout } from './responsive';
 import { expect, memorialRow, TEST_USER_ID, test } from './fixtures';
 import { TEST_VIEWPORTS } from './viewports';
 
 const SLUG = 'rosa-martinez-2024';
 const daysAgo = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString();
+
+async function hold(page: Page, target: Locator, ms: number) {
+  const box = (await target.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(ms);
+  await page.mouse.up();
+}
 
 test.describe('cleaning the stone', () => {
   test.beforeEach(({ supabase }) => {
@@ -18,7 +27,9 @@ test.describe('cleaning the stone', () => {
     const moss = page.locator('[data-moss]');
     await expect(moss).toHaveAttribute('data-grime', '0.79');
     expect(await moss.locator('g[opacity]').count()).toBeGreaterThan(20);
-    await expect(page.getByText('Clean the stone')).toBeVisible();
+    await expect(page.locator('[data-overlay="stone"] [data-garden-hint]')).toHaveText(
+      'Hold to clean the stone',
+    );
     if (process.env['GARDEN_SHOTS']) {
       await page.screenshot({ path: testInfo.outputPath('stone-mossy.png') });
     }
@@ -28,13 +39,12 @@ test.describe('cleaning the stone', () => {
     supabase.stone = { dirtySince: daysAgo(20), cleanedToday: false };
     await page.goto(`/m/${SLUG}`);
     const stoneButton = page.getByRole('button', { name: 'Clean the stone' });
-    await stoneButton.click();
-    const dialog = page.getByRole('dialog', { name: 'Clean the stone?' });
-    await expect(dialog).toContainText('Rosa Martínez’s name stays clear');
-    await dialog.getByRole('button', { name: 'Clean the stone' }).click();
+    await expect(stoneButton).toHaveAccessibleDescription(/Rosa Martínez’s name stays clear/);
+    await hold(page, stoneButton, 1500);
 
-    await expect(page.getByText('The stone is clean.')).toBeVisible();
     await expect(page.locator('[data-moss]')).toHaveAttribute('data-grime', '0.00');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(page.getByText('The stone is clean.')).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible();
     const paths = supabase.calls.map((call) => `${call.method} ${call.path}`);
     expect(paths.indexOf('POST /auth/v1/signup')).toBeGreaterThanOrEqual(0);
@@ -42,23 +52,36 @@ test.describe('cleaning the stone', () => {
       paths.indexOf('POST /rest/v1/rpc/clean_stone'),
     );
     await expect(stoneButton).toHaveAttribute('aria-disabled', 'true');
-    await stoneButton.click({ force: true });
-    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await hold(page, stoneButton, 1500);
+    expect(supabase.calls.filter((call) => call.path === '/rest/v1/rpc/clean_stone')).toHaveLength(
+      1,
+    );
     if (process.env['GARDEN_SHOTS']) {
       await page.screenshot({ path: testInfo.outputPath('stone-clean.png') });
     }
   });
 
-  test('“Not now” leaves the stone as it is', async ({ page, supabase }) => {
+  test('a short press only shows the hint, and the moss comes back', async ({ page, supabase }) => {
     supabase.stone = { dirtySince: daysAgo(20), cleanedToday: false };
     await page.goto(`/m/${SLUG}`);
     const stoneButton = page.getByRole('button', { name: 'Clean the stone' });
-    await stoneButton.focus();
-    await page.keyboard.press('Enter');
-    await page.getByRole('button', { name: 'Not now' }).click();
-    await expect(page.getByRole('dialog')).toHaveCount(0);
-    await expect(stoneButton).toBeFocused();
+    await hold(page, stoneButton, 300);
+    await expect(page.locator('[data-overlay="stone"] [data-garden-hint]')).toHaveText(
+      'Hold to clean the stone',
+    );
+    await page.waitForTimeout(800);
+    await expect(page.locator('.garden-moss-layer')).toHaveCSS('opacity', '1');
     expect(supabase.calls.some((call) => call.path === '/rest/v1/rpc/clean_stone')).toBe(false);
+  });
+
+  test('the keyboard holds Enter to clean', async ({ page, supabase }) => {
+    supabase.stone = { dirtySince: daysAgo(20), cleanedToday: false };
+    await page.goto(`/m/${SLUG}`);
+    await page.getByRole('button', { name: 'Clean the stone' }).focus();
+    await page.keyboard.down('Enter');
+    await page.waitForTimeout(1500);
+    await page.keyboard.up('Enter');
+    await expect(page.locator('[data-moss]')).toHaveAttribute('data-grime', '0.00');
   });
 
   test('the stone hint waits for hover or focus, even when mossy', async ({ page, supabase }) => {
@@ -75,8 +98,7 @@ test.describe('cleaning the stone', () => {
   test('the daily limit from the server is explained', async ({ page, supabase }) => {
     supabase.stone = { dirtySince: daysAgo(20), cleanedToday: false, failNext: 'daily_limit' };
     await page.goto(`/m/${SLUG}`);
-    await page.getByRole('button', { name: 'Clean the stone' }).click();
-    await page.getByRole('dialog').getByRole('button', { name: 'Clean the stone' }).click();
+    await hold(page, page.getByRole('button', { name: 'Clean the stone' }), 1500);
     await expect(page.locator('[data-overlay="stone"] [data-garden-hint]')).toHaveText(
       'You’ve already cleaned this stone today. Come back tomorrow.',
     );

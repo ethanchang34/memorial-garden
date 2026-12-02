@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router';
 import { toast } from 'sonner';
 import { useDateFormat } from '@/app/useDateFormat';
 import { Button } from '@/components/ui/button';
+import type { HoldState } from '@/components/ui/hold-button';
 import { NO_CANDLES } from '@/core/candles';
 import { NO_FLOWERS } from '@/core/flowers';
 import { NO_INCENSE } from '@/core/incense';
@@ -84,6 +85,8 @@ function MemorialView({ memorial }: { memorial: Memorial }) {
   const stoneState = stone.data ?? UNKNOWN_STONE;
   const grime = grimeLevel(stoneState.dirtySince, now);
   const [wipeFrom, setWipeFrom] = useState<number | null>(null);
+  const [candleHold, setCandleHold] = useState<HoldState>('idle');
+  const [stoneHold, setStoneHold] = useState<HoldState>('idle');
   const canClean =
     memorial.status === 'published' && session.status !== 'unavailable' && stone.isSuccess;
 
@@ -107,6 +110,7 @@ function MemorialView({ memorial }: { memorial: Memorial }) {
           level={grime}
           cleanedToday={stoneState.cleanedToday}
           pending={clean.isPending}
+          onHoldStateChange={setStoneHold}
           onClean={() => {
             setWipeFrom(grime);
             return clean.mutateAsync().catch((error: unknown) => {
@@ -159,6 +163,7 @@ function MemorialView({ memorial }: { memorial: Memorial }) {
           state={candleState}
           pending={light.isPending}
           onLight={() => light.mutateAsync()}
+          onHoldStateChange={setCandleHold}
         />
       ),
     });
@@ -198,12 +203,14 @@ function MemorialView({ memorial }: { memorial: Memorial }) {
           label={t('memorial.page.gardenLabel', { name: memorial.fullName })}
           candlesLit={candleState.lit}
           justLit={light.isPending || light.isSuccess}
+          candleCatching={candleHold !== 'idle'}
           flowers={flowerState.types}
           justPlaced={placeFlower.isPending || placeFlower.isSuccess}
           incenseLit={incenseState.lit}
           justLitIncense={lightIncense.isPending || lightIncense.isSuccess}
           grime={wipeFrom ?? grime}
           wiping={wipeFrom !== null}
+          stoneCatching={stoneHold !== 'idle'}
           seed={memorial.id}
           overlays={overlays}
         />
