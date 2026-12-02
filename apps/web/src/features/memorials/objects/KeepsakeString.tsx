@@ -9,7 +9,12 @@ const MIN_CELL_PX = 248;
 const MAX_PER_VIEW = 5;
 const OPENING_MS = 900;
 
-export type StringItem = { key: string; node: ReactNode; arriving?: boolean };
+export type StringItem = {
+  key: string;
+  node: ReactNode;
+  arriving?: boolean;
+  arrivingFrom?: DOMRect | null;
+};
 
 type KeepsakeStringProps = {
   open: boolean;
@@ -35,7 +40,8 @@ function Twine() {
       aria-hidden="true"
       viewBox="0 0 100 28"
       preserveAspectRatio="none"
-      className="pointer-events-none absolute inset-x-0 top-0 h-7 w-full overflow-visible"
+      className="pointer-events-none absolute inset-x-0 top-0 h-7 w-full origin-top overflow-visible"
+      data-twine=""
     >
       <path
         d="M0 3 Q50 25 100 3"
@@ -100,7 +106,9 @@ export function KeepsakeString({
       ? t('pager.item', { index: first, total: items.length })
       : t('pager.range', { from: first, to: last, total: items.length });
   const firstReset = useRef(true);
-  const motion = useRef({ left: 0, time: 0, settle: 0, readyAt: 0 });
+  const motion = useRef({ left: 0, time: 0, settle: 0, readyAt: 0, targetTimer: 0 });
+  const target = useRef<number | null>(null);
+  const landed = useRef<string | null>(null);
   const [tugged, setTugged] = useState<string | null>(null);
 
   useEffect(() => {
@@ -109,19 +117,19 @@ export function KeepsakeString({
     return () => window.clearTimeout(timer);
   }, [tugged]);
 
-  useEffect(() => () => window.clearTimeout(motion.current.settle), []);
+  useEffect(
+    () => () => {
+      window.clearTimeout(motion.current.settle);
+      window.clearTimeout(motion.current.targetTimer);
+    },
+    [],
+  );
 
   function swing(degrees: number) {
     if (!track) return;
     track.style.setProperty('--swing', `${degrees.toFixed(2)}deg`);
     window.clearTimeout(motion.current.settle);
     motion.current.settle = window.setTimeout(() => track.style.setProperty('--swing', '0deg'), 90);
-  }
-
-  function atEdge(direction: 1 | -1) {
-    if (!track) return false;
-    const end = track.scrollWidth - track.clientWidth;
-    return direction > 0 ? track.scrollLeft >= end - 2 : track.scrollLeft <= 2;
   }
 
   function bump(direction: 1 | -1) {
@@ -159,7 +167,12 @@ export function KeepsakeString({
 
   function sync() {
     if (!track || track.clientWidth === 0) return;
-    setPosition(Math.round((track.scrollLeft * perView) / track.clientWidth));
+    const cell = track.clientWidth / perView;
+    if (target.current === null) setPosition(Math.round(track.scrollLeft / cell));
+    else if (Math.abs(track.scrollLeft - target.current * cell) < 2) {
+      target.current = null;
+      window.clearTimeout(motion.current.targetTimer);
+    }
     const now = performance.now();
     const last = motion.current;
     const elapsed = now - last.time;
@@ -172,29 +185,38 @@ export function KeepsakeString({
     swing(Math.max(-7, Math.min(7, -velocity * 4)));
   }
 
-  function step(direction: 1 | -1) {
+  function scrollToItem(index: number) {
     if (!track) return;
-    if (atEdge(direction)) {
-      bump(direction);
-      return;
-    }
-    track.scrollBy({
-      left: (direction * track.clientWidth) / perView,
+    const next = Math.max(0, Math.min(index, lastStart));
+    target.current = next;
+    window.clearTimeout(motion.current.targetTimer);
+    motion.current.targetTimer = window.setTimeout(() => {
+      target.current = null;
+      sync();
+    }, 900);
+    track.scrollTo({
+      left: (next * track.clientWidth) / perView,
       behavior: prefersReducedMotion() ? 'auto' : 'smooth',
     });
+    setPosition(next);
   }
 
-  const edgeRef = useRef(atEdge);
-  const bumpRef = useRef(bump);
+  function step(direction: 1 | -1) {
+    const next = (target.current ?? start) + direction;
+    if (next < 0 || next > lastStart) bump(direction);
+    else scrollToItem(next);
+  }
+
+  const stepRef = useRef(step);
   useEffect(() => {
-    edgeRef.current = atEdge;
-    bumpRef.current = bump;
+    stepRef.current = step;
   });
 
   useEffect(() => {
     if (!track) return undefined;
     let pending = 0;
     let lockedUntil = 0;
+    let lastDirection = 0;
     const onWheel = (event: WheelEvent) => {
       if (event.ctrlKey) return;
       const sideways = Math.abs(event.deltaX) > Math.abs(event.deltaY);
@@ -202,37 +224,58 @@ export function KeepsakeString({
       if (event.deltaY === 0) return;
       event.preventDefault();
       const now = performance.now();
-      if (now < lockedUntil) {
+      const direction = event.deltaY > 0 ? 1 : -1;
+      if (now < lockedUntil && direction === lastDirection) {
         pending = 0;
         return;
       }
-      if (Math.sign(event.deltaY) !== Math.sign(pending)) pending = 0;
+      if (direction !== Math.sign(pending)) pending = 0;
       pending += event.deltaY;
       if (Math.abs(pending) < 30) return;
-      const direction = pending > 0 ? 1 : -1;
       pending = 0;
       lockedUntil = now + 260;
-      if (edgeRef.current(direction)) {
-        bumpRef.current(direction);
-        return;
-      }
-      track.scrollBy({
-        left: (direction * track.clientWidth) / Math.max(1, perView),
-        behavior: prefersReducedMotion() ? 'auto' : 'smooth',
-      });
+      lastDirection = direction;
+      stepRef.current(direction);
     };
     track.addEventListener('wheel', onWheel, { passive: false });
     return () => track.removeEventListener('wheel', onWheel);
-  }, [track, perView]);
+  }, [track]);
+
+  const arriving = items.find((item) => item.arriving && item.arrivingFrom);
+  useEffect(() => {
+    if (!track || !arriving?.arrivingFrom || landed.current === arriving.key) return;
+    landed.current = arriving.key;
+    if (prefersReducedMotion()) return;
+    const cell = track.querySelector<HTMLElement>('li[data-arriving]');
+    const paper = cell?.querySelector<HTMLElement>('[data-arrive]');
+    if (!cell || !paper) return;
+    const from = arriving.arrivingFrom;
+    const to = paper.getBoundingClientRect();
+    if (to.width === 0) return;
+    const dx = from.left + from.width / 2 - (to.left + to.width / 2);
+    const dy = from.top + from.height / 2 - (to.top + to.height / 2);
+    const scale = Math.max(0.6, Math.min(2.4, from.width / to.width));
+    const flight = paper.animate(
+      [
+        { transform: `translate(${dx}px, ${dy}px) scale(${scale})`, opacity: 0.9 },
+        { transform: 'translate(0, 8px) scale(1) rotate(1.5deg)', opacity: 1, offset: 0.78 },
+        { transform: 'none', opacity: 1 },
+      ],
+      { duration: 900, easing: 'cubic-bezier(0.65, 0, 0.35, 1)' },
+    );
+    flight.onfinish = () => {
+      cell
+        .querySelector('[data-twine]')
+        ?.animate([{ scale: '1 1' }, { scale: '1 1.9', offset: 0.35 }, { scale: '1 1' }], {
+          duration: 650,
+          easing: 'ease-out',
+        });
+      swing(-4);
+    };
+  });
 
   function goTo(next: number) {
-    if (!track) return;
-    const target = Math.min(next * perView, lastStart);
-    track.scrollTo({
-      left: (target * track.clientWidth) / perView,
-      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
-    });
-    setPosition(target);
+    scrollToItem(next * perView);
   }
 
   return (
@@ -287,6 +330,9 @@ export function KeepsakeString({
               <ul
                 ref={setTrack}
                 onScroll={sync}
+                onPointerDown={() => {
+                  target.current = null;
+                }}
                 style={{ '--per-view': perView } as CSSProperties}
                 className="flex snap-x snap-mandatory [scrollbar-width:none] overflow-x-auto overscroll-x-contain [&::-webkit-scrollbar]:hidden"
                 data-string-track=""
@@ -311,11 +357,19 @@ export function KeepsakeString({
                     <Twine />
                     <Clothespin />
                     <div
-                      className="keepsake-sway keepsake-swing relative mx-auto w-full max-w-[min(17rem,82vw)]"
-                      style={{ animationDelay: `${-((index * 1.7) % 5.5)}s` }}
+                      className="keepsake-swing relative mx-auto w-full max-w-[min(17rem,82vw)]"
+                      style={
+                        {
+                          animationDelay: `${Math.min(index, 6) * 70}ms`,
+                          '--swing-in': side === 'left' ? 1 : -1,
+                        } as CSSProperties
+                      }
                     >
-                      <div className={item.arriving ? 'keepsake-arrive' : undefined}>
-                        {item.node}
+                      <div
+                        className="keepsake-sway"
+                        style={{ animationDelay: `${-((index * 1.7) % 5.5)}s` }}
+                      >
+                        <div data-arrive={item.arriving || undefined}>{item.node}</div>
                       </div>
                     </div>
                   </li>

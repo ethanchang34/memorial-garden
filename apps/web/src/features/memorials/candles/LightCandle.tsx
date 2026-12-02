@@ -1,7 +1,7 @@
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { HoldButton } from '@/components/ui/hold-button';
+import { HoldButton, type HoldState } from '@/components/ui/hold-button';
 import { CaptchaError } from '@/core/captcha';
 import { CandleError, type CandleState } from '@/core/candles';
 import { cn } from '@/lib/utils';
@@ -13,9 +13,16 @@ type LightCandleProps = {
   state: CandleState;
   pending: boolean;
   onLight: () => Promise<unknown>;
+  onHoldStateChange: (state: HoldState) => void;
 };
 
-export function LightCandle({ name, state, pending, onLight }: LightCandleProps) {
+export function LightCandle({
+  name,
+  state,
+  pending,
+  onLight,
+  onHoldStateChange,
+}: LightCandleProps) {
   const { t } = useTranslation();
   const hintId = useId();
   const done = state.litToday;
@@ -41,6 +48,7 @@ export function LightCandle({ name, state, pending, onLight }: LightCandleProps)
         aria-describedby={hintId}
         inactive={done || pending}
         onHoldComplete={light}
+        onHoldStateChange={onHoldStateChange}
         onTap={() =>
           showFlash(done ? t('memorial.candles.dailyLimit') : t('memorial.candles.hold'))
         }
