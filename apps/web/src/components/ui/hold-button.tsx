@@ -9,19 +9,24 @@ import {
 } from 'react';
 import { cn } from '@/lib/utils';
 
+export type HoldState = 'idle' | 'holding' | 'done';
+
 type HoldButtonProps = Omit<ComponentProps<'button'>, 'onClick'> & {
   holdMs?: number;
   onHoldComplete: () => void;
   onTap?: () => void;
+  onHoldStateChange?: (state: HoldState) => void;
   inactive?: boolean;
 };
 
+export const HOLD_MS = 1200;
 const HOLD_KEYS = new Set([' ', 'Enter']);
 
 export function HoldButton({
-  holdMs = 1200,
+  holdMs = HOLD_MS,
   onHoldComplete,
   onTap,
+  onHoldStateChange,
   inactive = false,
   className,
   children,
@@ -34,11 +39,13 @@ export function HoldButton({
   const finishTimer = useRef<number | undefined>(undefined);
   const complete = useRef(onHoldComplete);
   const tap = useRef(onTap);
+  const report = useRef(onHoldStateChange);
 
   useEffect(() => {
     complete.current = onHoldComplete;
     tap.current = onTap;
-  }, [onHoldComplete, onTap]);
+    report.current = onHoldStateChange;
+  }, [onHoldComplete, onTap, onHoldStateChange]);
 
   useEffect(
     () => () => {
@@ -50,8 +57,12 @@ export function HoldButton({
 
   function finish() {
     setFinished(true);
+    report.current?.('done');
     window.clearTimeout(finishTimer.current);
-    finishTimer.current = window.setTimeout(() => setFinished(false), 650);
+    finishTimer.current = window.setTimeout(() => {
+      setFinished(false);
+      report.current?.('idle');
+    }, 650);
     complete.current();
   }
 
@@ -62,6 +73,7 @@ export function HoldButton({
     }
     if (timer.current !== undefined) return;
     setHolding(true);
+    report.current?.('holding');
     timer.current = window.setTimeout(() => {
       timer.current = undefined;
       setHolding(false);
@@ -74,7 +86,10 @@ export function HoldButton({
     window.clearTimeout(timer.current);
     timer.current = undefined;
     setHolding(false);
-    if (early) tap.current?.();
+    if (early) {
+      report.current?.('idle');
+      tap.current?.();
+    }
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLButtonElement>) {

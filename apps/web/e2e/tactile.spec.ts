@@ -64,14 +64,59 @@ test.describe('tactile feedback', () => {
     await expect(button).not.toHaveAttribute('data-hold-done');
   });
 
-  test('tapping a gesture already done today makes it glow', async ({ page, supabase }) => {
+  test('the flame catches slowly while held and wanes if you let go', async ({ page }) => {
+    await page.goto(`/m/${SLUG}`);
+    const button = page.getByRole('button', { name: 'Light a candle' });
+    const flame = page.locator('[data-catch-flame]');
+    expect(await scaleOf(flame)).toBeLessThan(0.1);
+
+    await pressOn(page, button);
+    await page.waitForTimeout(250);
+    const early = await scaleOf(flame);
+    await page.waitForTimeout(350);
+    const later = await scaleOf(flame);
+    await page.mouse.up();
+    expect(early).toBeLessThan(later);
+    expect(later).toBeGreaterThan(0.15);
+    await expect.poll(() => scaleOf(flame), { timeout: 1000 }).toBeLessThan(0.1);
+    await expect(page.locator('[data-slot="candle"]')).toHaveAttribute('data-candles', '0');
+  });
+
+  test('a lit candle sinks when tapped and its own glow swells, then wanes', async ({
+    page,
+    supabase,
+  }) => {
     supabase.candles = { lit: 1, litToday: true };
     await page.goto(`/m/${SLUG}`);
     const button = page.getByRole('button', { name: 'Light a candle' });
     await pressOn(page, button);
+    await expect.poll(() => scaleOf(page.locator('[data-slot="candle"]'))).toBeLessThan(1);
     await page.mouse.up();
+    await page.mouse.move(2, 2);
     await expect(button).toHaveAttribute('data-ack', 'true');
-    await expect(page.locator('[data-slot="candle"]')).toHaveCSS('animation-name', 'garden-ack');
+    await expect(page.locator('[data-glow] > circle')).toHaveCSS(
+      'animation-name',
+      'garden-glow-ack',
+    );
+    await expect(page.locator('[data-slot="candle"]')).toHaveCSS('filter', 'none');
+  });
+
+  test('lit incense brightens its ember when tapped again, without a halo', async ({
+    page,
+    supabase,
+  }) => {
+    supabase.incense = { lit: 1, litToday: true };
+    await page.goto(`/m/${SLUG}`);
+    const button = page.getByRole('button', { name: 'Light incense' });
+    await pressOn(page, button);
+    await page.mouse.up();
+    await page.mouse.move(2, 2);
+    await expect(button).toHaveAttribute('data-ack', 'true');
+    await expect(page.locator('[data-slot="incense"] .garden-ember').first()).toHaveCSS(
+      'animation-name',
+      'garden-ember, garden-ember-ack',
+    );
+    await expect(page.locator('[data-slot="incense"]')).toHaveCSS('filter', 'none');
   });
 
   test('new incense gives a puff of smoke', async ({ page }) => {
@@ -108,12 +153,13 @@ test.describe('tactile feedback', () => {
       cleanedToday: false,
     };
     await page.goto(`/m/${SLUG}`);
-    await page.getByRole('button', { name: 'Clean the stone' }).click();
-    await page
-      .getByRole('dialog', { name: 'Clean the stone?' })
-      .getByRole('button', { name: 'Clean the stone' })
-      .click();
-    await expect(page.locator('[data-gleam]')).toHaveCount(1);
+    const button = page.getByRole('button', { name: 'Clean the stone' });
+    const moss = page.locator('.garden-moss-layer');
+    await pressOn(page, button);
+    await page.waitForTimeout(700);
+    expect(Number(await moss.evaluate((el) => getComputedStyle(el).opacity))).toBeLessThan(0.8);
+    await expect(page.locator('[data-gleam]')).toHaveCount(1, { timeout: 3000 });
+    await page.mouse.up();
     await expect(page.locator('[data-gleam]')).toHaveCount(0, { timeout: 4000 });
   });
 
@@ -155,6 +201,77 @@ test.describe('tactile feedback', () => {
       await page.keyboard.press('ArrowRight');
       await expect.poll(swing).toMatch(/^-\d/);
       await expect.poll(swing).toBe('0deg');
+    });
+
+    test('notes swing as the string pulls out and back in', async ({ page, supabase }) => {
+      const memorial = supabase.memorials[0]!;
+      supabase.notes.push(noteRow({ memorial_id: memorial.id, author_id: OTHER, body: 'Hi.' }));
+      await page.goto(`/m/${SLUG}`);
+      await page
+        .getByRole('button', { name: /^Notes( \(\d+\))?$/ })
+        .filter({ visible: true })
+        .click();
+      const string = page.getByRole('dialog', { name: 'Notes' });
+      const swingEl = string.locator('.keepsake-swing').first();
+      await expect(swingEl).toHaveCSS('animation-name', 'keepsake-swing-in');
+      await page.waitForTimeout(1400);
+      await string.getByRole('button', { name: 'Close' }).click();
+      await expect(swingEl).toHaveCSS('animation-name', 'keepsake-swing-out');
+    });
+
+    test('the counter goes straight to the next note while the string slides', async ({
+      page,
+      supabase,
+    }) => {
+      const memorial = supabase.memorials[0]!;
+      supabase.notes.push(
+        ...Array.from({ length: 6 }, (_, index) =>
+          noteRow({ memorial_id: memorial.id, author_id: OTHER, body: `Note ${index + 1}` }),
+        ),
+      );
+      await page.goto(`/m/${SLUG}`);
+      const string = await openNotes(page);
+      const label = string.locator('nav p');
+      const before = await label.innerText();
+      await label.evaluate((el) => {
+        const seen: string[] = [];
+        (window as unknown as { seen: string[] }).seen = seen;
+        new MutationObserver(() => seen.push(el.textContent ?? '')).observe(el, {
+          childList: true,
+          characterData: true,
+          subtree: true,
+        });
+      });
+      await string.getByRole('button', { name: 'Next page' }).click();
+      await page.waitForTimeout(900);
+      const seen = await page.evaluate(() => (window as unknown as { seen: string[] }).seen);
+      expect(seen.length).toBeGreaterThan(0);
+      expect(seen.filter((text) => text === before)).toHaveLength(0);
+      expect(new Set(seen).size).toBe(1);
+    });
+
+    test('turning the wheel around right after a step goes straight back', async ({
+      page,
+      supabase,
+    }) => {
+      const memorial = supabase.memorials[0]!;
+      supabase.notes.push(
+        ...Array.from({ length: 12 }, (_, index) =>
+          noteRow({ memorial_id: memorial.id, author_id: OTHER, body: `Note ${index + 1}` }),
+        ),
+      );
+      await page.goto(`/m/${SLUG}`);
+      const string = await openNotes(page);
+      const track = string.locator('[data-string-track]');
+      await track.evaluate(async (el) => {
+        const wheel = (deltaY: number) =>
+          el.dispatchEvent(new WheelEvent('wheel', { deltaY, bubbles: true, cancelable: true }));
+        wheel(120);
+        await new Promise((resolve) => setTimeout(resolve, 80));
+        wheel(-120);
+      });
+      await page.waitForTimeout(900);
+      expect(await track.evaluate((el) => el.scrollLeft)).toBeLessThan(5);
     });
 
     test('the string stretches at its ends instead of doing nothing', async ({
@@ -205,7 +322,9 @@ test.describe('tactile feedback', () => {
 
       const arriving = string.locator('li[data-arriving]');
       await expect(arriving).toHaveCount(1);
-      await expect(arriving.locator('.keepsake-arrive')).toContainText('We miss you.');
+      const paper = arriving.locator('[data-arrive]');
+      await expect(paper).toContainText('We miss you.');
+      await expect.poll(() => paper.evaluate((el) => el.getAnimations().length)).toBeGreaterThan(0);
       await expect(arriving.locator('[data-clothespin]')).toHaveCSS(
         'animation-name',
         'keepsake-pin-clip',

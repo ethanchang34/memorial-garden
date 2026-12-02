@@ -87,6 +87,16 @@ Build free, pay once to share ($20 to start, test $29); visitors never pay; no c
     - Strings: notes swing slightly against the direction of travel and settle when the string stops. At the first or last note, an arrow key or mouse wheel stretches the string a little and it springs back. Tapping a note wiggles its clothespin. A note you post flies onto the string and the clothespin clips it.
     - Buttons: every button, pager arrow, close button and keepsake dips a little when pressed.
     - Also fixed: a newly lit candle's flame used to pop in twice (once instantly, again when the server answered). After Undo, the previous flower no longer replays its arrival.
+13. [x] Owner feedback after testing sections 1–5 (2026-12-01):
+    - The candle flame catches slowly while you hold (a tiny flame grows on the next candle, which fades in if it isn't there yet) and wanes as fast as the ring drains if you let go.
+    - Repeat taps on a candle or incense you already lit sink it like any press (only the vase did before).
+    - The "already done today" glow no longer wraps the object in a filter halo, which flashed green then yellow on the candle and looked like a shadow around the incense. Now the candle's own glow swells and wanes slowly, the incense ember brightens and its smoke thickens, and the stone brightens slightly.
+    - Cleaning is press and hold like the candle (owner's choice over wiping or a restyled confirm). The moss thins while you hold and returns if you let go. The confirm popup and the "The stone is clean." toast are gone.
+    - The phone counter no longer flashes the old number while the string slides: arrows, wheel and pager all head for a target note and the counter holds it until the slide ends.
+    - Reversing the mouse wheel is no longer swallowed by the pause between steps, so fast alternating keeps moving.
+    - Notes swing as the string pulls out and as it slides back in.
+    - A posted note flies from the writing box onto the line (it starts where the box was, at its size), the twine dips under it and the neighbors swing.
+    - Still to do from this feedback: a more ornate stone with fuzzy moss that grows from its edges (options first), a crafted look for dialogs and sheets (options first), deleting drafts (drafts only), and flowers fading 14 days after each one is placed (no wilting yet).
 
 ### Before building further: core-loop test
 
@@ -127,55 +137,67 @@ Already done: Supabase redirect URLs (`http://localhost:5173/**`, `https://memor
 
 Test on https://memorial-garden-2ub.pages.dev whenever it suits you; building carries on meanwhile. "Signed out" means a private (incognito) window. Once-a-day gestures (candle, flower, incense, cleaning) can only be repeated the next day or on another memorial, so the tactile checks in section 4 are easiest on a memorial you haven't visited today. To turn on Reduce Motion: iPhone Settings → Accessibility → Motion; Mac System Settings → Accessibility → Display.
 
+#### New since your 2026-12-01 pass (start here)
+
+- [ ] Candle catch: hold the candle on a memorial where you haven't lit one today. A tiny flame appears on the wick (or a new candle fades in beside the others) and slowly grows while the ring fills. Let go halfway and the flame shrinks back as fast as the ring drains. Hold all the way and it becomes the lit flame without restarting.
+- [ ] Repeat taps: on a candle or incense you've already lit today, a press makes it sink slightly, like the vase.
+- [ ] Lit candle tapped again: its own warm glow grows a little larger and brighter, then slowly fades back. No green or yellow flash, no shadow around it.
+- [ ] Lit incense tapped again: the ember brightens and the smoke thickens for a moment, then settles. No shadow around the bowl.
+- [ ] Clean the stone by holding it, like the candle: there's no popup. The moss thins while you hold; let go early and it comes back. When the ring completes, the moss wipes away and the gleam follows. No "The stone is clean." message.
+- [ ] Phone counter: on the notes string, tap › or swipe; the counter goes straight from "1 of 6" to "2 of 6" with no flash back.
+- [ ] Mouse wheel: alternating scroll down and up quickly keeps moving the string back and forth instead of stalling.
+- [ ] Notes swing as the string pulls out, then settle; they swing the other way as it slides back in.
+- [ ] Posting a note: the paper you wrote on shrinks out of the writing box and travels onto the line; the twine dips under it, the neighbors swing, and the clothespin clips it.
+
 #### 1. Creating and sharing a memorial
 
-- [ ] Dates: create a memorial from the home page and try Year, Around and Not sure. The stone shows e.g. "1932 – 2024" or "c. 1890 – 1952".
-- [ ] Draft limit: a third draft is refused with the 2-draft message.
-- [ ] Your gardens (account menu) lists your drafts, and "Share this garden" publishes one.
-- [ ] Signed out, a shared memorial has no draft notice and no Edit memorial link (Share is still there). A draft's link shows "This path leads nowhere".
-- [ ] On a phone, the create form and the memorial page don't scroll sideways.
-- [ ] Editing: on your memorial, tap "Edit memorial" under the name, change the epitaph and save. Write a few paragraphs in the Life story drawer, save, and check a signed-out window shows them. On a draft, change the name and the address changes with it.
-- [ ] Share: on your phone, Share opens the phone's share sheet with the link. On a computer, it shows the link and Copy link works.
-- [ ] Link preview: text yourself a shared memorial's link (iMessage, WhatsApp or Slack). The preview shows the name, years, epitaph and a garden picture. A draft's link shows the plain site preview.
+- [x] Dates: create a memorial from the home page and try Year, Around and Not sure. The stone shows e.g. "1932 – 2024" or "c. 1890 – 1952".
+- [x] Draft limit: a third draft is refused with the 2-draft message.
+- [x] Your gardens (account menu) lists your drafts, and "Share this garden" publishes one.
+- [x] Signed out, a shared memorial has no draft notice and no Edit memorial link (Share is still there). A draft's link shows "This path leads nowhere".
+- [x] On a phone, the create form and the memorial page don't scroll sideways.
+- [x] Editing: on your memorial, tap "Edit memorial" under the name, change the epitaph and save. Write a few paragraphs in the Life story drawer, save, and check a signed-out window shows them. On a draft, change the name and the address changes with it.
+- [x] Share: on your phone, Share opens the phone's share sheet with the link. On a computer, it shows the link and Copy link works.
+- [x] Link preview: text yourself a shared memorial's link (iMessage, WhatsApp or Slack). The preview shows the name, years, epitaph and a garden picture. A draft's link shows the plain site preview.
 
 #### 2. Garden gestures (signed out)
 
-- [ ] Candle: press and hold until the ring fills. The flame appears right away, the label says "Your candle is lit", and the header still says "Sign in". Holding again the same day does nothing; the next day you can add another.
-- [ ] Candles from two devices (a phone and a computer): the cluster shows both, and the glow spreads.
-- [ ] Incense: the bowl sits on the grass right of the path, between the path and the candles. Hold it until the ring fills; a stick appears with a glowing tip and smoke. Holding again the same day does nothing.
-- [ ] Flowers: tap the vase, pick a flower and place it. It appears right away and the header still says "Sign in". The same day the vase says "You placed a flower today". Check it looks right in the morning and at night.
-- [ ] Flower extras: place a flower and tap Undo in the toast; it comes back out. Signed in, add a short message; tap the vase again to see "from you" with the message. On your own memorial, hide someone else's message.
-- [ ] Cleaning: a memorial shared more than a week ago has moss (a newer one stays clean until then). Tap the stone and choose "Clean the stone"; the wipe starts right away and the header still says "Sign in". Trying again the same day says you've already cleaned it today. "Not now" leaves the stone as it is.
+- [x] Candle: press and hold until the ring fills. The flame appears right away, the label says "Your candle is lit", and the header still says "Sign in". Holding again the same day does nothing; the next day you can add another.
+- [x] Candles from two devices (a phone and a computer): the cluster shows both, and the glow spreads.
+- [x] Incense: the bowl sits on the grass right of the path, between the path and the candles. Hold it until the ring fills; a stick appears with a glowing tip and smoke. Holding again the same day does nothing.
+- [x] Flowers: tap the vase, pick a flower and place it. It appears right away and the header still says "Sign in". The same day the vase says "You placed a flower today". Check it looks right in the morning and at night.
+- [x] Flower extras: place a flower and tap Undo in the toast; it comes back out. Signed in, add a short message; tap the vase again to see "from you" with the message. On your own memorial, hide someone else's message.
+- [x] Cleaning: a memorial shared more than a week ago has moss (a newer one stays clean until then). Tap the stone and choose "Clean the stone"; the wipe starts right away and the header still says "Sign in". Trying again the same day says you've already cleaned it today. "Not now" leaves the stone as it is.
 
 #### 3. Garden hover and hints
 
-- [ ] On a computer, pointing at the stone, vase, candle or incense lifts it slightly with a soft shadow and shows its hint as plain text, with no white box or oval. Pointing at the lower half of the incense bowl lifts it too.
-- [ ] On a phone, a quick tap on the candle shows "Hold to light a candle" for a moment.
-- [ ] After lighting, holding the candle again shows "You've already lit a candle here today" briefly in the garden.
+- [x] On a computer, pointing at the stone, vase, candle or incense lifts it slightly with a soft shadow and shows its hint as plain text, with no white box or oval. Pointing at the lower half of the incense bowl lifts it too.
+- [x] On a phone, a quick tap on the candle shows "Hold to light a candle" for a moment.
+- [x] After lighting, holding the candle again shows "You've already lit a candle here today" briefly in the garden.
 
 #### 4. Tactile feel (new, PR #74)
 
-- [ ] Hold the candle: it sinks a little while pressed. The ring fills slightly faster at first, then brightens and thickens near the end. When it completes, the ring swells and fades, and the flame pops up a touch too big, settles, and gives off a few sparks.
-- [ ] Hold the candle and let go halfway: the ring drains back smoothly instead of vanishing.
-- [ ] Light incense: the new stick gives a small puff of smoke.
-- [ ] Place a flower: it drops into the vase with a small bounce, and the vase wobbles once. Tap Undo: the flower lifts back out.
-- [ ] Clean the stone: after the moss wipes away, a soft gleam sweeps across it.
-- [ ] Tap the candle, incense or stone again after today's gesture: it glows briefly, alongside the message.
-- [ ] Buttons dip slightly while pressed: Share, Write a note, the ‹ › arrows, ×, the keepsakes on the garden's sides, and the phone toolbar.
-- [ ] With Reduce Motion on, none of this moves: pressed objects and buttons dim slightly instead, and there are no sparks, puffs, wobbles or gleams.
+- [x] Hold the candle: it sinks a little while pressed. The ring fills slightly faster at first, then brightens and thickens near the end. When it completes, the ring swells and fades, and the flame pops up a touch too big, settles, and gives off a few sparks.
+- [x] Hold the candle and let go halfway: the ring drains back smoothly instead of vanishing.
+- [x] Light incense: the new stick gives a small puff of smoke.
+- [x] Place a flower: it drops into the vase with a small bounce, and the vase wobbles once. Tap Undo: the flower lifts back out.
+- [x] Clean the stone: after the moss wipes away, a soft gleam sweeps across it.
+- [x] Tap the candle, incense or stone again after today's gesture: it glows briefly, alongside the message.
+- [x] Buttons dip slightly while pressed: Share, Write a note, the ‹ › arrows, ×, the keepsakes on the garden's sides, and the phone toolbar.
+- [x] With Reduce Motion on, none of this moves: pressed objects and buttons dim slightly instead, and there are no sparks, puffs, wobbles or gleams.
 
 #### 5. Notes and the string
 
-- [ ] On a computer, Notes slides in from the right across the whole screen with a slow-fast-slow pull. Notes lift when you point at them, and the counter reads like "1–3 of 8".
-- [ ] On a phone, with one note the string opens on that note with "1 of 1", and "Write a note" is a button in the header. Photos, notes, life story and voice memos open from the bottom toolbar; swipe or use the arrows to move one note at a time; the life story opens as a sheet.
-- [ ] Tap a note to read it in full; edit, delete and hide are there.
-- [ ] With 4 or more notes on a computer, ← → and the mouse wheel each move one note. Scroll down a few notches and then up: it turns around on the first notch up.
-- [ ] Moving along, the notes swing slightly the opposite way and settle when the string stops.
-- [ ] At the first or last note, pressing ← or → (or scrolling further) stretches the string a little and it springs back.
-- [ ] With 6 notes, scrolling all the way right ends with the last note at the right edge ("2–6 of 6"), not one note and empty twine.
-- [ ] Tapping a note wiggles its clothespin as the note opens.
-- [ ] Post a note: it flies onto the line from above and the clothespin clips it.
-- [ ] Clicking or tapping outside the notes (above, below, or in the gaps) pulls the string back in, sliding toward its keepsake as the dim fades. Escape and × do the same. Clicking a note, a button or the counter keeps it open.
+- [x] On a computer, Notes slides in from the right across the whole screen with a slow-fast-slow pull. Notes lift when you point at them, and the counter reads like "1–3 of 8".
+- [x] On a phone, with one note the string opens on that note with "1 of 1", and "Write a note" is a button in the header. Photos, notes, life story and voice memos open from the bottom toolbar; swipe or use the arrows to move one note at a time; the life story opens as a sheet.
+- [x] Tap a note to read it in full; edit, delete and hide are there.
+- [x] With 4 or more notes on a computer, ← → and the mouse wheel each move one note. Scroll down a few notches and then up: it turns around on the first notch up.
+- [x] Moving along, the notes swing slightly the opposite way and settle when the string stops.
+- [x] At the first or last note, pressing ← or → (or scrolling further) stretches the string a little and it springs back.
+- [x] With 6 notes, scrolling all the way right ends with the last note at the right edge ("2–6 of 6"), not one note and empty twine.
+- [x] Tapping a note wiggles its clothespin as the note opens.
+- [x] Post a note: it flies onto the line from above and the clothespin clips it.
+- [x] Clicking or tapping outside the notes (above, below, or in the gaps) pulls the string back in, sliding toward its keepsake as the dim fades. Escape and × do the same. Clicking a note, a button or the counter keeps it open.
 
 #### 6. Reports (needs a second Google account)
 

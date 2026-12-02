@@ -20,6 +20,7 @@ type GardenSceneProps = {
   now?: Date;
   candlesLit?: number;
   justLit?: boolean;
+  candleCatching?: boolean;
   flowers?: readonly FlowerType[];
   justPlaced?: boolean;
   incenseLit?: number;
@@ -27,6 +28,7 @@ type GardenSceneProps = {
   grime?: number;
   seed?: string;
   wiping?: boolean;
+  stoneCatching?: boolean;
   overlays?: readonly SceneOverlay[];
 };
 
@@ -185,6 +187,7 @@ export function GardenScene({
   now,
   candlesLit = 0,
   justLit = false,
+  candleCatching = false,
   flowers = [],
   justPlaced = false,
   incenseLit = 0,
@@ -192,6 +195,7 @@ export function GardenScene({
   grime = 0,
   seed = name,
   wiping = false,
+  stoneCatching = false,
   overlays = [],
 }: GardenSceneProps) {
   const [loadedAt] = useState(() => now ?? new Date());
@@ -355,6 +359,7 @@ export function GardenScene({
             level={grime}
             seed={seed}
             wiping={wiping}
+            catching={stoneCatching}
             stonePath={STONE_PATH}
             p={p}
             id={id}
@@ -363,7 +368,14 @@ export function GardenScene({
 
         <FlowerVases types={flowers} justPlaced={justPlaced} p={p} id={id} />
 
-        <CandleCluster lit={candlesLit} justLit={justLit} p={p} glow={url('glow')} id={id} />
+        <CandleCluster
+          lit={candlesLit}
+          justLit={justLit}
+          catching={candleCatching}
+          p={p}
+          glow={url('glow')}
+          id={id}
+        />
         <IncenseBurner lit={incenseLit} justLit={justLitIncense} p={p} id={id} />
 
         <g aria-hidden="true" data-canopy="">
