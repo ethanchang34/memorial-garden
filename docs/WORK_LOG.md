@@ -149,6 +149,7 @@ Test on https://memorial-garden-2ub.pages.dev whenever it suits you; building ca
 - [ ] Mouse wheel: alternating scroll down and up quickly keeps moving the string back and forth instead of stalling.
 - [ ] Notes swing as the string pulls out, then settle; they swing the other way as it slides back in.
 - [ ] Posting a note: the paper you wrote on shrinks out of the writing box and travels onto the line; the twine dips under it, the neighbors swing, and the clothespin clips it.
+- [ ] Vase lip: look closely at a vase with flowers; the stems disappear into the dark opening with no thin slit of stem showing through the front of the lip.
 
 - [ ] Delete a draft: on a draft's Edit page, scroll to "Delete this draft", tap Delete draft, then "Keep the draft" (nothing happens). Do it again and confirm: you land on Your gardens with the draft gone. A shared memorial's Edit page has no delete option.
 
