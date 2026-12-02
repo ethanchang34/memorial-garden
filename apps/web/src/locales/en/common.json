@@ -54,7 +54,15 @@
       "saved": "Changes saved.",
       "saveFailed": "We couldn’t save your changes. Please try again.",
       "link": "Edit memorial",
-      "details": "Edit name and dates"
+      "details": "Edit name and dates",
+      "deleteHeading": "Delete this draft",
+      "deleteBody": "The draft hasn’t been shared, so no one else has visited it. Deleting it can’t be undone.",
+      "delete": "Delete draft",
+      "deleteConfirmTitle": "Delete the draft for {{name}}?",
+      "deleteConfirmBody": "This removes the draft and its life story for good.",
+      "deleteKeep": "Keep the draft",
+      "deleted": "The draft was deleted.",
+      "deleteFailed": "The draft wasn’t deleted. Please try again."
     },
     "story": {
       "about": "The life story of {{name}}.",
