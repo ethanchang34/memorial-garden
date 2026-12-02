@@ -82,6 +82,10 @@ export function FlowerVases({ types, justPlaced, p, id }: FlowerVasesProps) {
           <feColorMatrix values="0 0 0 0 0.25  0 0 0 0 0.12  0 0 0 0 0.06  0 0 0 0.35 0" />
           <feComposite in2="SourceGraphic" operator="in" />
         </filter>
+        <clipPath id={id('vase-mouth')}>
+          <rect x={VASE_ORIGIN.x - 200} y={VASE.rimY - 300} width="400" height={300 + 1} />
+          <ellipse cx={VASE_ORIGIN.x} cy={VASE.rimY + 1} rx="13" ry="2.5" />
+        </clipPath>
       </defs>
       {shown.map((slot) => (
         <g
@@ -123,19 +127,21 @@ export function FlowerVases({ types, justPlaced, p, id }: FlowerVasesProps) {
               ry="2.5"
               fill={mixHex(p.clayShade, p.shadow, 0.4)}
             />
-            {stems
-              .filter((stem) => stem.vase === slot.index)
-              .map((stem) => (
-                <Flower
-                  key={stem.key}
-                  stem={stem}
-                  motion={stem.key === newKey ? 'arrive' : undefined}
-                  lit={lit}
-                />
-              ))}
-            {leaving && leaving.vase === slot.index ? (
-              <Flower key={`leaving-${leaving.key}`} stem={leaving} motion="leave" lit={lit} />
-            ) : null}
+            <g clipPath={url('vase-mouth')} data-vase-stems="">
+              {stems
+                .filter((stem) => stem.vase === slot.index)
+                .map((stem) => (
+                  <Flower
+                    key={stem.key}
+                    stem={stem}
+                    motion={stem.key === newKey ? 'arrive' : undefined}
+                    lit={lit}
+                  />
+                ))}
+              {leaving && leaving.vase === slot.index ? (
+                <Flower key={`leaving-${leaving.key}`} stem={leaving} motion="leave" lit={lit} />
+              ) : null}
+            </g>
             <path d={LIP} fill={mixHex(p.clay, p.clayShade, 0.15)} />
           </g>
         </g>

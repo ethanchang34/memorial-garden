@@ -127,6 +127,8 @@ Already done: Supabase redirect URLs (`http://localhost:5173/**`, `https://memor
 
 Test on https://memorial-garden-2ub.pages.dev whenever it suits you; building carries on meanwhile. "Signed out" means a private (incognito) window. Once-a-day gestures (candle, flower, incense, cleaning) can only be repeated the next day or on another memorial, so the tactile checks in section 4 are easiest on a memorial you haven't visited today. To turn on Reduce Motion: iPhone Settings → Accessibility → Motion; Mac System Settings → Accessibility → Display.
 
+- [ ] Vase lip: look closely at a vase with flowers; the stems disappear into the dark opening with no thin slit of stem showing through the front of the lip.
+
 #### 1. Creating and sharing a memorial
 
 - [ ] Dates: create a memorial from the home page and try Year, Around and Not sure. The stone shows e.g. "1932 – 2024" or "c. 1890 – 1952".
