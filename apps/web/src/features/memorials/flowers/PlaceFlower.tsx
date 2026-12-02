@@ -22,6 +22,7 @@ import { Input } from '@/components/ui/input';
 import { CaptchaError } from '@/core/captcha';
 import {
   creditSummary,
+  FLOWER_BLOOM_MS,
   FLOWER_MAX,
   FLOWER_TYPES,
   FlowerError,
@@ -240,7 +241,6 @@ export function PlaceFlower({
         {creditList.length > 0 ? (
           <Credits
             credits={creditList}
-            bloomUntil={state.bloomUntil}
             canHide={member && session.user.id === ownerId}
             memorialId={memorialId}
           />
@@ -276,27 +276,23 @@ function SignInForMessage() {
 
 type CreditsProps = {
   credits: readonly FlowerCredit[];
-  bloomUntil: string | null;
   canHide: boolean;
   memorialId: string;
 };
 
-function Credits({ credits, bloomUntil, canHide, memorialId }: CreditsProps) {
+function Credits({ credits, canHide, memorialId }: CreditsProps) {
   const { t } = useTranslation();
   const format = useDateFormat();
   const hide = useSetFlowerMessageHidden(memorialId);
   const [now] = useState(() => Date.now());
-  const daysLeft = bloomUntil ? Math.max(1, Math.ceil((Date.parse(bloomUntil) - now) / DAY_MS)) : 0;
+  const daysLeft = (placedAt: string) =>
+    Math.max(1, Math.ceil((Date.parse(placedAt) + FLOWER_BLOOM_MS - now) / DAY_MS));
 
   return (
     <section className="border-border flex flex-col gap-3 border-t pt-4" data-flower-credits="">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h3 className="text-base font-medium">{t('memorial.flowers.inTheVases')}</h3>
-        {daysLeft > 0 ? (
-          <p className="text-muted-foreground text-sm">
-            {t('memorial.flowers.fadesIn', { count: daysLeft })}
-          </p>
-        ) : null}
+        <p className="text-muted-foreground text-sm">{t('memorial.flowers.eachFades')}</p>
       </div>
       <ul className="flex flex-col gap-3">
         {credits.map((credit) => (
@@ -315,6 +311,10 @@ function Credits({ credits, bloomUntil, canHide, memorialId }: CreditsProps) {
                 <span className="text-muted-foreground">
                   {' · '}
                   <time dateTime={credit.placedAt}>{format.timestamp(credit.placedAt)}</time>
+                  {' · '}
+                  <span data-fades="">
+                    {t('memorial.flowers.fadesIn', { count: daysLeft(credit.placedAt) })}
+                  </span>
                 </span>
               </p>
               {credit.message ? (

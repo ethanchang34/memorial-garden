@@ -67,13 +67,21 @@ test.describe('tactile feedback', () => {
   }) => {
     await page.goto(`/m/${SLUG}`);
     const button = page.getByRole('button', { name: 'Light a candle' });
+    await button.evaluate((el) => {
+      const target = window as unknown as { swell?: string };
+      new MutationObserver((_, observer) => {
+        if (!el.hasAttribute('data-hold-done')) return;
+        observer.disconnect();
+        target.swell = getComputedStyle(el.querySelector('.candle-hold-ring')!).animationName;
+      }).observe(el, { attributes: true, attributeFilter: ['data-hold-done'] });
+    });
     await pressOn(page, button);
-    await expect(button).toHaveAttribute('data-hold-done', 'true', { timeout: 3000 });
+    await expect
+      .poll(() => page.evaluate(() => (window as unknown as { swell?: string }).swell), {
+        timeout: 4000,
+      })
+      .toBe('candle-hold-done');
     await page.mouse.up();
-    await expect(button.locator('.candle-hold-ring')).toHaveCSS(
-      'animation-name',
-      'candle-hold-done',
-    );
     await expect(page.locator('.garden-flame-new')).toHaveCount(1);
     await expect(page.locator('[data-sparks] .garden-spark')).toHaveCount(4);
     await expect(button).not.toHaveAttribute('data-hold-done');
