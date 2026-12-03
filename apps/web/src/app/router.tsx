@@ -37,6 +37,12 @@ const uiPreviewRoutes: RouteObject[] =
           }),
         },
         {
+          path: 'dev/stones',
+          lazy: async () => ({
+            Component: (await import('@/features/dev/stones/StonesPage')).StonesPage,
+          }),
+        },
+        {
           path: 'dev/directions',
           lazy: async () => ({
             Component: (await import('@/features/dev/directions/DirectionsPage')).DirectionsPage,
