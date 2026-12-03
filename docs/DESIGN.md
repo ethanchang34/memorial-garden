@@ -648,7 +648,7 @@ A warm, light, neutral palette, like soft morning sun on old stone and moss.
 
 - **Touch targets are at least 44×44px**, including small decoration slots (expand the hit area invisibly if needed).
 - **Dialogs:** a centered modal on `md` and up, a bottom sheet on small screens.
-- **Respect safe areas** (`env(safe-area-inset-*)`) on phones with notches and home indicators. Use `dvh` units, not `vh`, so mobile browser toolbars don't cut off content.
+- **Respect safe areas** (`env(safe-area-inset-*)`) on phones with notches and home indicators. Use `dvh` units, not `vh`, so mobile browser toolbars don't cut off content. The garden itself uses `svh` (the height with toolbars showing), so it keeps its size and canopy while the toolbars slide away during scrolling.
 - **Landscape phones** (short height): the grave scene height is capped so the note stack stays reachable.
 - **Images** use `srcset`/`sizes` with responsive variants so phones don't download desktop-sized photos.
 - **The voice recorder** works on mobile Safari and Chrome, including the microphone-permission flow.
