@@ -257,13 +257,15 @@ export function Headstone({ name, dates, level, seed, wiping, catching, p, id }:
           </tspan>
         ))}
       </text>
-      <path
-        d={`M388 ${last + 9} L412 ${last + 9}`}
-        stroke={ink}
-        strokeWidth="0.8"
-        strokeLinecap="round"
-        opacity="0.6"
-      />
+      {name || dates ? (
+        <path
+          d={`M388 ${last + 9} L412 ${last + 9}`}
+          stroke={ink}
+          strokeWidth="0.8"
+          strokeLinecap="round"
+          opacity="0.6"
+        />
+      ) : null}
       <text {...letters} x="400" y={last + 23} fontSize="9.5">
         {dates}
       </text>

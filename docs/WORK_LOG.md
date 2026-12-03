@@ -1,6 +1,6 @@
 # Implementation work log
 
-Updated: 2026-12-01
+Updated: 2026-12-03
 
 ## Current stopping point
 
@@ -101,6 +101,7 @@ Build free, pay once to share ($20 to start, test $29); visitors never pay; no c
 15. [x] Flowers fade one by one (migration `20261123000000_flower_fading`; owner decision 2026-12-01, no wilting yet). Each flower blooms for 14 days from when it was placed, instead of one shared timer that every new flower restarted. The vases hold the 15 freshest; a new flower in a full vase takes the oldest one's place. The flower sheet shows each flower's days left. No extra storage: each flower already had its placement time.
 16. [x] New headstone (owner picked option A and Cinzel lettering, 2026-12-03). The garden's stone is now a carved arch with visible thickness, a carved border and a leaf sprig, standing set back on one deep platform. Its thickness recedes diagonally at the same angle as the platform (`features/garden/headstone.ts`, `Headstone.tsx`). The name and dates are etched in Cinzel capitals: a light lower-right edge and a dark upper-left edge, like a V-cut letter. Names are fitted by `core/stoneName.ts`: up to 3 balanced lines inside the carved border with margins, shrinking no smaller than a readable size, then middle names to initials one at a time (hyphenated middle names last; particles like "de la" and the first and last names never), and an ellipsis only for an unbreakable name. The full name still shows in the page heading. Moss is lumpy, furry clumps that grow from the top edge and its thickness, the foot, the platform edge and the carved groove, with faint specks spreading onto the face; it follows the same grime level, still thins during the cleaning hold and wipes away. Hovering the stone now brightens it slightly instead of lifting it with a shadow. `/dev/stones` previews the stone at three moss levels and with long names. Rejected: two-step plinth (read as stairs), pointed gothic and cottage slab, Fraunces lettering, a hard character limit (real names can be long; the database already caps at 120), round moss cushions (stuck on) and even-width moss bands (a hose).
 17. [x] Subtler garden objects and stone fixes (owner feedback 2026-12-03). Hovering the vase, candle or incense now lifts it 1px and 2.5% larger with a lighter shadow (was 3px and 7%), and pressing sinks it 0.5px and 2.5% smaller (was 1.5px and 7%). The headstone is shaded for the sun on the right, like the vase and candle: its right side and the platform's side catch the light, the front of the platform is in shade, the stone's shadow falls on the platform in front, and the etched letters and moss are lit from the upper right. The stone's thickness is one smooth shading from the lit arch top down the side, which removes the hard line where the curve met the straight side. Moss no longer shows in the first days after a cleaning: it starts after 5 days and is faint at a week, then fills in by 60 days as before. Rejected: moving the sun to the left (the vase and candle are already lit from the right).
+18. [x] Phone fixes (owner feedback 2026-12-03). The "already done today" messages for the candle, incense and stone wrap onto up to two centered lines (at most 17rem wide) and shift sideways to stay inside the garden and the screen; before, they were one long line that ran off small phones. The link preview image (`og-garden.jpg`) is redrawn with the new headstone, and a blank stone no longer shows the small line between name and dates.
 
 ### Before building further: core-loop test
 
@@ -160,6 +161,8 @@ Test on https://memorial-garden-2ub.pages.dev whenever it suits you; building ca
 - [ ] Hovering or pressing the vase, candle or incense moves it only slightly now.
 - [ ] Right after you clean the stone, there's no moss at all; the first bits come back after about a week.
 - [ ] The stone's right side is evenly lit from the arch down the side, with no hard line where the curve meets the straight edge.
+- [ ] On your phone, tap the candle, incense or stone a second time on the same day: the "already done today" message wraps onto two lines and stays fully on screen.
+- [ ] Paste a memorial link into a chat: the preview picture shows the new carved-arch stone.
 
 - [ ] Delete a draft: on a draft's Edit page, scroll to "Delete this draft", tap Delete draft, then "Keep the draft" (nothing happens). Do it again and confirm: you land on Your gardens with the draft gone. A shared memorial's Edit page has no delete option.
 - [ ] Flowers fade one by one: tap a vase with flowers; under "In the vases" it says each flower blooms for 14 days, and every flower shows its own days left ("in bloom 11 more days").
