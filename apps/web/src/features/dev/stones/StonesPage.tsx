@@ -1,188 +1,226 @@
-import { useId, type ReactNode } from 'react';
+import '@fontsource/cinzel/500.css';
+import { useEffect, useId, useState } from 'react';
+import { layoutStoneName, type StoneNameLayout } from '@/core/stoneName';
 import { mixHex } from '@/core/timeOfDay';
 import { ORCHARD, type GardenPalette } from '@/features/garden/palette';
 
-type StoneDesign = {
-  key: string;
-  title: string;
-  note: string;
-  face: string;
-  back: string;
-  groove?: string;
-  textTop: number;
-  base: (p: GardenPalette) => ReactNode;
-  ornament: (p: GardenPalette) => ReactNode;
-  crown: string;
-  foot: string;
-  ledge?: string;
-  seed: number;
+type Lettering = 'roman' | 'fraunces';
+
+const LETTERING: Record<
+  Lettering,
+  { family: string; caps: boolean; tracking: number; label: string }
+> = {
+  roman: { family: 'Cinzel', caps: true, tracking: 0.06, label: 'Carved Roman capitals (Cinzel)' },
+  fraunces: { family: 'Fraunces', caps: false, tracking: 0, label: 'Current serif (Fraunces)' },
 };
 
-const ARCH_FACE = 'M338 392 L338 246 Q338 192 400 192 Q462 192 462 246 L462 392Z';
-const ARCH_BACK = 'M344 388 L344 242 Q344 186 406 186 Q470 186 470 242 L470 388Z';
-const ARCH_GROOVE = 'M349 386 L349 248 Q349 203 400 203 Q451 203 451 248 L451 386';
-const ARCH_CROWN = 'M338 300 L338 246 Q338 192 400 192 Q462 192 462 246 L462 286';
+const DEPTH = { x: 6, y: -5 };
+const FACE = 'M332 392 L332 246 Q332 190 400 190 Q468 190 468 246 L468 392Z';
+const SIDE = 'M468 246 L474 241 L474 387 L468 392Z';
+const GROOVE = 'M343 389 L343 248 Q343 201 400 201 Q457 201 457 248 L457 389';
+const CROWN = 'M332 300 L332 246 Q332 190 400 190 Q468 190 468 246 L468 286';
+const FOOT = 'M331 391 L469 391';
+const LEDGE = 'M302 399.5 L478 399.5 L497 385';
+const SEED = 11;
 
-const PEAK_FACE =
-  'M340 392 L340 254 Q340 222 362 204 Q386 186 400 168 Q414 186 438 204 Q460 222 460 254 L460 392Z';
-const PEAK_BACK =
-  'M345 389 L345 252 Q345 220 367 202 Q391 184 404 167 Q418 184 442 202 Q466 220 466 252 L466 389Z';
-const PEAK_CROWN =
-  'M340 310 L340 254 Q340 222 362 204 Q386 186 400 168 Q414 186 438 204 Q460 222 460 254 L460 296';
-const PEAK_GROOVE =
-  'M351 386 L351 257 Q351 230 369 214 Q389 199 400 184 Q411 199 431 214 Q449 230 449 257 L449 386';
+const PLINTH = {
+  top: 'M300 400 L480 400 L500 384 L320 384Z',
+  front: 'M300 400 L480 400 L480 416 L300 416Z',
+  side: 'M480 400 L500 384 L500 400 L480 416Z',
+  lip: 'M300 400 L480 400 L480 402.5 L300 402.5Z',
+  cast: 'M468 392 L474 387 L492 387 L484 392Z',
+};
 
-const SLAB_FACE =
-  'M342 398 L340 260 Q339 226 352 210 Q372 190 402 191 Q433 192 450 212 Q462 228 461 258 L458 399Z';
-const SLAB_BACK =
-  'M349 394 L348 255 Q347 221 360 205 Q381 185 410 186 Q441 187 458 207 Q470 224 469 254 L466 395Z';
-const SLAB_CROWN =
-  'M341 320 L340 260 Q339 226 352 210 Q372 190 402 191 Q433 192 450 212 Q462 228 461 258 L460 300';
-const SLAB_GROOVE =
-  'M352 390 L351 263 Q351 236 361 223 Q378 205 402 205 Q427 206 440 222 Q449 236 449 260 L447 391';
+const NAME_BOX = { maxWidth: 96, maxSize: 17, minSize: 10, comfortableSize: 14, maxLines: 3 };
 
-const DESIGNS: StoneDesign[] = [
-  {
-    key: 'carved',
-    title: 'A · Carved arch',
-    note: 'A classic rounded headstone with real thickness, a carved border and a sprig at the top, on a two-step plinth. Moss collects on the top edge, in the border groove and along the plinth.',
-    face: ARCH_FACE,
-    back: ARCH_BACK,
-    groove: ARCH_GROOVE,
-    textTop: 262,
-    base: (p) => (
-      <>
-        <path d="M324 392 L476 392 L482 386 L330 386Z" fill={mixHex(p.stone, p.sun, 0.25)} />
-        <rect x="324" y="392" width="152" height="14" fill={mixHex(p.stone, p.stoneShade, 0.45)} />
-        <path d="M476 392 L482 386 L482 400 L476 406Z" fill={p.stoneShade} />
-        <path d="M314 406 L486 406 L492 401 L320 401Z" fill={mixHex(p.stone, p.sun, 0.15)} />
-        <rect x="314" y="406" width="172" height="12" fill={p.stoneShade} />
-        <path
-          d="M486 406 L492 401 L492 413 L486 418Z"
-          fill={mixHex(p.stoneShade, p.shadow, 0.25)}
-        />
-      </>
-    ),
-    ornament: (p) => (
-      <g fill="none" stroke={p.engraving} strokeLinecap="round" opacity="0.55">
-        <path d="M400 236 Q384 226 378 214" strokeWidth="1.4" />
-        <path d="M400 236 Q416 226 422 214" strokeWidth="1.4" />
-        {[0, 1, 2].map((i) => (
-          <g key={i}>
-            <path
-              d={`M${388 - i * 4} ${230 - i * 6} q-6 -1 -8 -6 q6 0 8 6Z`}
-              fill={p.engraving}
-              stroke="none"
-            />
-            <path
-              d={`M${412 + i * 4} ${230 - i * 6} q6 -1 8 -6 q-6 0 -8 6Z`}
-              fill={p.engraving}
-              stroke="none"
-            />
-          </g>
-        ))}
-        <circle cx="400" cy="238" r="2.2" fill={p.engraving} stroke="none" />
-      </g>
-    ),
-    crown: ARCH_CROWN,
-    foot: 'M336 391 L464 391',
-    ledge: 'M326 389 L478 389 M318 404 L488 404',
-    seed: 11,
-  },
-  {
-    key: 'gothic',
-    title: 'B · Pointed gothic',
-    note: 'A taller stone with a gently pointed top, a carved rosette and a chamfered border, on one heavy sloped base. Reads older and more ornate; moss gathers in the peak and the rosette.',
-    face: PEAK_FACE,
-    back: PEAK_BACK,
-    groove: PEAK_GROOVE,
-    textTop: 268,
-    base: (p) => (
-      <>
-        <path d="M330 392 L470 392 L486 410 L314 410Z" fill={mixHex(p.stone, p.stoneShade, 0.3)} />
-        <path d="M330 392 L470 392 L476 386 L336 386Z" fill={mixHex(p.stone, p.sun, 0.25)} />
-        <path d="M470 392 L476 386 L492 404 L486 410Z" fill={p.stoneShade} />
-        <rect x="314" y="410" width="172" height="8" fill={p.stoneShade} />
-        <path
-          d="M486 410 L492 404 L492 412 L486 418Z"
-          fill={mixHex(p.stoneShade, p.shadow, 0.25)}
-        />
-      </>
-    ),
-    ornament: (p) => (
-      <g fill="none" stroke={p.engraving} opacity="0.55">
-        <circle cx="400" cy="222" r="12" strokeWidth="1.3" />
-        {[0, 90, 180, 270].map((angle) => (
-          <ellipse
-            key={angle}
-            cx="400"
-            cy="215"
-            rx="3.6"
-            ry="6"
-            transform={`rotate(${angle} 400 222)`}
-            fill={p.engraving}
-            stroke="none"
-            opacity="0.7"
-          />
-        ))}
-        <circle cx="400" cy="222" r="2" fill={p.engraving} stroke="none" />
-      </g>
-    ),
-    crown: PEAK_CROWN,
-    foot: 'M338 391 L462 391',
-    ledge: 'M334 389 L472 389',
-    seed: 23,
-  },
-  {
-    key: 'cottage',
-    title: 'C · Old cottage slab',
-    note: 'A thick hand-hewn slab, slightly leaning, with uneven edges and a simple carved cross, set straight into the grass. The most rustic and cozy; moss grows heavily over the top and up from the ground.',
-    face: SLAB_FACE,
-    back: SLAB_BACK,
-    groove: SLAB_GROOVE,
-    textTop: 270,
-    base: (p) => (
-      <g
-        fill="none"
-        stroke={mixHex(p.hedge, p.ground, 0.35)}
-        strokeWidth="1.4"
-        strokeLinecap="round"
+let canvas: HTMLCanvasElement | null = null;
+
+function measurer(lettering: Lettering) {
+  const { family, caps, tracking } = LETTERING[lettering];
+  canvas ??= document.createElement('canvas');
+  const ctx = canvas.getContext('2d')!;
+  return (text: string, size: number) => {
+    const shown = caps ? text.toUpperCase() : text;
+    ctx.font = `500 ${size}px ${family}`;
+    return (
+      ctx.measureText(shown).width + Math.max(0, Array.from(shown).length - 1) * tracking * size
+    );
+  };
+}
+
+function useFontsReady() {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    let live = true;
+    void Promise.all([
+      document.fonts.load('500 16px Cinzel'),
+      document.fonts.load('16px Fraunces'),
+    ]).then(() => {
+      if (live) setReady(true);
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
+  return ready;
+}
+
+function EtchedText({
+  x,
+  y,
+  size,
+  lettering,
+  children,
+  p,
+}: {
+  x: number;
+  y: number;
+  size: number;
+  lettering: Lettering;
+  children: string;
+  p: GardenPalette;
+}) {
+  const { family, caps, tracking } = LETTERING[lettering];
+  const common = {
+    textAnchor: 'middle' as const,
+    fontFamily: `${family}, Georgia, serif`,
+    fontWeight: 500,
+    fontSize: size,
+    letterSpacing: tracking ? `${tracking}em` : undefined,
+  };
+  const text = caps ? children.toUpperCase() : children;
+  return (
+    <g>
+      <text {...common} x={x + 0.45} y={y + 0.55} fill={mixHex(p.stone, p.sun, 0.55)} opacity="0.9">
+        {text}
+      </text>
+      <text
+        {...common}
+        x={x - 0.25}
+        y={y - 0.3}
+        fill={mixHex(p.engraving, p.shadow, 0.35)}
+        opacity="0.55"
       >
-        {Array.from({ length: 22 }, (_, i) => {
-          const x = 330 + i * 6.6;
-          const lean = ((i * 7) % 5) - 2;
-          return <path key={i} d={`M${x} 404 q${lean} -5 ${lean * 2} -${7 + ((i * 3) % 5)}`} />;
-        })}
-      </g>
-    ),
-    ornament: (p) => (
-      <path
-        d="M380 238 L420 238 M400 230 L400 246"
-        stroke={p.engraving}
-        strokeWidth="2"
-        strokeLinecap="round"
-        opacity="0.5"
-      />
-    ),
-    crown: SLAB_CROWN,
-    foot: 'M340 399 L460 398',
-    seed: 37,
-  },
-];
+        {text}
+      </text>
+      <text {...common} x={x} y={y} fill={mixHex(p.engraving, p.stoneShade, 0.25)}>
+        {text}
+      </text>
+    </g>
+  );
+}
 
-function Stone({ design, level }: { design: StoneDesign; level: number }) {
+function Inscription({
+  name,
+  dates,
+  lettering,
+  ready,
+  p,
+}: {
+  name: string;
+  dates: string;
+  lettering: Lettering;
+  ready: boolean;
+  p: GardenPalette;
+}) {
+  if (!ready) return null;
+  const layout: StoneNameLayout = layoutStoneName(name, measurer(lettering), NAME_BOX);
+  const lineHeight = layout.size * 1.22;
+  const first = 290 - ((layout.lines.length - 1) * lineHeight) / 2;
+  const last = first + (layout.lines.length - 1) * lineHeight;
+  return (
+    <g>
+      {layout.lines.map((line, index) => (
+        <EtchedText
+          key={index}
+          x={400}
+          y={first + index * lineHeight}
+          size={layout.size}
+          lettering={lettering}
+          p={p}
+        >
+          {line}
+        </EtchedText>
+      ))}
+      <path
+        d={`M388 ${last + 9} L412 ${last + 9}`}
+        stroke={mixHex(p.engraving, p.stoneShade, 0.3)}
+        strokeWidth="0.8"
+        strokeLinecap="round"
+        opacity="0.6"
+      />
+      <EtchedText
+        x={400}
+        y={last + 23}
+        size={lettering === 'roman' ? 9.5 : 11}
+        lettering={lettering}
+        p={p}
+      >
+        {dates}
+      </EtchedText>
+    </g>
+  );
+}
+
+function Sprig({ p }: { p: GardenPalette }) {
+  const shapes = (
+    <>
+      <path d="M400 236 Q384 226 378 214" strokeWidth="1.4" fill="none" />
+      <path d="M400 236 Q416 226 422 214" strokeWidth="1.4" fill="none" />
+      {[0, 1, 2].map((i) => (
+        <g key={i} stroke="none">
+          <path d={`M${388 - i * 4} ${230 - i * 6} q-6 -1 -8 -6 q6 0 8 6Z`} />
+          <path d={`M${412 + i * 4} ${230 - i * 6} q6 -1 8 -6 q-6 0 -8 6Z`} />
+        </g>
+      ))}
+      <circle cx="400" cy="238" r="2.2" stroke="none" />
+    </>
+  );
+  return (
+    <g strokeLinecap="round">
+      <g
+        transform="translate(0.45 0.55)"
+        fill={mixHex(p.stone, p.sun, 0.55)}
+        stroke={mixHex(p.stone, p.sun, 0.55)}
+        opacity="0.9"
+      >
+        {shapes}
+      </g>
+      <g
+        fill={mixHex(p.engraving, p.stoneShade, 0.25)}
+        stroke={mixHex(p.engraving, p.stoneShade, 0.25)}
+        opacity="0.75"
+      >
+        {shapes}
+      </g>
+    </g>
+  );
+}
+
+function Stone({
+  level,
+  name = 'Rosa Martínez',
+  dates = '1932 – 2024',
+  lettering,
+  ready,
+}: {
+  level: number;
+  name?: string;
+  dates?: string;
+  lettering: Lettering;
+  ready: boolean;
+}) {
   const raw = useId().replace(/:/g, '');
   const id = (key: string) => `${raw}-${key}`;
   const url = (key: string) => `url(#${id(key)})`;
   const p = ORCHARD.golden;
-  const leaning = design.key === 'cottage' ? 'rotate(-2 400 400)' : undefined;
 
   return (
     <svg
       viewBox="290 150 220 280"
       className="w-full rounded-lg"
       role="img"
-      aria-label={`${design.title}, ${level > 0.5 ? 'very mossy' : 'a little mossy'}`}
+      aria-label={`${name}, ${level > 0.5 ? 'very mossy' : 'a little mossy'}`}
     >
       <defs>
         <linearGradient id={id('sky')} x1="0" y1="0" x2="0" y2="1">
@@ -195,12 +233,23 @@ function Stone({ design, level }: { design: StoneDesign; level: number }) {
           <stop offset="0.75" stopColor={p.stone} />
           <stop offset="1" stopColor={mixHex(p.stone, p.stoneShade, 0.6)} />
         </linearGradient>
+        <linearGradient id={id('depth')} x1="0" y1="0" x2="1" y2="0.4">
+          <stop offset="0.2" stopColor={mixHex(p.stone, p.stoneShade, 0.35)} />
+          <stop offset="0.8" stopColor={mixHex(p.stoneShade, p.shadow, 0.12)} />
+        </linearGradient>
         <linearGradient id={id('top')} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor={p.sun} stopOpacity="0.28" />
           <stop offset="0.3" stopColor={p.sun} stopOpacity="0" />
         </linearGradient>
+        <linearGradient id={id('plinth-top')} x1="0" y1="1" x2="0" y2="0">
+          <stop offset="0" stopColor={mixHex(p.stone, p.sun, 0.22)} />
+          <stop offset="1" stopColor={mixHex(p.stone, p.stoneShade, 0.15)} />
+        </linearGradient>
         <clipPath id={id('face-clip')}>
-          <path d={design.face} />
+          <path d={FACE} />
+        </clipPath>
+        <clipPath id={id('plinth-clip')}>
+          <path d={`${PLINTH.top} ${PLINTH.front} ${PLINTH.side}`} />
         </clipPath>
         <filter id={id('grain')} x="0" y="0" width="100%" height="100%">
           <feTurbulence type="fractalNoise" baseFrequency="0.55" numOctaves="3" seed="7" />
@@ -225,109 +274,94 @@ function Stone({ design, level }: { design: StoneDesign; level: number }) {
         fill={mixHex(p.hedge, p.haze, 0.25)}
       />
       <rect x="290" y="378" width="220" height="52" fill={p.ground} />
-      <ellipse cx="404" cy="414" rx="96" ry="9" fill={p.shadow} opacity="0.18" />
+      <ellipse cx="404" cy="417" rx="108" ry="7" fill={p.shadow} opacity="0.2" />
 
-      <g transform={leaning}>
-        {design.base(p)}
-        <path d={design.back} fill={mixHex(p.stoneShade, p.shadow, 0.18)} />
-        <g filter={url('fur')} transform="translate(6 -5)">
-          <MossGrowth
-            d={design.crown}
-            level={Math.min(1, level * 1.05)}
-            seed={design.seed + 3}
-            size={6}
-            p={p}
-          />
-        </g>
-        <path d={design.face} fill={url('face')} />
-        <g clipPath={url('face-clip')}>
-          <rect x="300" y="160" width="200" height="260" fill={p.stone} filter={url('grain')} />
-          <rect x="300" y="160" width="200" height="260" fill={url('top')} />
-        </g>
-        {design.groove ? (
-          <>
-            <path
-              d={design.groove}
-              fill="none"
-              stroke={mixHex(p.stoneShade, p.shadow, 0.25)}
-              strokeWidth="2"
-              opacity="0.55"
-              transform="translate(0.8 0.8)"
-            />
-            <path
-              d={design.groove}
-              fill="none"
-              stroke={mixHex(p.stone, p.sun, 0.5)}
-              strokeWidth="1.2"
-              opacity="0.7"
-            />
-          </>
-        ) : null}
-        {design.ornament(p)}
-        <text
-          x="400"
-          y={design.textTop + 16}
-          textAnchor="middle"
-          fontFamily="Fraunces, Georgia, serif"
-          fontSize="15"
-          fill={p.engraving}
-        >
-          Rosa Martínez
-        </text>
-        <text
-          x="400"
-          y={design.textTop + 40}
-          textAnchor="middle"
-          fontFamily="Fraunces, Georgia, serif"
-          fontSize="12"
-          fill={p.engraving}
-        >
-          1932 – 2024
-        </text>
+      <path d={PLINTH.top} fill={url('plinth-top')} />
+      <path d={PLINTH.front} fill={mixHex(p.stone, p.stoneShade, 0.45)} />
+      <path d={PLINTH.side} fill={mixHex(p.stoneShade, p.shadow, 0.15)} />
+      <path d={PLINTH.lip} fill={mixHex(p.stone, p.sun, 0.35)} opacity="0.8" />
+      <g clipPath={url('plinth-clip')}>
+        <rect
+          x="296"
+          y="380"
+          width="208"
+          height="40"
+          fill={p.stone}
+          filter={url('grain')}
+          opacity="0.7"
+        />
+      </g>
+      <path d={PLINTH.cast} fill={p.shadow} opacity="0.16" />
 
-        <g clipPath={url('face-clip')} opacity={0.25 + level * 0.35}>
-          <MossSpecks design={design} level={level} p={p} />
-        </g>
-        <g filter={url('fur')}>
-          <MossGrowth
-            d={design.crown}
-            level={Math.min(1, level * 1.15)}
-            seed={design.seed}
-            size={7}
-            p={p}
-          />
-          <MossGrowth
-            d={design.foot}
-            level={Math.min(1, level * 1.3)}
-            seed={design.seed + 5}
-            size={7}
-            rise
-            p={p}
-          />
-          {design.ledge ? (
-            <MossGrowth
-              d={design.ledge}
-              level={Math.max(0, level * 1.1 - 0.15)}
-              seed={design.seed + 9}
-              size={5}
-              p={p}
-            />
-          ) : null}
-          {design.groove ? (
-            <MossGrowth
-              d={design.groove}
-              level={Math.max(0, level - 0.4) * 1.3}
-              seed={design.seed + 13}
-              size={2.6}
-              fromEnds
-              p={p}
-            />
-          ) : null}
-        </g>
+      <g filter={url('fur')}>
+        <MossGrowth
+          d={LEDGE}
+          level={Math.max(0, level * 1.1 - 0.15)}
+          seed={SEED + 9}
+          size={5}
+          p={p}
+        />
+      </g>
+
+      <path d={FACE} transform={`translate(${DEPTH.x} ${DEPTH.y})`} fill={url('depth')} />
+      <path d={SIDE} fill={url('depth')} />
+      <g filter={url('fur')} transform={`translate(${DEPTH.x} ${DEPTH.y})`}>
+        <MossGrowth d={CROWN} level={Math.min(1, level * 1.05)} seed={SEED + 3} size={6} p={p} />
+      </g>
+      <path d={FACE} fill={url('face')} />
+      <g clipPath={url('face-clip')}>
+        <rect x="300" y="160" width="200" height="260" fill={p.stone} filter={url('grain')} />
+        <rect x="300" y="160" width="200" height="260" fill={url('top')} />
+      </g>
+      <path
+        d={`M332 392 L468 392 L${468 + DEPTH.x} ${392 + DEPTH.y}`}
+        fill="none"
+        stroke={mixHex(p.stoneShade, p.shadow, 0.35)}
+        strokeWidth="1.2"
+        opacity="0.45"
+      />
+      <path
+        d={GROOVE}
+        fill="none"
+        stroke={mixHex(p.stoneShade, p.shadow, 0.25)}
+        strokeWidth="2"
+        opacity="0.55"
+        transform="translate(0.8 0.8)"
+      />
+      <path
+        d={GROOVE}
+        fill="none"
+        stroke={mixHex(p.stone, p.sun, 0.5)}
+        strokeWidth="1.2"
+        opacity="0.7"
+      />
+      <Sprig p={p} />
+      <Inscription name={name} dates={dates} lettering={lettering} ready={ready} p={p} />
+
+      <g clipPath={url('face-clip')} opacity={0.25 + level * 0.35}>
+        <MossSpecks level={level} p={p} />
+      </g>
+      <g filter={url('fur')}>
+        <MossGrowth d={CROWN} level={Math.min(1, level * 1.15)} seed={SEED} size={7} p={p} />
+        <MossGrowth d={FOOT} level={Math.min(1, level * 1.3)} seed={SEED + 5} size={7} rise p={p} />
+        <MossGrowth
+          d={GROOVE}
+          level={Math.max(0, level - 0.4) * 1.3}
+          seed={SEED + 13}
+          size={2.6}
+          fromEnds
+          p={p}
+        />
       </g>
     </svg>
   );
 }
+
+const SAMPLE_NAMES = [
+  'Margaret Elizabeth Thompson-Whitaker',
+  'Maria Guadalupe Fernández de la Cruz Villanueva',
+  'Bartholomew Alexander Wolfgang Montgomery-Fitzgerald Underwood',
+];
 
 type Pt = { x: number; y: number };
 
@@ -480,20 +514,12 @@ function MossGrowth({
   );
 }
 
-function MossSpecks({
-  design,
-  level,
-  p,
-}: {
-  design: StoneDesign;
-  level: number;
-  p: GardenPalette;
-}) {
+function MossSpecks({ level, p }: { level: number; p: GardenPalette }) {
   const specks: { x: number; y: number; r: number; k: number }[] = [];
-  [design.crown, design.foot].forEach((d, di) => {
+  [CROWN, FOOT].forEach((d, di) => {
     flatten(d).forEach((run) => {
       resample(run, 2.2).forEach((pt, j) => {
-        const k = design.seed * 7 + di * 500 + j;
+        const k = SEED * 7 + di * 500 + j;
         if (hash(k) > level * 0.9) return;
         const depth = 3 + hash(k + 1) * (6 + level * 14);
         const inward = di === 1 ? -1 : -1;
@@ -522,23 +548,36 @@ function MossSpecks({
 }
 
 export function StonesPage() {
+  const ready = useFontsReady();
   return (
     <div className="mx-auto flex w-[min(100%-2rem,64rem)] flex-col gap-10 py-10">
       <header className="flex flex-col gap-3">
         <p className="eyebrow">Developer preview</p>
-        <h1>Gravestone options</h1>
+        <h1>Gravestone A, refined</h1>
         <p className="text-muted-foreground max-w-prose">
-          Three directions for a more detailed stone with fuzzy moss that grows from its edges and
-          carving. Each is shown a little mossy and very mossy, at golden hour.
+          The carved arch on one deep platform, set back from its front edge, with the stone's
+          thickness receding at the same angle as the platform. Shown a little mossy and very mossy,
+          at golden hour.
         </p>
       </header>
-      {DESIGNS.map((design) => (
-        <section key={design.key} className="flex flex-col gap-3" data-stone-option={design.key}>
-          <h2 className="text-2xl">{design.title}</h2>
-          <p className="text-muted-foreground max-w-prose">{design.note}</p>
+      {(['roman', 'fraunces'] as const).map((lettering) => (
+        <section key={lettering} className="flex flex-col gap-3" data-stone-option={lettering}>
+          <h2 className="text-2xl">{LETTERING[lettering].label}</h2>
           <div className="grid grid-cols-2 gap-4">
-            <Stone design={design} level={0.35} />
-            <Stone design={design} level={0.95} />
+            <Stone level={0.35} lettering={lettering} ready={ready} />
+            <Stone level={0.95} lettering={lettering} ready={ready} />
+          </div>
+          <div className="grid grid-cols-3 gap-4">
+            {SAMPLE_NAMES.map((name) => (
+              <Stone
+                key={name}
+                level={0.2}
+                name={name}
+                dates="1941 – 2023"
+                lettering={lettering}
+                ready={ready}
+              />
+            ))}
           </div>
         </section>
       ))}
