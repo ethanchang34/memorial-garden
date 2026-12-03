@@ -12,7 +12,7 @@ export const HEADSTONE = {
     front: 'M300 400 L480 400 L480 416 L300 416Z',
     side: 'M480 400 L500 384 L500 400 L480 416Z',
     lip: 'M300 400 L480 400 L480 402.5 L300 402.5Z',
-    cast: 'M468 392 L474 387 L492 387 L484 392Z',
+    cast: 'M332 392 L468 392 L452 399.5 L306 399.5Z',
   },
   nameCenter: 290,
   nameBox: { maxWidth: 96, maxSize: 17, minSize: 10, comfortableSize: 14, maxLines: 3 },
@@ -98,6 +98,13 @@ function wave(t: number, seed: number): number {
   );
 }
 
+export const MOSS_START_DAYS = 5;
+
+export function mossGrowth(grime: number, startLevel: number): number {
+  if (grime <= startLevel) return 0;
+  return Math.min(1, (grime - startLevel) / (1 - startLevel));
+}
+
 export type MossClump = { x: number; y: number; r: number; k: number };
 
 export function mossClumps(
@@ -113,7 +120,7 @@ export function mossClumps(
     resample(run, Math.max(1.2, size * 0.32)).forEach((pt, j) => {
       const edge = fromEnds ? Math.max(1 - pt.t, pt.t) ** 3 : 1;
       const amount = wave(pt.t * (1 + runIndex * 0.37), seed + runIndex) * edge;
-      const grow = amount - (1 - level) * 0.95;
+      const grow = amount - (1 - level) * 1.05;
       if (grow <= 0) return;
       const k = seed * 1000 + runIndex * 100 + j;
       const r = size * Math.min(1, grow * 1.6) * (0.65 + hash(k) * 0.55);

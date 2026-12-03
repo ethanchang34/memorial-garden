@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { flattenPath, HEADSTONE, mossClumps, mossSpecks } from './headstone';
+import { FULL_DAYS, GROWTH_EASE, grimeLevel } from '@/core/weathering';
+import {
+  flattenPath,
+  HEADSTONE,
+  MOSS_START_DAYS,
+  mossClumps,
+  mossGrowth,
+  mossSpecks,
+} from './headstone';
 import { STONE } from './moss';
 
 describe('headstone moss', () => {
@@ -33,5 +41,25 @@ describe('flattenPath', () => {
     expect(run![0]).toEqual({ x: 0, y: 0 });
     expect(run!.at(-1)).toEqual({ x: 20, y: 10 });
     expect(run!.length).toBe(14);
+  });
+});
+
+describe('mossGrowth', () => {
+  const start = (MOSS_START_DAYS / FULL_DAYS) ** GROWTH_EASE;
+  const now = new Date('2026-12-03T12:00:00Z');
+  const daysAgo = (days: number) => new Date(now.getTime() - days * 86_400_000).toISOString();
+
+  it('leaves a stone cleaned in the last few days bare', () => {
+    for (const days of [0, 0.2, 1, 4.9]) {
+      const g = mossGrowth(grimeLevel(daysAgo(days), now), start);
+      expect(g).toBe(0);
+      expect(mossClumps(HEADSTONE.crown, Math.min(1, g * 1.15), 5, 7)).toEqual([]);
+      expect(mossSpecks([HEADSTONE.crown, HEADSTONE.foot], g, 5)).toEqual([]);
+    }
+  });
+
+  it('starts growing after about a week and reaches full at 60 days', () => {
+    expect(mossGrowth(grimeLevel(daysAgo(8), now), start)).toBeGreaterThan(0);
+    expect(mossGrowth(grimeLevel(daysAgo(60), now), start)).toBe(1);
   });
 });

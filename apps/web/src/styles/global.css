@@ -1001,23 +1001,23 @@ h1 {
 [data-slot='candle'],
 [data-slot='vase'],
 [data-slot='incense'] {
-  --lift-scale: 1.07;
+  --lift-scale: 1.025;
 }
 
 @media (hover: hover) and (pointer: fine) {
   [data-garden]:has([data-overlay='candle'] button:hover) [data-slot='candle'],
   [data-garden]:has([data-overlay='flower'] button:hover) [data-slot='vase'],
   [data-garden]:has([data-overlay='incense'] button:hover) [data-slot='incense'] {
-    transform: translateY(-3px) scale(var(--lift-scale));
-    filter: drop-shadow(0 6px 6px color-mix(in srgb, var(--color-ink) 35%, transparent));
+    transform: translateY(-1px) scale(var(--lift-scale));
+    filter: drop-shadow(0 3px 3px color-mix(in srgb, var(--color-ink) 22%, transparent));
   }
 }
 
 [data-garden]:has([data-overlay='candle'] button:focus-visible) [data-slot='candle'],
 [data-garden]:has([data-overlay='flower'] button:focus-visible) [data-slot='vase'],
 [data-garden]:has([data-overlay='incense'] button:focus-visible) [data-slot='incense'] {
-  transform: translateY(-3px) scale(var(--lift-scale));
-  filter: drop-shadow(0 6px 6px color-mix(in srgb, var(--color-ink) 35%, transparent));
+  transform: translateY(-1px) scale(var(--lift-scale));
+  filter: drop-shadow(0 3px 3px color-mix(in srgb, var(--color-ink) 22%, transparent));
 }
 
 [data-slot='stone'] {
@@ -1055,7 +1055,7 @@ h1 {
 [data-garden]:has([data-overlay='incense'] button:active) [data-slot='incense'],
 [data-garden]:has([data-overlay='candle'] [data-holding]) [data-slot='candle'],
 [data-garden]:has([data-overlay='incense'] [data-holding]) [data-slot='incense'] {
-  transform: translateY(1.5px) scale(calc(2 - var(--lift-scale)));
+  transform: translateY(0.5px) scale(calc(2 - var(--lift-scale)));
   filter: drop-shadow(0 1px 1px color-mix(in srgb, var(--color-ink) 30%, transparent));
   transition-duration: 140ms;
 }

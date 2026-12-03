@@ -2,9 +2,20 @@ import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { HOLD_MS } from '@/components/ui/hold-button';
 import { layoutStoneName, type MeasureText } from '@/core/stoneName';
 import { mixHex } from '@/core/timeOfDay';
-import { HEADSTONE, mossClumps, mossSpecks, hash, type MossClump } from './headstone';
+import { FULL_DAYS, GROWTH_EASE } from '@/core/weathering';
+import {
+  HEADSTONE,
+  hash,
+  MOSS_START_DAYS,
+  mossClumps,
+  mossGrowth,
+  mossSpecks,
+  type MossClump,
+} from './headstone';
 import { hashSeed } from './moss';
 import type { GardenPalette } from './palette';
+
+const MOSS_START = (MOSS_START_DAYS / FULL_DAYS) ** GROWTH_EASE;
 
 const LETTERING = { family: 'Cinzel', weight: 500, tracking: 0.06 };
 
@@ -61,19 +72,19 @@ export function Headstone({ name, dates, level, seed, wiping, catching, p, id }:
     [name, ready],
   );
   const n = (hashSeed(seed) % 89) + 3;
-  const moss = useMemo(
-    () => ({
-      ledge: mossClumps(HEADSTONE.ledge, Math.max(0, level * 1.1 - 0.15), n + 9, 5),
-      back: mossClumps(HEADSTONE.crown, Math.min(1, level * 1.05), n + 3, 6),
-      crown: mossClumps(HEADSTONE.crown, Math.min(1, level * 1.15), n, 7),
-      foot: mossClumps(HEADSTONE.foot, Math.min(1, level * 1.3), n + 5, 7, { rise: true }),
-      groove: mossClumps(HEADSTONE.groove, Math.max(0, level - 0.4) * 1.3, n + 13, 2.6, {
+  const moss = useMemo(() => {
+    const g = mossGrowth(level, MOSS_START);
+    return {
+      ledge: mossClumps(HEADSTONE.ledge, Math.max(0, g * 1.1 - 0.15), n + 9, 5),
+      back: mossClumps(HEADSTONE.crown, Math.min(1, g * 1.05), n + 3, 6),
+      crown: mossClumps(HEADSTONE.crown, Math.min(1, g * 1.15), n, 7),
+      foot: mossClumps(HEADSTONE.foot, Math.min(1, g * 1.3), n + 5, 7, { rise: true }),
+      groove: mossClumps(HEADSTONE.groove, Math.max(0, g - 0.4) * 1.3, n + 13, 2.6, {
         fromEnds: true,
       }),
-      specks: mossSpecks([HEADSTONE.crown, HEADSTONE.foot], level, n),
-    }),
-    [level, n],
-  );
+      specks: mossSpecks([HEADSTONE.crown, HEADSTONE.foot], g, n),
+    };
+  }, [level, n]);
 
   const ink = mixHex(p.engraving, p.stoneShade, 0.25);
   const lineHeight = layout.size * 1.22;
@@ -95,14 +106,22 @@ export function Headstone({ name, dates, level, seed, wiping, catching, p, id }:
     <g>
       <defs>
         <linearGradient id={id('hs-face')} x1="0" y1="0" x2="1" y2="0.15">
-          <stop offset="0" stopColor={mixHex(p.stone, p.stoneShade, 0.55)} />
-          <stop offset="0.35" stopColor={mixHex(p.stone, p.sun, 0.12)} />
-          <stop offset="0.75" stopColor={p.stone} />
-          <stop offset="1" stopColor={mixHex(p.stone, p.stoneShade, 0.6)} />
+          <stop offset="0" stopColor={mixHex(p.stone, p.stoneShade, 0.5)} />
+          <stop offset="0.6" stopColor={mixHex(p.stone, p.sun, 0.12)} />
+          <stop offset="0.88" stopColor={p.stone} />
+          <stop offset="1" stopColor={mixHex(p.stone, p.sun, 0.18)} />
         </linearGradient>
-        <linearGradient id={id('hs-depth')} x1="0" y1="0" x2="1" y2="0.4">
-          <stop offset="0.2" stopColor={mixHex(p.stone, p.stoneShade, 0.35)} />
-          <stop offset="0.8" stopColor={mixHex(p.stoneShade, p.shadow, 0.12)} />
+        <linearGradient
+          id={id('hs-depth')}
+          gradientUnits="userSpaceOnUse"
+          x1="400"
+          y1="183"
+          x2="474"
+          y2="387"
+        >
+          <stop offset="0" stopColor={mixHex(p.stone, p.sun, 0.3)} />
+          <stop offset="0.45" stopColor={mixHex(p.stone, p.sun, 0.12)} />
+          <stop offset="1" stopColor={mixHex(p.stone, p.stoneShade, 0.3)} />
         </linearGradient>
         <linearGradient id={id('hs-top')} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor={p.sun} stopOpacity="0.28" />
@@ -155,10 +174,10 @@ export function Headstone({ name, dates, level, seed, wiping, catching, p, id }:
           <feDisplacementMap in="SourceGraphic" in2="n" scale="3.2" />
         </filter>
         <filter id={id('etch')} x="-5%" y="-20%" width="110%" height="140%">
-          <feOffset in="SourceAlpha" dx="0.45" dy="0.55" result="low" />
+          <feOffset in="SourceAlpha" dx="-0.45" dy="0.55" result="low" />
           <feFlood floodColor={mixHex(p.stone, p.sun, 0.55)} floodOpacity="0.9" />
           <feComposite in2="low" operator="in" result="lit" />
-          <feOffset in="SourceAlpha" dx="-0.25" dy="-0.3" result="high" />
+          <feOffset in="SourceAlpha" dx="0.25" dy="-0.3" result="high" />
           <feFlood floodColor={mixHex(p.engraving, p.shadow, 0.35)} floodOpacity="0.55" />
           <feComposite in2="high" operator="in" result="shade" />
           <feMerge>
@@ -170,8 +189,8 @@ export function Headstone({ name, dates, level, seed, wiping, catching, p, id }:
       </defs>
 
       <path d={plinth.top} fill={url('hs-plinth')} />
-      <path d={plinth.front} fill={mixHex(p.stone, p.stoneShade, 0.45)} />
-      <path d={plinth.side} fill={mixHex(p.stoneShade, p.shadow, 0.15)} />
+      <path d={plinth.front} fill={mixHex(p.stone, p.stoneShade, 0.5)} />
+      <path d={plinth.side} fill={mixHex(p.stone, p.sun, 0.12)} />
       <path d={plinth.lip} fill={mixHex(p.stone, p.sun, 0.35)} opacity="0.8" />
       <g clipPath={url('plinth-clip')}>
         <rect
@@ -184,7 +203,7 @@ export function Headstone({ name, dates, level, seed, wiping, catching, p, id }:
           opacity="0.7"
         />
       </g>
-      <path d={plinth.cast} fill={p.shadow} opacity="0.16" />
+      <path d={plinth.cast} fill={p.shadow} opacity="0.12" />
 
       <path
         d={HEADSTONE.face}
@@ -210,7 +229,7 @@ export function Headstone({ name, dates, level, seed, wiping, catching, p, id }:
         stroke={mixHex(p.stoneShade, p.shadow, 0.25)}
         strokeWidth="2"
         opacity="0.55"
-        transform="translate(0.8 0.8)"
+        transform="translate(-0.8 0.8)"
       />
       <path
         d={HEADSTONE.groove}
@@ -331,7 +350,7 @@ function Clumps({ clumps, p }: { clumps: MossClump[]; p: GardenPalette }) {
   return (
     <g>
       {clumps.map((c) => (
-        <circle key={`s${c.k}`} cx={c.x + 0.4} cy={c.y + c.r * 0.28} r={c.r} fill={shade} />
+        <circle key={`s${c.k}`} cx={c.x - 0.4} cy={c.y + c.r * 0.28} r={c.r} fill={shade} />
       ))}
       {clumps.map((c) => (
         <circle key={`m${c.k}`} cx={c.x} cy={c.y} r={c.r * 0.9} fill={mid} />
@@ -339,7 +358,7 @@ function Clumps({ clumps, p }: { clumps: MossClump[]; p: GardenPalette }) {
       {clumps.map((c) => (
         <circle
           key={`t${c.k}`}
-          cx={c.x - c.r * 0.22}
+          cx={c.x + c.r * 0.22}
           cy={c.y - c.r * 0.3}
           r={c.r * 0.58}
           fill={top}
@@ -350,7 +369,7 @@ function Clumps({ clumps, p }: { clumps: MossClump[]; p: GardenPalette }) {
         .map((c) => (
           <circle
             key={`h${c.k}`}
-            cx={c.x - c.r * 0.35}
+            cx={c.x + c.r * 0.35}
             cy={c.y - c.r * 0.5}
             r={c.r * 0.28}
             fill={light}
