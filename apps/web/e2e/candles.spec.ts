@@ -113,6 +113,38 @@ test.describe('lighting a candle', () => {
     }
   });
 
+  test('"already done today" messages stay on screen on every phone', async ({
+    page,
+    supabase,
+  }) => {
+    test.slow();
+    supabase.candles = { lit: 3, litToday: true };
+    supabase.incense = { lit: 1, litToday: true };
+    supabase.stone = { dirtySince: new Date().toISOString(), cleanedToday: true };
+    for (const viewport of TEST_VIEWPORTS.filter((v) => v.width < 768)) {
+      await page.setViewportSize(viewport);
+      await page.goto(`/m/${SLUG}`);
+      for (const [name, overlay] of [
+        ['Light a candle', 'candle'],
+        ['Light incense', 'incense'],
+        ['Clean the stone', 'stone'],
+      ] as const) {
+        const button = page.getByRole('button', { name });
+        await button.scrollIntoViewIfNeeded();
+        await hold(page, button, 150);
+        const hint = page.locator(`[data-overlay="${overlay}"] [data-garden-hint]`);
+        await expect(hint).toHaveAttribute('data-flash', '');
+        const fits = await hint.evaluate((node) => {
+          const box = node.getBoundingClientRect();
+          return box.left >= 0 && box.right <= window.innerWidth;
+        });
+        expect(fits, `${overlay} message on ${viewport.name}`).toBe(true);
+        await page.mouse.move(2, 2);
+        await expect(hint).not.toHaveAttribute('data-flash', '', { timeout: 5000 });
+      }
+    }
+  });
+
   test('the daily limit from the server is explained', async ({ page, supabase }) => {
     supabase.candles = { lit: 2, litToday: false, failNext: 'daily_limit' };
     await page.goto(`/m/${SLUG}`);

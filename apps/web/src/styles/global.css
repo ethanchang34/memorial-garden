@@ -980,6 +980,14 @@ h1 {
   transition: opacity 220ms var(--ease-soft);
 }
 
+.garden-hint[data-flash] {
+  width: max-content;
+  max-width: min(17rem, calc(100vw - 2rem));
+  white-space: normal;
+  text-align: center;
+  text-wrap: balance;
+}
+
 .garden-label {
   color: var(--color-card);
   font-weight: 600;
