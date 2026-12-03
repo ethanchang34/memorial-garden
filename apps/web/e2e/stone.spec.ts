@@ -26,7 +26,7 @@ test.describe('cleaning the stone', () => {
     await page.goto(`/m/${SLUG}`);
     const moss = page.locator('[data-moss]');
     await expect(moss).toHaveAttribute('data-grime', '0.79');
-    expect(await moss.locator('g[opacity]').count()).toBeGreaterThan(20);
+    expect(await moss.locator('circle').count()).toBeGreaterThan(20);
     await expect(page.locator('[data-overlay="stone"] [data-garden-hint]')).toHaveText(
       'Hold to clean the stone',
     );

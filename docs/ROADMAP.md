@@ -33,7 +33,7 @@ Each milestone is shippable on its own. Check items off as you go.
 - [x] Create-memorial form (name, dates with precision, epitaph), memorial page `/m/:slug`, Your gardens `/memorials`
 - [ ] `stone_styles`, `memorial_photos`, `timeline_events`; `tradition` on memorials
 - [ ] Create-memorial wizard (incl. optional tradition, flexible-precision dates, duplicate-match warning with `pg_trgm`); memorial page = one garden scene with one gravestone
-- [ ] Free classic stone style + slot template
+- [ ] Free classic stone style + slot template (the classic carved-arch headstone is drawn, 2026-12-03; the style table and slot template are still to do)
 - [ ] R2 photo upload through signed URLs (API route); public photos served from a Cloudflare-proxied `media.` custom domain
 - [ ] Browse + search by name (memorial cards linking to each garden)
 - [x] Edit a memorial (`/m/:slug/edit`) and write the life story (`memorials.life_story`); drafts' slugs follow the name

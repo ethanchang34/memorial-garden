@@ -1,5 +1,6 @@
 @import '@fontsource/fraunces';
 @import '@fontsource/nunito';
+@import '@fontsource/cinzel/500.css';
 @import 'tailwindcss';
 
 @theme {
@@ -987,7 +988,6 @@ h1 {
     0 0 10px color-mix(in srgb, var(--color-ink) 55%, transparent);
 }
 
-[data-slot='stone'],
 [data-slot='candle'],
 [data-slot='vase'],
 [data-slot='incense'] {
@@ -998,10 +998,6 @@ h1 {
     filter 360ms var(--ease-soft);
 }
 
-[data-slot='stone'] {
-  --lift-scale: 1.025;
-}
-
 [data-slot='candle'],
 [data-slot='vase'],
 [data-slot='incense'] {
@@ -1009,7 +1005,6 @@ h1 {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  [data-garden]:has([data-overlay='stone'] button:hover) [data-slot='stone'],
   [data-garden]:has([data-overlay='candle'] button:hover) [data-slot='candle'],
   [data-garden]:has([data-overlay='flower'] button:hover) [data-slot='vase'],
   [data-garden]:has([data-overlay='incense'] button:hover) [data-slot='incense'] {
@@ -1018,12 +1013,30 @@ h1 {
   }
 }
 
-[data-garden]:has([data-overlay='stone'] button:focus-visible) [data-slot='stone'],
 [data-garden]:has([data-overlay='candle'] button:focus-visible) [data-slot='candle'],
 [data-garden]:has([data-overlay='flower'] button:focus-visible) [data-slot='vase'],
 [data-garden]:has([data-overlay='incense'] button:focus-visible) [data-slot='incense'] {
   transform: translateY(-3px) scale(var(--lift-scale));
   filter: drop-shadow(0 6px 6px color-mix(in srgb, var(--color-ink) 35%, transparent));
+}
+
+[data-slot='stone'] {
+  transition: filter 360ms var(--ease-soft);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  [data-garden]:has([data-overlay='stone'] button:hover) [data-slot='stone'] {
+    filter: brightness(1.05);
+  }
+}
+
+[data-garden]:has([data-overlay='stone'] button:focus-visible) [data-slot='stone'] {
+  filter: brightness(1.05);
+}
+
+[data-garden]:has([data-overlay='stone'] button:active) [data-slot='stone'] {
+  filter: brightness(0.97);
+  transition-duration: 140ms;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1037,7 +1050,6 @@ h1 {
   }
 }
 
-[data-garden]:has([data-overlay='stone'] button:active) [data-slot='stone'],
 [data-garden]:has([data-overlay='flower'] button:active) [data-slot='vase'],
 [data-garden]:has([data-overlay='candle'] button:active) [data-slot='candle'],
 [data-garden]:has([data-overlay='incense'] button:active) [data-slot='incense'],

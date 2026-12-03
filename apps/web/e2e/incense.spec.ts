@@ -91,7 +91,7 @@ test.describe('lighting incense', () => {
   test('the bowl sits beside the path, not on it', async ({ page }) => {
     await page.goto(`/m/${SLUG}`);
     const bowl = (await page.locator('[data-slot="incense"] path').first().boundingBox())!;
-    const stone = (await page.locator('[data-slot="stone"] > path').first().boundingBox())!;
+    const stone = (await page.locator('[data-stone-face]').boundingBox())!;
     expect(bowl.x).toBeGreaterThan(stone.x + stone.width / 2 + 8);
   });
 

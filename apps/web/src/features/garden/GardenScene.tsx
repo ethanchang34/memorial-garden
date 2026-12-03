@@ -5,7 +5,7 @@ import type { FlowerType } from '@/core/flowers';
 import { CandleCluster } from './CandleCluster';
 import { FlowerVases } from './FlowerVases';
 import { IncenseBurner } from './IncenseBurner';
-import { StoneWeathering } from './StoneWeathering';
+import { Headstone } from './Headstone';
 import { buildHedgeRow, type HedgeLobe } from './hedges';
 import { FallingLeaves } from './FallingLeaves';
 import { Fireflies } from './Fireflies';
@@ -40,27 +40,6 @@ export type SceneOverlay = {
   height?: number;
   children: ReactNode;
 };
-
-export const STONE_PATH = 'M332 404 L332 246 Q332 188 400 188 Q468 188 468 246 L468 404Z';
-
-function stoneLines(name: string): { lines: string[]; size: number } {
-  const words = name.split(' ');
-  let lines = [name];
-  if (name.length > 16 && words.length > 1) {
-    let best = 1;
-    let bestDiff = Infinity;
-    for (let i = 1; i < words.length; i += 1) {
-      const diff = Math.abs(words.slice(0, i).join(' ').length - words.slice(i).join(' ').length);
-      if (diff < bestDiff) {
-        bestDiff = diff;
-        best = i;
-      }
-    }
-    lines = [words.slice(0, best).join(' '), words.slice(best).join(' ')];
-  }
-  const longest = Math.max(...lines.map((line) => line.length));
-  return { lines, size: Math.max(9, Math.min(19, (19 * 13) / Math.max(13, longest))) };
-}
 
 const { left: SPAN_LEFT, right: SPAN_RIGHT } = SCENE_SPAN;
 const SPAN_WIDTH = SPAN_RIGHT - SPAN_LEFT;
@@ -207,9 +186,6 @@ export function GardenScene({
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '');
   const id = (key: string) => `${key}-${uid}`;
   const url = (key: string) => `url(#${id(key)})`;
-  const { lines, size } = stoneLines(name);
-  const lineHeight = size * 1.15;
-  const nameTop = 276 - ((lines.length - 1) * lineHeight) / 2;
   const view = fitView(aspect);
   const canopy = useMemo(() => buildCanopy(fitView(aspect)), [aspect]);
   const right = view.x + view.width;
@@ -273,11 +249,6 @@ export function GardenScene({
             <stop offset="0" stopColor={p.ground} />
             <stop offset="1" stopColor={p.groundShade} />
           </linearGradient>
-          <linearGradient id={id('stone')} x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0" stopColor={p.stoneShade} />
-            <stop offset="0.6" stopColor={p.stone} />
-            <stop offset="1" stopColor={p.stoneShade} />
-          </linearGradient>
           <linearGradient id={id('wax')} x1="0" y1="0" x2="1" y2="0">
             <stop offset="0" stopColor={p.waxShade} />
             <stop offset="0.6" stopColor={p.wax} />
@@ -319,48 +290,21 @@ export function GardenScene({
 
         <g data-slot="stone">
           <ellipse
-            cx="400"
-            cy="406"
-            rx="86"
-            ry="11"
+            cx="402"
+            cy="416"
+            rx="110"
+            ry="9"
             fill={p.shadow}
-            opacity="0.18"
+            opacity="0.2"
             filter={url('soft')}
           />
-          <path
-            d="M332 404 L332 246 Q332 188 400 188 Q468 188 468 246 L468 404Z"
-            fill={url('stone')}
-          />
-          <path d="M384 226 Q400 210 416 226 Q400 240 384 226Z" fill={p.engraving} opacity="0.45" />
-          <text
-            textAnchor="middle"
-            fontFamily="Fraunces, Georgia, serif"
-            fontSize={size}
-            fill={p.engraving}
-          >
-            {lines.map((line, index) => (
-              <tspan key={index} x="400" y={nameTop + index * lineHeight}>
-                {line}
-              </tspan>
-            ))}
-          </text>
-          <text
-            x="400"
-            y={nameTop + (lines.length - 1) * lineHeight + 26}
-            textAnchor="middle"
-            fontFamily="Fraunces, Georgia, serif"
-            fontSize="13"
-            fill={p.engraving}
-          >
-            {dates}
-          </text>
-
-          <StoneWeathering
+          <Headstone
+            name={name}
+            dates={dates}
             level={grime}
             seed={seed}
             wiping={wiping}
             catching={stoneCatching}
-            stonePath={STONE_PATH}
             p={p}
             id={id}
           />
