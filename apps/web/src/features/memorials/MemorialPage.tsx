@@ -196,7 +196,7 @@ function MemorialView({ memorial }: { memorial: Memorial }) {
           </Button>
         </div>
       ) : null}
-      <figure className="relative h-[80dvh] min-h-72 w-full overflow-hidden" data-garden="">
+      <figure className="relative h-[80svh] min-h-72 w-full overflow-hidden" data-garden="">
         <GardenScene
           name={memorial.fullName}
           dates={format.lifespan(memorial.born, memorial.died)}
