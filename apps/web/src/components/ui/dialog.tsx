@@ -17,8 +17,12 @@ export function DialogContent({
 
   return (
     <DialogPrimitive.Portal>
-      <DialogPrimitive.Overlay className="bg-ink/30 data-[state=open]:animate-fade-in fixed inset-0 z-50 backdrop-blur-[2px]" />
+      <DialogPrimitive.Overlay
+        data-sheet-overlay=""
+        className="bg-ink/30 data-[state=open]:animate-fade-in fixed inset-0 z-50 backdrop-blur-[2px]"
+      />
       <DialogPrimitive.Content
+        data-sheet=""
         className={cn(
           'border-border bg-popover text-popover-foreground shadow-lift fixed z-50 flex flex-col gap-4 border outline-none',
           'px-safe data-[state=open]:animate-sheet-in inset-x-0 bottom-0 max-h-[85dvh] overflow-y-auto rounded-t-xl pt-8 pb-[max(1.5rem,env(safe-area-inset-bottom))]',
@@ -44,7 +48,9 @@ export function DialogContent({
 }
 
 export function DialogHeader({ className, ...props }: ComponentProps<'div'>) {
-  return <div className={cn('flex flex-col gap-1.5 pr-10', className)} {...props} />;
+  return (
+    <div data-sheet-header="" className={cn('flex flex-col gap-1.5 pr-10', className)} {...props} />
+  );
 }
 
 export function DialogFooter({ className, ...props }: ComponentProps<'div'>) {

@@ -62,9 +62,115 @@ type HeadstoneProps = {
   catching: boolean;
   p: GardenPalette;
   id: (key: string) => string;
+  carving?: Carving;
 };
 
-export function Headstone({ name, dates, level, seed, wiping, catching, p, id }: HeadstoneProps) {
+export type Carving = 'sprig' | 'rose' | 'wreath' | 'dove';
+
+const WREATH_LEAVES = Array.from({ length: 7 }, (_, index) => {
+  const angle = ((100 + index * 24) * Math.PI) / 180;
+  return { x: Math.cos(angle) * 11, y: Math.sin(angle) * 11, turn: 100 + index * 24 + 90 };
+});
+
+function CarvingMark({ carving }: { carving: Carving }) {
+  if (carving === 'rose') {
+    return (
+      <>
+        <path
+          d="M390.5 219 Q389 210 395 208.5 Q400 206 405 208.5 Q411 210 409.5 219 Q407 228 400 228.5 Q393 228 390.5 219Z"
+          stroke="none"
+          opacity="0.35"
+        />
+        <path d="M391 218 Q394 225 400 225 Q406 225 409 218" fill="none" strokeWidth="1.1" />
+        <path d="M394 212 Q400 208 406 212" fill="none" strokeWidth="1.1" />
+        <path
+          d="M400 220.5 Q396 220 396.5 216.5 Q397.5 213.5 401 214 Q404 215 403.2 218 Q402 220 399.8 218.8"
+          fill="none"
+          strokeWidth="1.1"
+        />
+        <path d="M400 228.5 L400 241" fill="none" strokeWidth="1.2" />
+        <path
+          d="M400 236 q-8 -0.5 -11 -6 q7 0 11 6Z M400 238 q8 -0.5 11 -6 q-7 0 -11 6Z"
+          stroke="none"
+        />
+      </>
+    );
+  }
+  if (carving === 'wreath') {
+    return (
+      <g transform="translate(400 222)">
+        <path d="M-3 11 A11 11 0 1 1 3 11" fill="none" strokeWidth="1.1" />
+        {WREATH_LEAVES.flatMap((leaf, index) =>
+          [1, -1].map((side) => (
+            <ellipse
+              key={`${index}-${side}`}
+              cx={leaf.x * side}
+              cy={leaf.y}
+              rx="3.4"
+              ry="1.4"
+              stroke="none"
+              transform={`rotate(${side * leaf.turn + (side === 1 ? 25 : -25)} ${leaf.x * side} ${leaf.y})`}
+            />
+          )),
+        )}
+        <path
+          d="M0 11 q-5 -3 -6 1 q2 3 6 -1Z M0 11 q5 -3 6 1 q-2 3 -6 -1Z M-1 11.5 l-3 6 M1 11.5 l3 6"
+          fill="none"
+          strokeWidth="0.9"
+        />
+      </g>
+    );
+  }
+  if (carving === 'dove') {
+    return (
+      <>
+        <path
+          d="M383 222 C387 219 393 219 399 221.5 C405 223.5 411 224 419 221.5 L415 226 C409 228 401 229 394 228 C389 227 385 225.5 383 222Z"
+          stroke="none"
+        />
+        <circle cx="384" cy="220.5" r="2.7" stroke="none" />
+        <path d="M381.6 220.2 l-3 1 l3 0.8Z" stroke="none" />
+        <path d="M391 221 C393 213 401 207 412 204.5 C408 210 404 216 399 221.5Z" stroke="none" />
+        <path
+          d="M396 222 C400 215 408 211.5 417 211 C412 215 407 219 402 223Z"
+          stroke="none"
+          opacity="0.55"
+        />
+        <path d="M415 223 L424 219.5 M415.5 224.5 L424.5 225" fill="none" strokeWidth="1.2" />
+        <path d="M378.6 221.6 q-3 3 -2 7.5" fill="none" strokeWidth="0.8" />
+        <path
+          d="M377.6 225 q-3.4 -0.4 -4 -3 q3 0.2 4 3Z M377 228 q3 -0.6 3.6 -3.2 q-3 0.4 -3.6 3.2Z"
+          stroke="none"
+        />
+      </>
+    );
+  }
+  return (
+    <>
+      <path d="M400 234 Q384 224 378 212" strokeWidth="1.4" fill="none" />
+      <path d="M400 234 Q416 224 422 212" strokeWidth="1.4" fill="none" />
+      {[0, 1, 2].map((i) => (
+        <g key={i} stroke="none">
+          <path d={`M${388 - i * 4} ${228 - i * 6} q-6 -1 -8 -6 q6 0 8 6Z`} />
+          <path d={`M${412 + i * 4} ${228 - i * 6} q6 -1 8 -6 q-6 0 -8 6Z`} />
+        </g>
+      ))}
+      <circle cx="400" cy="236" r="2.2" stroke="none" />
+    </>
+  );
+}
+
+export function Headstone({
+  name,
+  dates,
+  level,
+  seed,
+  wiping,
+  catching,
+  p,
+  id,
+  carving = 'sprig',
+}: HeadstoneProps) {
   const url = (key: string) => `url(#${id(key)})`;
   const ready = useLetteringReady();
   const layout = useMemo(
@@ -239,16 +345,15 @@ export function Headstone({ name, dates, level, seed, wiping, catching, p, id }:
         opacity="0.7"
       />
 
-      <g fill={ink} stroke={ink} strokeLinecap="round" filter={url('etch')} opacity="0.8">
-        <path d="M400 234 Q384 224 378 212" strokeWidth="1.4" fill="none" />
-        <path d="M400 234 Q416 224 422 212" strokeWidth="1.4" fill="none" />
-        {[0, 1, 2].map((i) => (
-          <g key={i} stroke="none">
-            <path d={`M${388 - i * 4} ${228 - i * 6} q-6 -1 -8 -6 q6 0 8 6Z`} />
-            <path d={`M${412 + i * 4} ${228 - i * 6} q6 -1 8 -6 q-6 0 -8 6Z`} />
-          </g>
-        ))}
-        <circle cx="400" cy="236" r="2.2" stroke="none" />
+      <g
+        fill={ink}
+        stroke={ink}
+        strokeLinecap="round"
+        filter={url('etch')}
+        opacity="0.8"
+        data-carving={carving}
+      >
+        <CarvingMark carving={carving} />
       </g>
       <text {...letters} fontSize={layout.size} data-stone-name="">
         {layout.lines.map((line, index) => (
