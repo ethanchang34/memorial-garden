@@ -39,6 +39,14 @@ type FlowerVasesProps = {
   id: (key: string) => string;
 };
 
+const BASE_Y = VASE_ORIGIN.base;
+const X = VASE_ORIGIN.x;
+const BANDS = [
+  [372, 30.5, 5],
+  [380, 30.5, 5],
+  [400, 29, 5.5],
+] as const;
+
 export function FlowerVases({ types, justPlaced, p, id }: FlowerVasesProps) {
   const stems = useMemo(() => bouquet(types), [types]);
   const [previous, setPrevious] = useState(stems);
@@ -72,16 +80,12 @@ export function FlowerVases({ types, justPlaced, p, id }: FlowerVasesProps) {
   return (
     <g aria-hidden="true" data-slot="vase" data-flowers={stems.length}>
       <defs>
-        <linearGradient id={id('vase-clay')} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor={p.clayShade} />
-          <stop offset="0.55" stopColor={p.clay} />
-          <stop offset="1" stopColor={mixHex(p.clay, p.clayShade, 0.7)} />
-        </linearGradient>
         <filter id={id('vase-grain')} x="0" y="0" width="100%" height="100%">
           <feTurbulence type="fractalNoise" baseFrequency="0.6 1.4" numOctaves="2" seed="12" />
           <feColorMatrix values="0 0 0 0 0.25  0 0 0 0 0.12  0 0 0 0 0.06  0 0 0 0.35 0" />
           <feComposite in2="SourceGraphic" operator="in" />
         </filter>
+        <VaseDefs p={p} id={id} />
         <clipPath id={id('vase-mouth')}>
           <rect x={VASE_ORIGIN.x - 200} y={VASE.rimY - 300} width="400" height={300 + 1} />
           <ellipse cx={VASE_ORIGIN.x} cy={VASE.rimY + 1} rx="13" ry="2.5" />
@@ -94,14 +98,7 @@ export function FlowerVases({ types, justPlaced, p, id }: FlowerVasesProps) {
           data-vase={slot.index}
           data-stems={stems.filter((stem) => stem.vase === slot.index).length}
         >
-          <ellipse
-            cx={VASE_ORIGIN.x}
-            cy={VASE_ORIGIN.base + 2}
-            rx="34"
-            ry="6"
-            fill={p.shadow}
-            opacity="0.2"
-          />
+          <VaseShadow p={p} url={url} />
           <g
             className={
               slot.index !== wobbleVase
@@ -111,22 +108,7 @@ export function FlowerVases({ types, justPlaced, p, id }: FlowerVasesProps) {
                   : 'garden-vase-wobble-out'
             }
           >
-            <path d={VASE.body} fill={url('vase-clay')} />
-            <path d={VASE.body} fill={p.clay} filter={url('vase-grain')} />
-            <ellipse
-              cx={VASE_ORIGIN.x}
-              cy={VASE.rimY}
-              rx={VASE.rimRx}
-              ry={VASE.rimRy + 3}
-              fill={mixHex(p.clay, p.clayShade, 0.15)}
-            />
-            <ellipse
-              cx={VASE_ORIGIN.x}
-              cy={VASE.rimY + 1}
-              rx="13"
-              ry="2.5"
-              fill={mixHex(p.clayShade, p.shadow, 0.4)}
-            />
+            <VaseBody p={p} url={url} />
             <g clipPath={url('vase-mouth')} data-vase-stems="">
               {stems
                 .filter((stem) => stem.vase === slot.index)
@@ -142,11 +124,125 @@ export function FlowerVases({ types, justPlaced, p, id }: FlowerVasesProps) {
                 <Flower key={`leaving-${leaving.key}`} stem={leaving} motion="leave" lit={lit} />
               ) : null}
             </g>
-            <path d={LIP} fill={mixHex(p.clay, p.clayShade, 0.15)} />
+            <path d={LIP} fill={url('vase-lip')} />
           </g>
         </g>
       ))}
     </g>
+  );
+}
+
+function lightOf(p: GardenPalette, amount: number) {
+  return mixHex(p.clay, mixHex(p.sun, p.flameHeart, 0.5), amount * (0.45 + 0.55 * p.sunGlow));
+}
+
+function VaseDefs({ p, id }: { p: GardenPalette; id: (key: string) => string }) {
+  const body = p.clay;
+  const shade = p.clayShade;
+  return (
+    <>
+      <linearGradient id={id('vase-form')} x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stopColor={mixHex(shade, body, 0.35)} />
+        <stop offset="0.1" stopColor={mixHex(shade, p.shadow, 0.3)} />
+        <stop offset="0.3" stopColor={shade} />
+        <stop offset="0.55" stopColor={mixHex(body, shade, 0.25)} />
+        <stop offset="0.74" stopColor={body} />
+        <stop offset="0.84" stopColor={lightOf(p, 0.55)} />
+        <stop offset="0.93" stopColor={mixHex(body, shade, 0.15)} />
+        <stop offset="1" stopColor={mixHex(body, shade, 0.6)} />
+      </linearGradient>
+      <linearGradient id={id('vase-height')} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor={p.shadow} stopOpacity="0" />
+        <stop offset="0.12" stopColor={p.shadow} stopOpacity="0.28" />
+        <stop offset="0.2" stopColor={p.shadow} stopOpacity="0" />
+        <stop offset="0.78" stopColor={p.shadow} stopOpacity="0" />
+        <stop offset="1" stopColor={p.shadow} stopOpacity="0.32" />
+      </linearGradient>
+      <radialGradient id={id('vase-bounce')} cx="0.15" cy="0.8" r="0.4">
+        <stop offset="0" stopColor={mixHex(p.ground, p.sun, 0.3)} stopOpacity="0.4" />
+        <stop offset="1" stopColor={p.ground} stopOpacity="0" />
+      </radialGradient>
+      <linearGradient id={id('vase-inside')} x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stopColor={mixHex(shade, body, 0.5)} />
+        <stop offset="0.55" stopColor={mixHex(shade, p.shadow, 0.35)} />
+        <stop offset="1" stopColor={mixHex(shade, p.shadow, 0.6)} />
+      </linearGradient>
+      <linearGradient id={id('vase-rim')} x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stopColor={mixHex(body, shade, 0.3)} />
+        <stop offset="0.7" stopColor={lightOf(p, 0.3)} />
+        <stop offset="1" stopColor={mixHex(body, shade, 0.2)} />
+      </linearGradient>
+      <linearGradient id={id('vase-lip')} x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stopColor={shade} />
+        <stop offset="0.5" stopColor={mixHex(body, shade, 0.3)} />
+        <stop offset="0.8" stopColor={lightOf(p, 0.25)} />
+        <stop offset="1" stopColor={mixHex(body, shade, 0.35)} />
+      </linearGradient>
+      <radialGradient id={id('vase-cast')} cx="0.5" cy="0.5" r="0.5">
+        <stop offset="0" stopColor={p.shadow} stopOpacity="0.3" />
+        <stop offset="1" stopColor={p.shadow} stopOpacity="0" />
+      </radialGradient>
+      <clipPath id={id('vase-body')}>
+        <path d={VASE.body} />
+      </clipPath>
+    </>
+  );
+}
+
+function VaseShadow({ p, url }: { p: GardenPalette; url: (key: string) => string }) {
+  return (
+    <>
+      <path
+        d={`M${X + 20} ${BASE_Y + 1} Q${X - 10} ${BASE_Y + 10} ${X - 62} ${BASE_Y + 7} Q${X - 78} ${BASE_Y + 4} ${X - 60} ${BASE_Y - 2} Q${X - 20} ${BASE_Y - 6} ${X + 20} ${BASE_Y + 1}Z`}
+        fill={p.shadow}
+        opacity={0.12 + 0.12 * p.sunGlow}
+      />
+      <ellipse cx={X - 4} cy={BASE_Y + 2} rx="36" ry="6" fill={url('vase-cast')} />
+      <ellipse cx={X - 1} cy={BASE_Y + 0.5} rx="22" ry="2.6" fill={p.shadow} opacity="0.4" />
+    </>
+  );
+}
+
+function VaseBody({ p, url }: { p: GardenPalette; url: (key: string) => string }) {
+  const box = { x: X - 40, y: VASE.rimY - 4, width: 80, height: BASE_Y - VASE.rimY + 14 };
+  const band = (y: number, rx: number, ry: number) =>
+    `M${X - rx} ${y} A${rx} ${ry} 0 0 0 ${X + rx} ${y}`;
+  return (
+    <>
+      <path d={VASE.body} fill={url('vase-form')} />
+      <g clipPath={url('vase-body')}>
+        <path d={VASE.body} fill={p.clay} filter={url('vase-grain')} />
+        <rect {...box} fill={url('vase-height')} />
+        <rect {...box} fill={url('vase-bounce')} />
+        <g fill="none" strokeLinecap="round" data-vase-bands="">
+          {BANDS.map(([y, rx, ry]) => (
+            <g key={y}>
+              <path
+                d={band(y, rx, ry)}
+                stroke={mixHex(p.clayShade, p.shadow, 0.3)}
+                strokeWidth="1"
+                opacity="0.55"
+              />
+              <path
+                d={band(y + 1, rx, ry)}
+                stroke={lightOf(p, 0.4)}
+                strokeWidth="0.6"
+                opacity="0.6"
+              />
+            </g>
+          ))}
+        </g>
+      </g>
+      <ellipse cx={X} cy={VASE.rimY} rx={VASE.rimRx} ry={VASE.rimRy + 3} fill={url('vase-rim')} />
+      <ellipse cx={X} cy={VASE.rimY + 1} rx="13" ry="2.5" fill={url('vase-inside')} />
+      <path
+        d={`M${X - 12.5} ${VASE.rimY + 1.2} A12.5 2.2 0 0 0 ${X + 12.5} ${VASE.rimY + 1.2}`}
+        fill="none"
+        stroke={mixHex(p.clayShade, p.shadow, 0.6)}
+        strokeWidth="1.4"
+        opacity="0.6"
+      />
+    </>
   );
 }
 

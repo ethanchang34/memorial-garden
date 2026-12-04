@@ -64,6 +64,37 @@ type HeadstoneProps = {
   id: (key: string) => string;
 };
 
+const WREATH_LEAVES = Array.from({ length: 7 }, (_, index) => {
+  const angle = ((100 + index * 24) * Math.PI) / 180;
+  return { x: Math.cos(angle) * 11, y: Math.sin(angle) * 11, turn: 100 + index * 24 + 90 };
+});
+
+function Wreath() {
+  return (
+    <g transform="translate(400 222)">
+      <path d="M-3 11 A11 11 0 1 1 3 11" fill="none" strokeWidth="1.1" />
+      {WREATH_LEAVES.flatMap((leaf, index) =>
+        [1, -1].map((side) => (
+          <ellipse
+            key={`${index}-${side}`}
+            cx={leaf.x * side}
+            cy={leaf.y}
+            rx="3.4"
+            ry="1.4"
+            stroke="none"
+            transform={`rotate(${side * leaf.turn + (side === 1 ? 25 : -25)} ${leaf.x * side} ${leaf.y})`}
+          />
+        )),
+      )}
+      <path
+        d="M0 11 q-5 -3 -6 1 q2 3 6 -1Z M0 11 q5 -3 6 1 q-2 3 -6 -1Z M-1 11.5 l-3 6 M1 11.5 l3 6"
+        fill="none"
+        strokeWidth="0.9"
+      />
+    </g>
+  );
+}
+
 export function Headstone({ name, dates, level, seed, wiping, catching, p, id }: HeadstoneProps) {
   const url = (key: string) => `url(#${id(key)})`;
   const ready = useLetteringReady();
@@ -239,16 +270,15 @@ export function Headstone({ name, dates, level, seed, wiping, catching, p, id }:
         opacity="0.7"
       />
 
-      <g fill={ink} stroke={ink} strokeLinecap="round" filter={url('etch')} opacity="0.8">
-        <path d="M400 234 Q384 224 378 212" strokeWidth="1.4" fill="none" />
-        <path d="M400 234 Q416 224 422 212" strokeWidth="1.4" fill="none" />
-        {[0, 1, 2].map((i) => (
-          <g key={i} stroke="none">
-            <path d={`M${388 - i * 4} ${228 - i * 6} q-6 -1 -8 -6 q6 0 8 6Z`} />
-            <path d={`M${412 + i * 4} ${228 - i * 6} q6 -1 8 -6 q-6 0 -8 6Z`} />
-          </g>
-        ))}
-        <circle cx="400" cy="236" r="2.2" stroke="none" />
+      <g
+        fill={ink}
+        stroke={ink}
+        strokeLinecap="round"
+        filter={url('etch')}
+        opacity="0.8"
+        data-carving="wreath"
+      >
+        <Wreath />
       </g>
       <text {...letters} fontSize={layout.size} data-stone-name="">
         {layout.lines.map((line, index) => (
