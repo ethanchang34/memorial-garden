@@ -43,12 +43,6 @@ const uiPreviewRoutes: RouteObject[] =
           }),
         },
         {
-          path: 'dev/options',
-          lazy: async () => ({
-            Component: (await import('@/features/dev/options/OptionsPage')).OptionsPage,
-          }),
-        },
-        {
           path: 'dev/directions',
           lazy: async () => ({
             Component: (await import('@/features/dev/directions/DirectionsPage')).DirectionsPage,

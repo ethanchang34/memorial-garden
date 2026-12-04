@@ -3,9 +3,9 @@ import { blendForHour, dominantPhase, localHour, mixHex, mixRecord } from '@/cor
 import { buildCanopy, type CanopyLeaf } from './canopy';
 import type { FlowerType } from '@/core/flowers';
 import { CandleCluster } from './CandleCluster';
-import { FlowerVases, type VaseLook } from './FlowerVases';
+import { FlowerVases } from './FlowerVases';
 import { IncenseBurner } from './IncenseBurner';
-import { Headstone, type Carving } from './Headstone';
+import { Headstone } from './Headstone';
 import { buildHedgeRow, type HedgeLobe } from './hedges';
 import { FallingLeaves } from './FallingLeaves';
 import { Fireflies } from './Fireflies';
@@ -30,8 +30,6 @@ type GardenSceneProps = {
   wiping?: boolean;
   stoneCatching?: boolean;
   overlays?: readonly SceneOverlay[];
-  vaseLook?: VaseLook;
-  carving?: Carving;
 };
 
 export type SceneOverlay = {
@@ -178,8 +176,6 @@ export function GardenScene({
   wiping = false,
   stoneCatching = false,
   overlays = [],
-  vaseLook,
-  carving,
 }: GardenSceneProps) {
   const [loadedAt] = useState(() => now ?? new Date());
   const [fireflyRoll] = useState(() => Math.random());
@@ -311,11 +307,10 @@ export function GardenScene({
             catching={stoneCatching}
             p={p}
             id={id}
-            carving={carving}
           />
         </g>
 
-        <FlowerVases types={flowers} justPlaced={justPlaced} p={p} id={id} look={vaseLook} />
+        <FlowerVases types={flowers} justPlaced={justPlaced} p={p} id={id} />
 
         <CandleCluster
           lit={candlesLit}
