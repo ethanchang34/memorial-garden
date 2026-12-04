@@ -221,7 +221,10 @@ function MemorialView({ memorial }: { memorial: Memorial }) {
           notesLoading={notes.isPending}
         />
       </figure>
-      <header className="mx-auto flex w-[min(100%-2rem,48rem)] flex-col items-center gap-2 py-8 text-center">
+      <header
+        data-memorial-heading=""
+        className="mx-auto flex w-[min(100%-2rem,48rem)] flex-col items-center gap-2 py-8 text-center"
+      >
         <h1 className="max-w-full [overflow-wrap:anywhere]">{memorial.fullName}</h1>
         <p className="font-display text-muted-foreground text-xl">
           {format.lifespan(memorial.born, memorial.died)}
