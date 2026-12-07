@@ -311,6 +311,11 @@
     "description": "The page you're looking for isn't here. It may have moved, or the link may be mistyped.",
     "homeAction": "Return to the garden"
   },
+  "sound": {
+    "toggle": "Sound and music",
+    "on": "Sound is on",
+    "off": "Sound is off"
+  },
   "accessibility": {
     "skipToContent": "Skip to content"
   },

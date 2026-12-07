@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Drawer, DrawerContent, DrawerTitle } from '@/components/ui/drawer';
 import type { Memorial } from '@/core/memorial';
 import type { Note } from '@/core/notes';
+import { playSound } from '@/features/sound/sound';
 import { cn } from '@/lib/utils';
 import { NotesString } from '../notes/NotesString';
 import { KeepsakeString, PaperSlip } from './KeepsakeString';
@@ -42,6 +43,7 @@ export function MemorialObjects({ memorial, counts, notes, notesLoading }: Memor
 
   const show = (key: ObjectKey) => (event: MouseEvent<HTMLButtonElement>) => {
     opener.current = event.currentTarget;
+    if (open !== key) playSound('open');
     setOpen(key);
   };
 
@@ -109,7 +111,10 @@ export function MemorialObjects({ memorial, counts, notes, notesLoading }: Memor
       {PLACEMENTS.map(({ key, side }) => {
         const props = {
           open: open === key,
-          onOpenChange: (next: boolean) => setOpen(next ? key : null),
+          onOpenChange: (next: boolean) => {
+            if (!next && open === key) playSound('close');
+            setOpen(next ? key : null);
+          },
           side,
           title: t(`memorial.objects.${key}.title`),
           onCloseAutoFocus: (event: Event) => {

@@ -73,6 +73,7 @@ Model: [MONETIZATION.md](MONETIZATION.md) (no coins).
 
 - [ ] `decoration_types`, `memorial_slots`, `decorations` (candle cluster to 15, 3 vases of 5, incense to 3; shared expiry per type) + RLS + pgTAP
 - [x] Placing sheet: flower type choice, Undo toast, message on a flower (account required), "Flowers from Alex" credits (sheet list + hover summary), owner hides messages
+- [x] Gesture sounds and music (owner 2026-12-04): a sound for the flower, candle, incense, cleaning and opening/closing keepsakes, plus quiet looping piano; on by default, sound button in the header on garden pages, choice remembered (Howler.js)
 - [x] Incense: up to 3 sticks, shared 24-hour timer, 1 per visitor per memorial per day enforced in the database (`incense_sticks`, `light_incense()`, `incense_state()`)
 - [x] Flowers: up to 3 vases of 5 (next vase appears when one is full), visitor picks rose, tulip, daisy or poppy; shared 14-day bloom timer; 1 per visitor per memorial per day enforced in the database (`flowers`, `place_flower()`, `flower_state()`)
 - [x] Press-and-hold candles: cluster to 15, shared 3-day timer, 1 per visitor per memorial per day enforced in the database (`candles`, `gesture_timers`, `light_candle()`)
@@ -121,7 +122,7 @@ Model: [MONETIZATION.md](MONETIZATION.md) (no coins).
 - Follow + anniversary/birthday reminder emails (pick an email provider)
 - Pet memorials + `/pets` section
 - Private/invite-only memorials (`visibility` column already exists), ownership transfer
-- Ambient sound (birdsong, wind) + sound effects, off by default
+- Ambient nature sound (birdsong, wind) alongside the music
 - Weekly email digest for owners
 - Evening (dark) theme, seasonal decorations
 - Email notifications ("Someone left flowers for Grandma")
