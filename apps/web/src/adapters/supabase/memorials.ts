@@ -123,5 +123,22 @@ export function createSupabaseMemorials(client: AppSupabaseClient): MemorialRepo
       const { error } = await client.rpc('delete_draft', { memorial_id: id });
       if (error) throw toError(error);
     },
+
+    async search(query) {
+      const { data, error } = await client.rpc('search_memorials', { query }).select(COLUMNS);
+      if (error) throw toError(error);
+      return (data as MemorialRow[]).map(toMemorial);
+    },
+
+    async listRecent(limit) {
+      const { data, error } = await client
+        .from('memorials')
+        .select(COLUMNS)
+        .eq('status', 'published')
+        .order('published_at', { ascending: false })
+        .limit(limit);
+      if (error) throw toError(error);
+      return data.map(toMemorial);
+    },
   };
 }

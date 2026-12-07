@@ -35,10 +35,10 @@ Each milestone is shippable on its own. Check items off as you go.
 - [ ] Create-memorial wizard (incl. optional tradition, flexible-precision dates, duplicate-match warning with `pg_trgm`); memorial page = one garden scene with one gravestone
 - [ ] Free classic stone style + slot template (the classic carved-arch headstone with a carved wreath is drawn, 2026-12-03; the style table and slot template are still to do)
 - [ ] R2 photo upload through signed URLs (API route); public photos served from a Cloudflare-proxied `media.` custom domain
-- [ ] Browse + search by name (memorial cards linking to each garden)
+- [x] Browse + search by name (memorial cards linking to each garden)
 - [x] Edit a memorial (`/m/:slug/edit`) and write the life story (`memorials.life_story`); drafts' slugs follow the name
 - [x] Share screen after publishing + Share button (native share sheet on phones)
-- [ ] Home page: hero, Find someone, Recently tended, New gardens, How it works, Your gardens
+- [ ] Home page: hero, Find someone, Recently tended, New gardens, How it works, Your gardens (done: hero, Find someone, New gardens, How it works)
 - [x] Time-of-day lighting: honeyed orchard keyframes (morning, day, golden hour, evening, night) blended by local time at page load
 - [ ] Setting to pin a time-of-day look
 - [ ] Slot and object system: scene slots, objects with attachment points, parts; code-drawn vase, flowers, and candle as the first objects

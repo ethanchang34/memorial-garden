@@ -541,6 +541,7 @@ All public memorials are indexed (§2), and search is the main free source of ne
 
 - Signed-in users also get a **"Your gardens"** row (memorials they own or have visited) above "Recently tended".
 - Cards never show coin prices or sales pitches (Tenet 1).
+- **Built 2026-12-08:** the hero's **Find someone** opens a search box in place and goes to `/browse?q=…`; **New gardens** shows the six most recently shared memorials; **How it works** has three short steps. Search (`search_memorials()`, a security-invoker function so the normal read rules apply) matches shared memorials by name, ignoring accents and case, tolerates small typos (`pg_trgm` word similarity), and ranks the closest names first; it needs 2–100 characters. Cards show a small stone, the name, dates and the first line of the epitaph. **Still to come:** Recently tended (needs a summary of the last 7 days' gestures) and the signed-in Your gardens row.
 
 ### 6.16 Owner notifications (in-app)
 

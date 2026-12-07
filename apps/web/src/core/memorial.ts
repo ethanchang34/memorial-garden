@@ -30,4 +30,14 @@ export interface MemorialRepository {
   listMine(ownerId: string): Promise<Memorial[]>;
   publish(id: string): Promise<string>;
   deleteDraft(id: string): Promise<void>;
+  search(query: string): Promise<Memorial[]>;
+  listRecent(limit: number): Promise<Memorial[]>;
+}
+
+export const SEARCH_MIN_LENGTH = 2;
+export const SEARCH_MAX_LENGTH = 100;
+
+export function searchQuery(raw: string): string | null {
+  const query = raw.trim().replace(/\s+/g, ' ');
+  return query.length >= SEARCH_MIN_LENGTH && query.length <= SEARCH_MAX_LENGTH ? query : null;
 }
