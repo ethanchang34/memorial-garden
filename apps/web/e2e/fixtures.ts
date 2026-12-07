@@ -316,6 +316,26 @@ async function installSupabaseMock(page: Page): Promise<SupabaseMock> {
       row.status = 'published';
       return json(row.slug);
     }
+    if (url.pathname === '/rest/v1/rpc/delete_my_account' && method === 'POST') {
+      if (!mock.signedIn)
+        return json({ code: '42501', message: 'Not signed in', hint: null, details: null }, 401);
+      if (mock.isAdmin)
+        return json(
+          {
+            code: '42501',
+            message: 'Admins remove their admin role first',
+            hint: 'admin',
+            details: null,
+          },
+          403,
+        );
+      mock.memorials = mock.memorials
+        .filter((item) => !(item.owner_id === TEST_USER_ID && item.status === 'draft'))
+        .map((item) => (item.owner_id === TEST_USER_ID ? { ...item, owner_id: null } : item));
+      mock.notes = mock.notes.filter((note) => note.author_id !== TEST_USER_ID);
+      mock.signedIn = false;
+      return route.fulfill({ status: 204, headers });
+    }
     if (url.pathname === '/rest/v1/rpc/delete_draft' && method === 'POST') {
       const index = mock.memorials.findIndex(
         (item) =>

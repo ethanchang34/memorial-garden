@@ -33,7 +33,18 @@
     "saving": "Saving…",
     "saved": "Profile saved",
     "saveFailed": "We couldn’t save your profile. Please try again.",
-    "loadFailed": "We couldn’t load your profile. Please refresh the page."
+    "loadFailed": "We couldn’t load your profile. Please refresh the page.",
+    "deleteAccount": {
+      "heading": "Delete your account",
+      "body": "This signs you out and removes your profile and your notes. Gardens you shared stay up for visitors, without your name, and admins look after them. Drafts are deleted. Candles, flowers and incense you left stay, without your name or flower messages.",
+      "button": "Delete my account",
+      "confirmTitle": "Delete your account?",
+      "confirmBody": "This can’t be undone. Your profile, notes and drafts are removed for good.",
+      "keep": "Keep my account",
+      "deleted": "Your account was deleted.",
+      "adminFailed": "Admin accounts can’t be deleted here. Remove your admin role first.",
+      "failed": "Your account wasn’t deleted. Please try again."
+    }
   },
   "memorial": {
     "create": {

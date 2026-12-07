@@ -96,6 +96,10 @@ export type Database = {
         Args: { memorial_id: string };
         Returns: undefined;
       };
+      delete_my_account: {
+        Args: Record<PropertyKey, never>;
+        Returns: undefined;
+      };
       public_display_names: {
         Args: { user_ids: string[] };
         Returns: { id: string; display_name: string }[];
