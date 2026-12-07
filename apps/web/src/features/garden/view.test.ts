@@ -57,6 +57,21 @@ describe('buildCanopy', () => {
       }
     });
   }
+
+  for (const aspect of [0.7, 0.75, 0.8, 0.94]) {
+    it(`keeps bare branch tips inside the leaves beside the stone (aspect ${aspect})`, () => {
+      const canopy = buildCanopy(fitView(aspect));
+      const xs = (path: string) =>
+        (path.match(/-?\d+(\.\d+)?/g) ?? []).map(Number).filter((_, i) => i % 2 === 0);
+      const [leftUpper, leftMain, rightUpper, rightMain] = canopy.boughs;
+      const leftLeaves = canopy.leaves.filter((leaf) => leaf.x < 400).map((leaf) => leaf.x);
+      const rightLeaves = canopy.leaves.filter((leaf) => leaf.x > 400).map((leaf) => leaf.x);
+      for (const bough of [leftUpper!, leftMain!])
+        expect(Math.max(...xs(bough))).toBeLessThanOrEqual(Math.max(...leftLeaves) + 12);
+      for (const bough of [rightUpper!, rightMain!])
+        expect(Math.min(...xs(bough))).toBeGreaterThanOrEqual(Math.min(...rightLeaves) - 12);
+    });
+  }
 });
 
 describe('buildHedgeRow', () => {
