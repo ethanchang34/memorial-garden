@@ -22,5 +22,9 @@ export default tseslint.config(
     files: ['apps/api/src/**/*.{ts,tsx}', 'functions/**/*.ts'],
     languageOptions: { globals: { ...globals.es2022, ...globals.serviceworker } },
   },
+  {
+    files: ['supabase/**/*.mjs'],
+    languageOptions: { globals: { ...globals.es2022, ...globals.node } },
+  },
   prettier,
 );

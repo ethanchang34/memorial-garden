@@ -107,9 +107,9 @@ Model: [MONETIZATION.md](MONETIZATION.md) (no coins).
 - [ ] Cloudflare WAF managed rules, rate limiting rule, Bot Fight Mode
 - [ ] Supabase security advisor: zero errors (local database clean 2026-12-07; confirm on the hosted dashboard)
 - [ ] Cloudflare Web Analytics
-- [ ] `docs/INCIDENT.md` incident plan
+- [x] Incident plan (`docs/OPERATIONS.md`)
 - [ ] Check employer outside-activities policy
-- [ ] Weekly DB backup Action (keep 8) + first practice restore
+- [x] Daily DB backup Action (encrypted, kept 30 days), test-restored on every run; owner key setup in `docs/OPERATIONS.md`
 - [ ] Final name + domain decided and cleared ([NAMING.md](NAMING.md)), including a USPTO trademark search; rename checklist done; `noindex` header removed
 - [ ] Domain + Stripe live mode
 - [ ] Accessibility pass (keyboard, contrast, reduced motion)
