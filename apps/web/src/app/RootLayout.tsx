@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, Outlet, useMatch } from 'react-router';
 import { AccountMenu } from '@/features/auth/AccountMenu';
@@ -9,6 +9,29 @@ export function RootLayout() {
   const { t } = useTranslation();
   usePendingSignOut();
   const onGarden = useMatch('/m/:slug') !== null;
+  const header = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const node = header.current;
+    if (!node || !onGarden) return undefined;
+    const update = () => {
+      const garden = document.querySelector('[data-garden]')?.getBoundingClientRect();
+      if (garden && garden.top <= 0 && garden.top > -node.offsetHeight)
+        node.dataset['overGarden'] = '';
+      else delete node.dataset['overGarden'];
+    };
+    const changes = new MutationObserver(update);
+    changes.observe(document.body, { childList: true, subtree: true });
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    update();
+    return () => {
+      changes.disconnect();
+      window.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+      delete node.dataset['overGarden'];
+    };
+  }, [onGarden]);
 
   useEffect(() => {
     document.title = t('brand.name');
@@ -19,7 +42,7 @@ export function RootLayout() {
       <a className="skip-link" href="#main-content">
         {t('accessibility.skipToContent')}
       </a>
-      <header className="site-header">
+      <header ref={header} className="site-header">
         <Link className="brand" to="/" aria-label={t('brand.name')}>
           <span className="brand-mark" aria-hidden="true">
             ✿

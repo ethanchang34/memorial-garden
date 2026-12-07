@@ -190,6 +190,7 @@ function MemorialView({ memorial }: { memorial: Memorial }) {
       {memorial.status === 'draft' && isOwner ? (
         <div
           role="status"
+          data-draft-notice=""
           className="border-border bg-muted mx-auto my-4 flex w-[min(100%-2rem,48rem)] flex-col gap-3 rounded-xl border p-5 sm:flex-row sm:items-center sm:justify-between"
         >
           <p className="text-base">{t('memorial.page.draftNotice')}</p>
@@ -198,7 +199,7 @@ function MemorialView({ memorial }: { memorial: Memorial }) {
           </Button>
         </div>
       ) : null}
-      <figure className="relative h-[80svh] min-h-72 w-full overflow-hidden" data-garden="">
+      <figure className="garden-frame relative min-h-72 w-full overflow-hidden" data-garden="">
         <GardenScene
           name={memorial.fullName}
           dates={format.lifespan(memorial.born, memorial.died)}
@@ -223,7 +224,10 @@ function MemorialView({ memorial }: { memorial: Memorial }) {
           notesLoading={notes.isPending}
         />
       </figure>
-      <header className="mx-auto flex w-[min(100%-2rem,48rem)] flex-col items-center gap-2 py-8 text-center">
+      <header
+        data-memorial-heading=""
+        className="mx-auto flex w-[min(100%-2rem,48rem)] flex-col items-center gap-2 py-8 text-center"
+      >
         <h1 className="max-w-full [overflow-wrap:anywhere]">{memorial.fullName}</h1>
         <p className="font-display text-muted-foreground text-xl">
           {format.lifespan(memorial.born, memorial.died)}
