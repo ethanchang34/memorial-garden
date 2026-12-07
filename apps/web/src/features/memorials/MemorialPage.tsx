@@ -19,6 +19,7 @@ import { INCENSE_AREA } from '@/features/garden/incense';
 import { GardenScene, type SceneOverlay } from '@/features/garden/GardenScene';
 import { STONE } from '@/features/garden/moss';
 import { NotFoundPage } from '@/features/not-found/NotFoundPage';
+import { useGardenSound } from '@/features/sound/sound';
 import { LightCandle } from './candles/LightCandle';
 import { useCandles, useLightCandle } from './candles/useCandles';
 import { PlaceFlower } from './flowers/PlaceFlower';
@@ -58,6 +59,7 @@ function MemorialView({ memorial }: { memorial: Memorial }) {
   const format = useDateFormat();
   const session = useSession();
   const publish = usePublishMemorial(memorial.slug);
+  useGardenSound();
   const isOwner = session.status === 'signed-in' && session.user.id === memorial.ownerId;
   const candles = useCandles(memorial.id);
   const light = useLightCandle(memorial.id);

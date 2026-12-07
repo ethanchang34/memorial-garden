@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 import { HoldButton } from '@/components/ui/hold-button';
 import { CaptchaError } from '@/core/captcha';
 import { IncenseError, type IncenseState } from '@/core/incense';
+import { playSound } from '@/features/sound/sound';
 import { cn } from '@/lib/utils';
 import { GardenHint } from '../GardenHint';
 import { useFlash } from '../useFlash';
@@ -22,6 +23,7 @@ export function LightIncense({ name, state, pending, onLight }: LightIncenseProp
   const [flash, showFlash] = useFlash();
 
   function light() {
+    playSound('incense');
     onLight().catch((error: unknown) => {
       if (error instanceof IncenseError && error.code === 'daily_limit')
         showFlash(t('memorial.incense.dailyLimit'));

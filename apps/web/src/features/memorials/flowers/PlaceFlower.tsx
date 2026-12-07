@@ -34,6 +34,7 @@ import {
 import { useSession } from '@/features/auth/session';
 import { useAuthActions } from '@/features/auth/useAuthActions';
 import { Bloom } from '@/features/garden/FlowerVases';
+import { playSound } from '@/features/sound/sound';
 import { cn } from '@/lib/utils';
 import { GardenHint } from '../GardenHint';
 import {
@@ -106,6 +107,7 @@ export function PlaceFlower({
     if (member && problem) return;
     const text = member ? normalizeFlowerMessage(message) : '';
     setOpen(false);
+    playSound('flower');
     onPlace({ type: choice, message: text === '' ? null : text }).then(
       () => {
         setMessage('');

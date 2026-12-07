@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 import { HoldButton, type HoldState } from '@/components/ui/hold-button';
 import { CaptchaError } from '@/core/captcha';
 import { StoneError } from '@/core/stone';
+import { playSound } from '@/features/sound/sound';
 import { GardenHint } from '../GardenHint';
 import { useFlash } from '../useFlash';
 
@@ -30,6 +31,7 @@ export function CleanStone({
   const [flash, showFlash] = useFlash();
 
   function clean() {
+    playSound('clean');
     onClean().catch((error: unknown) => {
       if (error instanceof StoneError && error.code === 'daily_limit')
         showFlash(t('memorial.stone.dailyLimit'));

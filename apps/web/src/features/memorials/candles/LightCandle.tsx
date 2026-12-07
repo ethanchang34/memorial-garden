@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 import { HoldButton, type HoldState } from '@/components/ui/hold-button';
 import { CaptchaError } from '@/core/captcha';
 import { CandleError, type CandleState } from '@/core/candles';
+import { playSound } from '@/features/sound/sound';
 import { cn } from '@/lib/utils';
 import { GardenHint } from '../GardenHint';
 import { useFlash } from '../useFlash';
@@ -29,6 +30,7 @@ export function LightCandle({
   const [flash, showFlash] = useFlash();
 
   function light() {
+    playSound('candle');
     onLight().catch((error: unknown) => {
       if (error instanceof CandleError && error.code === 'daily_limit')
         showFlash(t('memorial.candles.dailyLimit'));
