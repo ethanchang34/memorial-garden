@@ -113,7 +113,7 @@ Model: [MONETIZATION.md](MONETIZATION.md) (no coins).
 - [x] Daily DB backup Action (encrypted, kept 30 days), test-restored on every run; owner key setup in `docs/OPERATIONS.md`
 - [ ] Final name + domain decided and cleared ([NAMING.md](NAMING.md)), including a USPTO trademark search; rename checklist done; `noindex` header removed
 - [ ] Domain + Stripe live mode
-- [ ] Accessibility pass (keyboard, contrast, reduced motion)
+- [ ] Accessibility pass (keyboard, contrast, reduced motion) (automated axe WCAG 2.2 AA checks pass on every main page and dialog, `e2e/accessibility.spec.ts`; still to do: a screen-reader walk-through on iPhone VoiceOver)
 - [ ] Tradition review with people from each tradition (DESIGN §6.12)
 - [ ] Responsive pass on real devices (iOS Safari, Android Chrome) + all test viewports in DESIGN §7.1
 

@@ -710,7 +710,7 @@ A warm, light, neutral palette, like soft morning sun on old stone and moss.
 - **Stripe:** use hosted Checkout only, so card data never touches our servers. This keeps PCI scope minimal (the simplest self-assessment form, SAQ A). Verify webhook signatures, process each event only once, and never trust amounts sent by the client. Stripe Radar (basic fraud screening) is on by default.
 - **Uploads:** signed URLs with size and content-type limits, randomized object keys, and photos re-encoded with EXIF data stripped (removes GPS location).
 - **Input:** validate everything with Zod on the server. Notes are rendered as plain text (never as raw HTML), and any rich formatting is a strict allowlisted subset.
-- **Turnstile** on note, memo, and report submissions and on memorial creation.
+- **Turnstile** on note, memo, and report submissions and on memorial creation. **Status 2026-12-08:** Turnstile guards the visitor (anonymous) sign-in, which every account-free write goes through: gestures and contact messages. Notes, reports and memorials need a Google account, are rate-limited in the database, and are not yet Turnstile-checked, because a Turnstile token has to be verified on a server with the secret key and these writes go straight to Supabase. Closing the gap means sending them through a Pages Function that verifies the token (secret `TURNSTILE_SECRET_KEY`) and then calls the database, with direct inserts revoked.
 
 ### 8.2 Edge & platform protection (Cloudflare, free plan)
 
