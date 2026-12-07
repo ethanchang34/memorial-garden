@@ -121,20 +121,22 @@ export function buildCanopy(view: View, seed = 11): Canopy {
     let reach = clamp(view.width * (dir > 0 ? 0.5 : 0.42), 150, 640);
     if (nearStone) reach = Math.min(reach, dir > 0 ? STONE_LEFT - anchor : anchor - STONE_RIGHT);
     reach = nearStone ? Math.max(reach, 110) : Math.max(reach, view.width * 0.62);
+    const edge = dir > 0 ? STONE_LEFT - 10 : STONE_RIGHT + 10;
     const limit = (x: number) => {
       if (!nearStone) return x;
-      return dir > 0 ? Math.min(x, STONE_LEFT - 10) : Math.max(x, STONE_RIGHT + 10);
+      return dir > 0 ? Math.min(x, edge) : Math.max(x, edge);
     };
-    const at = (fraction: number) => anchor + dir * reach * fraction;
+    const origin = nearStone ? anchor - dir * Math.max(0, reach - dir * (edge - anchor)) : anchor;
+    const at = (fraction: number) => origin + dir * reach * fraction;
 
     const main: Curve = [
-      [anchor - dir * 30, top + depth * 0.62],
+      [origin - dir * 30, top + depth * 0.62],
       [at(0.3), top + depth * 0.2],
       [at(0.68), top + depth * 0.18],
       [at(1), top + depth * 0.5],
     ];
     const upper: Curve = [
-      [anchor - dir * 20, top + depth * 0.3],
+      [origin - dir * 20, top + depth * 0.3],
       [at(0.3), top - depth * 0.04],
       [at(0.6), top - depth * 0.02],
       [at(0.85), top + depth * 0.2],
@@ -142,7 +144,7 @@ export function buildCanopy(view: View, seed = 11): Canopy {
 
     for (let x = 0; x <= reach * 1.08; x += 24) {
       cluster(
-        limit(anchor + dir * x),
+        limit(origin + dir * x),
         top + between(-12, depth * 0.3),
         34,
         5,
