@@ -112,6 +112,7 @@ Build free, pay once to share ($20 to start, test $29); visitors never pay; no c
 26. [x] Account deletion (2026-12-08). Profile settings has a "Delete your account" section that explains what happens, then asks to confirm. `delete_my_account()` removes the sign-in account, profile and notes and the person's drafts; shared gardens stay up without an owner; candles, flowers and incense stay without a name (flower messages are cleared). Admin accounts are refused until the admin role is removed. pgTAP and e2e tests cover it.
 27. [x] Contact form and help page (2026-12-08). `/contact` sends a message (email, category, subject, message, optional garden link) that admins read in the `support_requests` table; visitors don't need an account, and a person can send 3 an hour. `/help` answers eight common questions (cost, accounts, editing and hiding notes, reporting, family ownership, deleting, data copies). Both are linked from the footer. Email forwarding waits for Resend. Also fixed: on memorial pages the fixed header covered the keyboard "Skip to content" link; it now shows above the header.
 28. [x] Home page and search (2026-12-08). "Find someone" on the home page opens a search box; `/browse` lists shared gardens whose names match, ignoring accents and capitals and allowing small typos, closest first. The home page also shows the six newest shared gardens and a three-step "How it works". Recently tended and the Your gardens row come later.
+29. [x] Accessibility pass, automated part (2026-12-08). `e2e/accessibility.spec.ts` runs axe (WCAG 2.2 A/AA) on the home, search, help, contact, memorial, not-found and signed-in pages, the notes string and the flower sheet. Fixed: the primary buttons that are links ("Create a memorial") showed dark text on green because the global link rule overrode the button color; muted gray text was just under 4.5:1 on the warm paper and is a little darker. Turnstile status written down in DESIGN §8.1: account-free writes are covered; notes, reports and memorials need a server step.
 
 ### Before building further: core-loop test
 
@@ -154,6 +155,7 @@ Test on https://memorial-garden-2ub.pages.dev whenever it suits you; building ca
 
 #### New since your 2026-12-01 pass (start here)
 
+- [ ] VoiceOver: on iPhone turn on VoiceOver (Settings → Accessibility), open a memorial and swipe through it; everything should be read in a sensible order with clear names.
 - [ ] Search: on the home page tap Find someone, type part of a name without accents ("martinez"), and the garden comes up; drafts never do. New gardens lists the latest shared ones.
 - [ ] Contact and help: the footer's Help opens the questions; Contact sends a message in a private window, and it appears in Supabase → Table Editor → `support_requests`.
 - [ ] Account deletion: with a spare Google account, make a draft and leave a note on another garden, then Profile settings → Delete my account. You're signed out; the note and draft are gone; signing in again with that Google account starts fresh.
