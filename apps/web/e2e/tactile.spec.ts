@@ -105,6 +105,33 @@ test.describe('tactile feedback', () => {
     await expect(page.locator('[data-slot="candle"]')).toHaveAttribute('data-candles', '0');
   });
 
+  test('finishing the hold shows no ghost of the next candle', async ({ page, supabase }) => {
+    supabase.candles = { lit: 2, litToday: false };
+    await page.goto(`/m/${SLUG}`);
+    await page.evaluate(() => {
+      const seen = { max: 0 };
+      (window as unknown as { ghost: typeof seen }).ghost = seen;
+      const watch = () => {
+        const cluster = document.querySelector('[data-slot="candle"]');
+        if (cluster?.getAttribute('data-candles') === '3') {
+          for (const next of document.querySelectorAll('[data-next-candle]'))
+            seen.max = Math.max(seen.max, Number(getComputedStyle(next).opacity));
+        }
+        requestAnimationFrame(watch);
+      };
+      requestAnimationFrame(watch);
+    });
+    await pressOn(page, page.getByRole('button', { name: 'Light a candle' }));
+    await expect(page.locator('[data-slot="candle"]')).toHaveAttribute('data-candles', '3', {
+      timeout: 4000,
+    });
+    await page.mouse.up();
+    await page.waitForTimeout(1200);
+    expect(
+      await page.evaluate(() => (window as unknown as { ghost: { max: number } }).ghost.max),
+    ).toBeLessThan(0.05);
+  });
+
   test('a lit candle sinks when tapped and its own glow swells, then wanes', async ({
     page,
     supabase,
@@ -293,8 +320,9 @@ test.describe('tactile feedback', () => {
         await new Promise((resolve) => setTimeout(resolve, 80));
         wheel(-120);
       });
-      await page.waitForTimeout(900);
-      expect(await track.evaluate((el) => el.scrollLeft)).toBeLessThan(5);
+      await expect
+        .poll(() => track.evaluate((el) => el.scrollLeft), { timeout: 3000 })
+        .toBeLessThan(5);
     });
 
     test('the string stretches at its ends instead of doing nothing', async ({

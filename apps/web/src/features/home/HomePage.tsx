@@ -23,13 +23,14 @@ export function HomePage() {
             <Button asChild>
               <Link to="/memorials/new">{t('home.createAction')}</Link>
             </Button>
-            {finding ? null : (
+            {finding ? (
+              <SearchForm autoFocus />
+            ) : (
               <Button variant="secondary" onClick={() => setFinding(true)}>
                 {t('home.findAction')}
               </Button>
             )}
           </div>
-          {finding ? <SearchForm autoFocus /> : null}
         </div>
         <div className="garden-card" aria-hidden="true">
           <div className="garden-sky" />

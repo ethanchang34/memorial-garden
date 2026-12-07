@@ -87,7 +87,7 @@ function MemorialView({ memorial }: { memorial: Memorial }) {
   const stoneState = stone.data ?? UNKNOWN_STONE;
   const grime = grimeLevel(stoneState.dirtySince, now);
   const [wipeFrom, setWipeFrom] = useState<number | null>(null);
-  const [candleHold, setCandleHold] = useState<HoldState>('idle');
+  const [candleCatchSlot, setCandleCatchSlot] = useState<number | null>(null);
   const [stoneHold, setStoneHold] = useState<HoldState>('idle');
   const canClean =
     memorial.status === 'published' && session.status !== 'unavailable' && stone.isSuccess;
@@ -165,7 +165,10 @@ function MemorialView({ memorial }: { memorial: Memorial }) {
           state={candleState}
           pending={light.isPending}
           onLight={() => light.mutateAsync()}
-          onHoldStateChange={setCandleHold}
+          onHoldStateChange={(hold: HoldState) => {
+            if (hold === 'holding') setCandleCatchSlot(candleState.lit);
+            else if (hold === 'idle') setCandleCatchSlot(null);
+          }}
         />
       ),
     });
@@ -206,7 +209,7 @@ function MemorialView({ memorial }: { memorial: Memorial }) {
           label={t('memorial.page.gardenLabel', { name: memorial.fullName })}
           candlesLit={candleState.lit}
           justLit={light.isPending || light.isSuccess}
-          candleCatching={candleHold !== 'idle'}
+          candleCatchSlot={candleCatchSlot}
           flowers={flowerState.types}
           justPlaced={placeFlower.isPending || placeFlower.isSuccess}
           incenseLit={incenseState.lit}
