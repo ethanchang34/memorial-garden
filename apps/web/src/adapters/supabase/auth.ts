@@ -4,7 +4,11 @@ import type { AppSupabaseClient } from './client';
 import { linkConflictReturnUrl } from './linkConflict';
 
 function toAuthUser(user: User): AuthUser {
-  return { id: user.id, isAnonymous: user.is_anonymous ?? false };
+  return {
+    id: user.id,
+    isAnonymous: user.is_anonymous ?? false,
+    ...(user.email ? { email: user.email } : {}),
+  };
 }
 
 export function createSupabaseAuth(client: AppSupabaseClient): AuthProvider {

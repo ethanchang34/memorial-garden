@@ -381,5 +381,85 @@
       "failed": "That didn’t save. Please try again.",
       "openGarden": "Open {{name}}’s garden"
     }
+  },
+  "contact": {
+    "heading": "Contact us",
+    "intro": "Questions, problems with a garden, or a request about your data. We reply by email within 2 business days.",
+    "helpFirst": "Many answers are already in the help page.",
+    "helpLink": "Read the help page",
+    "email": "Your email",
+    "emailHelp": "We only use this to reply to you.",
+    "category": "What is it about?",
+    "categories": {
+      "help": "Help using the site",
+      "memorial": "A problem with a garden",
+      "ownership": "A garden for my family member",
+      "privacy": "Privacy or my data",
+      "payment": "Payments and refunds",
+      "other": "Something else"
+    },
+    "subject": "Subject",
+    "message": "Message",
+    "link": "Link to the garden (optional)",
+    "linkHelp": "Paste the address of the garden this is about, if there is one.",
+    "errors": {
+      "email": "Enter an email address we can reply to.",
+      "subject": "Add a subject of up to {{max}} characters.",
+      "message": "Write a message of up to {{max}} characters.",
+      "link": "The link can be up to {{max}} characters."
+    },
+    "send": "Send message",
+    "sending": "Sending…",
+    "sentHeading": "Thank you, your message is on its way",
+    "sentBody": "We’ll reply to {{email}} within 2 business days.",
+    "another": "Send another message",
+    "rateLimit": "You’ve sent a few messages in the last hour. Please wait a little before sending another.",
+    "failed": "Your message wasn’t sent. Please try again.",
+    "captchaFailed": "We couldn’t check that you’re a person. Please try again."
+  },
+  "help": {
+    "heading": "Help",
+    "intro": "Answers to the questions people ask most.",
+    "contactPrompt": "Still need help?",
+    "contactLink": "Contact us",
+    "questions": {
+      "cost": {
+        "q": "What does it cost?",
+        "a": "Building a garden is free, and only you can see it while it’s a draft. Sharing it is a one-time $20, paid when you’re ready. If something goes wrong, ask within 14 days for a refund."
+      },
+      "account": {
+        "q": "Do visitors need an account?",
+        "a": "No. Anyone can light a candle, place a flower, light incense or clean the stone. Writing a note needs a free account so the family knows who it’s from."
+      },
+      "deleteNote": {
+        "q": "How do I change or delete a note I wrote?",
+        "a": "Open Notes in the garden, tap your note, and choose Edit or Delete."
+      },
+      "hideNote": {
+        "q": "A note on a garden I made upsets me. Can I hide it?",
+        "a": "Yes. Open the note and choose Hide. It disappears for everyone else, and you can show it again later."
+      },
+      "report": {
+        "q": "How do I report something hurtful?",
+        "a": "Open the note and choose Report, and an admin will review it. For a whole garden, use the contact form and choose “A problem with a garden”."
+      },
+      "ownership": {
+        "q": "Someone made a garden for my family member. Can I look after it?",
+        "a": "Use the contact form with “A garden for my family member” chosen, send the link, and tell us how you’re related. We’ll get in touch."
+      },
+      "deleteGarden": {
+        "q": "How do I delete a garden or my account?",
+        "a": "A draft can be deleted from its Edit page. Your account can be deleted from Profile settings; shared gardens stay up for visitors. To take down a shared garden, write to us."
+      },
+      "privacy": {
+        "q": "Can I get a copy of my data?",
+        "a": "Yes. Use the contact form with “Privacy or my data” chosen, and we’ll reply within 30 days."
+      }
+    }
+  },
+  "footer": {
+    "help": "Help",
+    "contact": "Contact",
+    "label": "Site"
   }
 }

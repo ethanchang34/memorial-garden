@@ -57,7 +57,23 @@ export function RootLayout() {
       <main id="main-content">
         <Outlet />
       </main>
-      <footer className="site-footer">{t('home.comingSoon')}</footer>
+      <footer className="site-footer flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+        <span>{t('home.comingSoon')}</span>
+        <nav aria-label={t('footer.label')} className="flex gap-2">
+          <Link
+            className="min-h-touch can-hover:hover:underline inline-flex items-center px-2 underline-offset-4"
+            to="/help"
+          >
+            {t('footer.help')}
+          </Link>
+          <Link
+            className="min-h-touch can-hover:hover:underline inline-flex items-center px-2 underline-offset-4"
+            to="/contact"
+          >
+            {t('footer.contact')}
+          </Link>
+        </nav>
+      </footer>
     </>
   );
 }

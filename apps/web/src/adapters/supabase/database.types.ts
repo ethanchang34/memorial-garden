@@ -96,6 +96,16 @@ export type Database = {
         Args: { memorial_id: string };
         Returns: undefined;
       };
+      submit_support_request: {
+        Args: {
+          email: string;
+          category: string;
+          subject: string;
+          message: string;
+          memorial_link?: string | null;
+        };
+        Returns: string;
+      };
       delete_my_account: {
         Args: Record<PropertyKey, never>;
         Returns: undefined;

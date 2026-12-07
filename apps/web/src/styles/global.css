@@ -186,7 +186,7 @@ button:focus-visible {
 
 .skip-link {
   position: fixed;
-  z-index: 10;
+  z-index: 60;
   top: 0.75rem;
   left: 0.75rem;
   transform: translateY(-160%);

@@ -47,6 +47,20 @@ test.describe('garden page header', () => {
     expect((await notice.boundingBox())!.y).toBeGreaterThanOrEqual(bar.y + bar.height);
   });
 
+  test('the skip link shows above the header when focused', async ({ page }) => {
+    await page.goto(`/m/${SLUG}`);
+    await expect(page.locator('[data-garden]')).toBeVisible();
+    await page.keyboard.press('Tab');
+    const skip = page.getByRole('link', { name: 'Skip to content' });
+    await expect(skip).toBeFocused();
+    const box = (await skip.boundingBox())!;
+    const onTop = await page.evaluate(
+      ([x, y]) => document.elementFromPoint(x!, y!)?.closest('.skip-link') !== null,
+      [box.x + box.width / 2, box.y + box.height / 2],
+    );
+    expect(onTop).toBe(true);
+  });
+
   test('stays a normal bar on pages without a garden', async ({ page }) => {
     await page.goto('/');
     const header = page.getByRole('banner');

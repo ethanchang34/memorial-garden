@@ -8,6 +8,8 @@ import { MemorialPage } from '@/features/memorials/MemorialPage';
 import { MyGardensPage } from '@/features/memorials/MyGardensPage';
 import { NotFoundPage } from '@/features/not-found/NotFoundPage';
 import { ProfileSettingsPage } from '@/features/profile/ProfileSettingsPage';
+import { ContactPage } from '@/features/support/ContactPage';
+import { HelpPage } from '@/features/support/HelpPage';
 
 const uiPreviewRoutes: RouteObject[] =
   import.meta.env.DEV || import.meta.env.VITE_UI_PREVIEW === 'true'
@@ -62,6 +64,8 @@ export const router = createBrowserRouter([
       { path: 'm/:slug', element: <MemorialPage /> },
       { path: 'm/:slug/edit', element: <EditMemorialPage /> },
       { path: 'admin/reports', element: <AdminReportsPage /> },
+      { path: 'help', element: <HelpPage /> },
+      { path: 'contact', element: <ContactPage /> },
       ...uiPreviewRoutes,
       { path: '*', element: <NotFoundPage /> },
     ],
