@@ -12,6 +12,7 @@ import type { NoteRepository } from '@/core/notes';
 import type { ProfileRepository } from '@/core/profile';
 import type { ReportRepository } from '@/core/reports';
 import type { StoneRepository } from '@/core/stone';
+import type { SupportRepository } from '@/core/support';
 
 export type AppServices = {
   auth: AuthProvider;
@@ -24,6 +25,7 @@ export type AppServices = {
   incense: IncenseRepository;
   notes: NoteRepository;
   stone: StoneRepository;
+  support: SupportRepository;
   captcha: CaptchaProvider;
 };
 

@@ -1,6 +1,7 @@
 export type AuthUser = {
   id: string;
   isAnonymous: boolean;
+  email?: string;
 };
 
 export interface AuthProvider {

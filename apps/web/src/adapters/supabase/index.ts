@@ -8,6 +8,7 @@ import type { NoteRepository } from '@/core/notes';
 import type { ProfileRepository } from '@/core/profile';
 import type { ReportRepository } from '@/core/reports';
 import type { StoneRepository } from '@/core/stone';
+import type { SupportRepository } from '@/core/support';
 import { createSupabaseAdmin } from './admin';
 import { createSupabaseAuth } from './auth';
 import { createSupabaseCandles } from './candles';
@@ -19,6 +20,7 @@ import { createSupabaseNotes } from './notes';
 import { createSupabaseProfiles } from './profiles';
 import { createSupabaseReports } from './reports';
 import { createSupabaseStone } from './stone';
+import { createSupabaseSupport } from './support';
 
 export function createSupabaseServices(
   url: string,
@@ -34,6 +36,7 @@ export function createSupabaseServices(
   incense: IncenseRepository;
   notes: NoteRepository;
   stone: StoneRepository;
+  support: SupportRepository;
 } {
   const client = createSupabaseClient(url, publishableKey);
   return {
@@ -47,5 +50,6 @@ export function createSupabaseServices(
     incense: createSupabaseIncense(client),
     notes: createSupabaseNotes(client),
     stone: createSupabaseStone(client),
+    support: createSupabaseSupport(client),
   };
 }

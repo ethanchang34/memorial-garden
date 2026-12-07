@@ -129,6 +129,7 @@ export type SupabaseMock = {
   adminActions: { note: string; decision: string; reason: string }[];
   displayNames: Record<string, string>;
   calls: { method: string; path: string; body: unknown }[];
+  supportFailNext?: 'support_rate_limit';
   unexpected: string[];
 };
 
@@ -165,6 +166,7 @@ function fakeSession(anonymous = false) {
       aud: 'authenticated',
       role: 'authenticated',
       is_anonymous: anonymous,
+      ...(anonymous ? {} : { email: 'alex@example.com' }),
       app_metadata: anonymous ? {} : { provider: 'google', providers: ['google'] },
       user_metadata: {},
       created_at: new Date(now * 1000).toISOString(),
@@ -315,6 +317,16 @@ async function installSupabaseMock(page: Page): Promise<SupabaseMock> {
         );
       row.status = 'published';
       return json(row.slug);
+    }
+    if (url.pathname === '/rest/v1/rpc/submit_support_request' && method === 'POST') {
+      if (!mock.signedIn && !mock.visitor)
+        return json({ code: '42501', message: 'Not signed in', hint: null, details: null }, 401);
+      if (mock.supportFailNext) {
+        const hint = mock.supportFailNext;
+        delete mock.supportFailNext;
+        return json({ code: 'P0001', message: 'Too many messages', hint, details: null }, 400);
+      }
+      return json('00000000-0000-0000-0000-00000000c0de');
     }
     if (url.pathname === '/rest/v1/rpc/delete_my_account' && method === 'POST') {
       if (!mock.signedIn)
