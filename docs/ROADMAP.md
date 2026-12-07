@@ -105,7 +105,7 @@ Model: [MONETIZATION.md](MONETIZATION.md) (no coins).
 - [ ] Register a DMCA designated agent (US Copyright Office)
 - [ ] Turn on Cloudflare CSAM Scanning Tool + write the NCMEC reporting procedure
 - [ ] Cloudflare WAF managed rules, rate limiting rule, Bot Fight Mode
-- [ ] Supabase security advisor: zero errors
+- [ ] Supabase security advisor: zero errors (local database clean 2026-12-07; confirm on the hosted dashboard)
 - [ ] Cloudflare Web Analytics
 - [ ] `docs/INCIDENT.md` incident plan
 - [ ] Check employer outside-activities policy
