@@ -1,0 +1,71 @@
+name: Back up the database
+
+on:
+  schedule:
+    - cron: '17 9 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: backup
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Check the backup settings are set
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          BACKUP_AGE_RECIPIENT: ${{ vars.BACKUP_AGE_RECIPIENT }}
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ]; then
+            echo "::error::SUPABASE_DB_URL is not set in the backup environment"
+            exit 1
+          fi
+          case "$BACKUP_AGE_RECIPIENT" in
+            age1*) ;;
+            *) echo "::error::BACKUP_AGE_RECIPIENT (an age public key) is not set in the backup environment"; exit 1 ;;
+          esac
+      - name: Dump roles, schema and data
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          mkdir -p backup
+          pnpm exec supabase db dump --remote="$SUPABASE_DB_URL" --role-only -f backup/roles.sql
+          pnpm exec supabase db dump --remote="$SUPABASE_DB_URL" -f backup/schema.sql
+          pnpm exec supabase db dump --remote="$SUPABASE_DB_URL" --data-only --use-copy -f backup/data.sql
+      - name: Restore into a fresh local database and compare row counts
+        env:
+          LOCAL_DB_URL: postgresql://supabase_admin:postgres@127.0.0.1:54322/postgres
+        run: |
+          pnpm db:start
+          { echo 'set session_replication_role = replica;'; cat backup/data.sql; } \
+            | psql "$LOCAL_DB_URL" -v ON_ERROR_STOP=1 --single-transaction -q
+          node supabase/backup/verify-restore.mjs backup/data.sql "$LOCAL_DB_URL" | tee backup/verify.txt
+      - name: Encrypt
+        env:
+          BACKUP_AGE_RECIPIENT: ${{ vars.BACKUP_AGE_RECIPIENT }}
+        run: |
+          sudo apt-get install -y -qq age
+          name="memorial-garden-$(date -u +%Y-%m-%dT%H%MZ).tar.gz.age"
+          tar -czf - -C backup . | age -r "$BACKUP_AGE_RECIPIENT" -o "$name"
+          rm -rf backup
+          echo "BACKUP_FILE=$name" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: database-backup
+          path: ${{ env.BACKUP_FILE }}
+          retention-days: 30
+          if-no-files-found: error
