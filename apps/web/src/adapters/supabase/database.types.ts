@@ -96,6 +96,10 @@ export type Database = {
         Args: { memorial_id: string };
         Returns: undefined;
       };
+      search_memorials: {
+        Args: { query: string };
+        Returns: Database['public']['Tables']['memorials']['Row'][];
+      };
       submit_support_request: {
         Args: {
           email: string;

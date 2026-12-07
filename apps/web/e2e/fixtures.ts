@@ -241,18 +241,37 @@ async function installSupabaseMock(page: Page): Promise<SupabaseMock> {
     }
     if (url.pathname === '/rest/v1/memorials' && method === 'GET') {
       const filters = [...url.searchParams.entries()].filter(
-        ([key]) => key === 'slug' || key === 'owner_id',
+        ([key]) => key === 'slug' || key === 'owner_id' || key === 'status',
       );
       const signedIn = mock.signedIn;
-      const rows = mock.memorials.filter(
+      let rows = mock.memorials.filter(
         (row) =>
           filters.every(
             ([key, value]) =>
-              String(row[key as 'slug' | 'owner_id']) === value.replace(/^eq\./, ''),
+              String(row[key as 'slug' | 'owner_id' | 'status']) === value.replace(/^eq\./, ''),
           ) &&
           (row.status === 'published' || (signedIn && row.owner_id === TEST_USER_ID)),
       );
+      if (url.searchParams.get('order')?.startsWith('published_at.desc'))
+        rows = [...rows].reverse();
+      const limit = Number(url.searchParams.get('limit') ?? 'NaN');
+      if (Number.isFinite(limit)) rows = rows.slice(0, limit);
       return json(rows);
+    }
+    if (url.pathname === '/rest/v1/rpc/search_memorials' && method === 'POST') {
+      const fold = (text: string) =>
+        text
+          .normalize('NFD')
+          .replace(/\p{Diacritic}/gu, '')
+          .toLowerCase()
+          .trim();
+      const query = fold((body as { query: string }).query);
+      return json(
+        mock.memorials.filter(
+          (row) =>
+            row.status === 'published' && query.length >= 2 && fold(row.full_name).includes(query),
+        ),
+      );
     }
     if (url.pathname === '/rest/v1/memorials' && method === 'POST') {
       const input = body as Omit<MemorialRow, 'id' | 'slug' | 'status'>;

@@ -315,7 +315,28 @@
     "description": "Create a lasting place to remember someone you love. Visit, share a story, or simply sit for a moment.",
     "createAction": "Create a memorial",
     "findAction": "Find someone",
-    "comingSoon": "Your garden is taking shape"
+    "comingSoon": "Your garden is taking shape",
+    "findPlaceholder": "Their name",
+    "findLabel": "Search for a garden by name",
+    "findSubmit": "Search",
+    "newHeading": "New gardens",
+    "newEmpty": "The first gardens are being planted.",
+    "newFailed": "We couldn’t load the newest gardens.",
+    "howHeading": "How it works",
+    "how": {
+      "create": {
+        "title": "Create",
+        "body": "Make a garden for someone you love, with their name, dates and a few words."
+      },
+      "visit": {
+        "title": "Visit and write",
+        "body": "Family and friends visit any time and leave notes on the string."
+      },
+      "tend": {
+        "title": "Tend",
+        "body": "Light a candle, place a flower, light incense, or clean the stone."
+      }
+    }
   },
   "notFound": {
     "heading": "This path leads nowhere",
@@ -461,5 +482,13 @@
     "help": "Help",
     "contact": "Contact",
     "label": "Site"
+  },
+  "browse": {
+    "heading": "Find someone",
+    "intro": "Search shared gardens by the person’s name.",
+    "resultsFor": "Gardens matching “{{query}}”",
+    "none": "No shared gardens match “{{query}}”. Check the spelling, or try just a first or last name.",
+    "tooShort": "Type at least 2 letters of their name.",
+    "failed": "Search isn’t working right now. Please try again."
   }
 }
