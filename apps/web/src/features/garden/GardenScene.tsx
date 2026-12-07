@@ -20,7 +20,7 @@ type GardenSceneProps = {
   now?: Date;
   candlesLit?: number;
   justLit?: boolean;
-  candleCatching?: boolean;
+  candleCatchSlot?: number | null;
   flowers?: readonly FlowerType[];
   justPlaced?: boolean;
   incenseLit?: number;
@@ -166,7 +166,7 @@ export function GardenScene({
   now,
   candlesLit = 0,
   justLit = false,
-  candleCatching = false,
+  candleCatchSlot = null,
   flowers = [],
   justPlaced = false,
   incenseLit = 0,
@@ -315,7 +315,7 @@ export function GardenScene({
         <CandleCluster
           lit={candlesLit}
           justLit={justLit}
-          catching={candleCatching}
+          catchSlot={candleCatchSlot}
           p={p}
           glow={url('glow')}
           id={id}

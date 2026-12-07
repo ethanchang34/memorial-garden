@@ -64,6 +64,13 @@ test.describe('finding a garden', () => {
       await expectResponsiveLayout(page);
       await page.goto('/');
       await page.getByRole('button', { name: 'Find someone' }).click();
+      const create = (await page.getByRole('link', { name: 'Create a memorial' }).boundingBox())!;
+      const search = (await page.getByRole('search').boundingBox())!;
+      const apart =
+        search.y >= create.y + create.height ||
+        search.x >= create.x + create.width ||
+        search.x + search.width <= create.x;
+      expect(apart, `${viewport.name}: search overlaps Create a memorial`).toBe(true);
       await expectResponsiveLayout(page);
     }
   });

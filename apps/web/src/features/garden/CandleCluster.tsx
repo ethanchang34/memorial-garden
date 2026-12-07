@@ -14,15 +14,17 @@ const SPARKS: readonly (readonly [number, number, number])[] = [
 type CandleClusterProps = {
   lit: number;
   justLit: boolean;
-  catching: boolean;
+  catchSlot: number | null;
   p: GardenPalette;
   glow: string;
   id: (key: string) => string;
 };
 
-export function CandleCluster({ lit, justLit, catching, p, glow, id }: CandleClusterProps) {
-  const next = lit < CANDLE_CLUSTER_MAX ? lit : -1;
-  const slots = clusterSlots(Math.min(CANDLE_CLUSTER_MAX, lit + 1));
+export function CandleCluster({ lit, justLit, catchSlot, p, glow, id }: CandleClusterProps) {
+  const catching = catchSlot !== null;
+  const next = catchSlot ?? (lit < CANDLE_CLUSTER_MAX ? lit : -1);
+  const preview = next >= lit && next < CANDLE_CLUSTER_MAX;
+  const slots = clusterSlots(Math.min(CANDLE_CLUSTER_MAX, preview ? lit + 1 : lit));
   const light = clusterGlow(lit);
   const newest = lit - 1;
   const glowOpacity = (0.35 + 0.65 * p.candleGlow) * light.strength;
@@ -73,7 +75,7 @@ export function CandleCluster({ lit, justLit, catching, p, glow, id }: CandleClu
         const top = slot.base - slot.height;
         const wickTop = top - 6 * slot.scale;
         const isLit = slot.index < lit;
-        const isNext = slot.index === next;
+        const isNext = preview && slot.index === next;
         return (
           <g
             key={slot.index}
