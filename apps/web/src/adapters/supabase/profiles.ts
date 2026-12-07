@@ -1,4 +1,4 @@
-import type { MyProfile, ProfileRepository } from '@/core/profile';
+import { ProfileError, type MyProfile, type ProfileRepository } from '@/core/profile';
 import type { AppSupabaseClient } from './client';
 
 const MY_PROFILE_COLUMNS = 'id, display_name, time_zone, locale, is_admin';
@@ -50,6 +50,11 @@ export function createSupabaseProfiles(client: AppSupabaseClient): ProfileReposi
       });
       if (error) throw error;
       return data;
+    },
+
+    async deleteMyAccount() {
+      const { error } = await client.rpc('delete_my_account');
+      if (error) throw new ProfileError(error.hint === 'admin' ? 'admin' : 'unknown');
     },
   };
 }

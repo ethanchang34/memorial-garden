@@ -100,7 +100,7 @@ Model: [MONETIZATION.md](MONETIZATION.md) (no coins).
 - [x] `admin_actions` audit log (append-only) for every admin action (started with report decisions)
 - [ ] Contact form (`support_requests` + Cloudflare Email Workers forwarding) + Help/FAQ page
 - [ ] 4–6 guides under `/guides` (MDX)
-- [ ] Account deletion: orphan memorials (`owner_id` → NULL)
+- [x] Account deletion: orphan memorials (`owner_id` → NULL), drafts deleted, notes removed, gestures kept without a name (`delete_my_account()`)
 - [ ] Terms of Service, Privacy Policy, DMCA/takedown page (DESIGN §8.7–8.8); lawyer review
 - [ ] Register a DMCA designated agent (US Copyright Office)
 - [ ] Turn on Cloudflare CSAM Scanning Tool + write the NCMEC reporting procedure

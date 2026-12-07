@@ -6,13 +6,25 @@ import {
 } from '@memorial-garden/shared';
 import { useId, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { ProfileError } from '@/core/profile';
 import { useSession } from '@/features/auth/session';
 import { SignInPrompt } from '@/features/auth/SignInPrompt';
-import { useMyProfile, useUpdateDisplayName } from './useMyProfile';
+import { useDeleteMyAccount, useMyProfile, useUpdateDisplayName } from './useMyProfile';
 
 export function ProfileSettingsPage() {
   const { t } = useTranslation();
@@ -22,7 +34,10 @@ export function ProfileSettingsPage() {
     <section className="mx-auto flex w-[min(100%-2rem,36rem)] flex-col gap-6 py-10">
       <h1>{t('profile.heading')}</h1>
       {session.status === 'signed-in' ? (
-        <DisplayNameForm />
+        <>
+          <DisplayNameForm />
+          <DeleteAccount />
+        </>
       ) : session.status === 'loading' ? null : (
         <SignInPrompt message={t('profile.signInPrompt')} />
       )}
@@ -108,5 +123,61 @@ function DisplayNameFields({ initialValue }: { initialValue: string }) {
         </Button>
       </div>
     </form>
+  );
+}
+
+function DeleteAccount() {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const remove = useDeleteMyAccount();
+  const [open, setOpen] = useState(false);
+
+  return (
+    <section
+      aria-labelledby="delete-account-heading"
+      className="border-border mt-4 flex flex-col items-start gap-3 border-t pt-6"
+      data-delete-account=""
+    >
+      <h2 id="delete-account-heading" className="text-xl">
+        {t('profile.deleteAccount.heading')}
+      </h2>
+      <p className="text-muted-foreground leading-relaxed">{t('profile.deleteAccount.body')}</p>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogTrigger asChild>
+          <Button variant="outline">{t('profile.deleteAccount.button')}</Button>
+        </DialogTrigger>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{t('profile.deleteAccount.confirmTitle')}</DialogTitle>
+            <DialogDescription>{t('profile.deleteAccount.confirmBody')}</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <DialogClose asChild>
+              <Button variant="ghost">{t('profile.deleteAccount.keep')}</Button>
+            </DialogClose>
+            <Button
+              variant="destructive"
+              disabled={remove.isPending}
+              onClick={() =>
+                remove.mutateAsync().then(
+                  () => {
+                    toast(t('profile.deleteAccount.deleted'));
+                    void navigate('/', { replace: true });
+                  },
+                  (error: unknown) =>
+                    toast.error(
+                      error instanceof ProfileError && error.code === 'admin'
+                        ? t('profile.deleteAccount.adminFailed')
+                        : t('profile.deleteAccount.failed'),
+                    ),
+                )
+              }
+            >
+              {t('profile.deleteAccount.button')}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </section>
   );
 }

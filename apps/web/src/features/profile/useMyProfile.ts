@@ -22,6 +22,20 @@ export function useMyProfile() {
   });
 }
 
+export function useDeleteMyAccount() {
+  const services = useServices();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async () => {
+      if (!services) throw new Error('Not signed in');
+      await services.profiles.deleteMyAccount();
+      await services.auth.signOut().catch(() => undefined);
+    },
+    onSuccess: () => queryClient.clear(),
+  });
+}
+
 export function useUpdateDisplayName() {
   const services = useServices();
   const session = useSession();
