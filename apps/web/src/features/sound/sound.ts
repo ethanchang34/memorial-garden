@@ -1,9 +1,11 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import { createHowlerSound } from '@/adapters/howler';
 import {
-  SOUND_PREFERENCE_KEY,
-  soundEnabled,
+  channelEnabled,
+  LEGACY_SOUND_PREFERENCE_KEY,
+  SOUND_PREFERENCE_KEYS,
   storedSoundPreference,
+  type SoundChannel,
   type SoundEffect,
   type SoundPlayer,
 } from '@/core/sound';
@@ -11,7 +13,7 @@ import {
 const GESTURES = ['click', 'touchend', 'keydown'] as const;
 
 const listeners = new Set<() => void>();
-let memory: string | null = null;
+const memory = new Map<string, string>();
 let player: SoundPlayer | null = null;
 
 function sound() {
@@ -19,23 +21,21 @@ function sound() {
   return player;
 }
 
-function readStored() {
+function read(key: string) {
   try {
-    return window.localStorage.getItem(SOUND_PREFERENCE_KEY);
+    return window.localStorage.getItem(key);
   } catch {
-    return memory;
+    return memory.get(key) ?? null;
   }
 }
 
-function isEnabled() {
-  return soundEnabled(readStored());
+function isEnabled(channel: SoundChannel) {
+  return channelEnabled(read(SOUND_PREFERENCE_KEYS[channel]), read(LEGACY_SOUND_PREFERENCE_KEY));
 }
 
 function subscribe(listener: () => void) {
   listeners.add(listener);
-  const onStorage = (event: StorageEvent) => {
-    if (event.key === SOUND_PREFERENCE_KEY) listener();
-  };
+  const onStorage = () => listener();
   window.addEventListener('storage', onStorage);
   return () => {
     listeners.delete(listener);
@@ -43,34 +43,48 @@ function subscribe(listener: () => void) {
   };
 }
 
-export function useSoundEnabled() {
-  return useSyncExternalStore(subscribe, isEnabled, () => true);
+export function useSoundEnabled(channel: SoundChannel) {
+  return useSyncExternalStore(
+    subscribe,
+    () => isEnabled(channel),
+    () => true,
+  );
 }
 
-export function setSoundEnabled(enabled: boolean) {
+export function setSoundEnabled(channel: SoundChannel, enabled: boolean) {
+  const key = SOUND_PREFERENCE_KEYS[channel];
   const value = storedSoundPreference(enabled);
   try {
-    window.localStorage.setItem(SOUND_PREFERENCE_KEY, value);
+    window.localStorage.setItem(key, value);
   } catch {
-    memory = value;
+    memory.set(key, value);
   }
-  if (enabled) sound().startMusic();
-  else sound().stopMusic();
+  if (channel === 'music') {
+    if (enabled) sound().startMusic();
+    else sound().stopMusic();
+  } else if (enabled) {
+    sound().preload();
+  }
   for (const listener of listeners) listener();
 }
 
 export function playSound(effect: SoundEffect) {
-  if (isEnabled()) sound().play(effect);
+  if (isEnabled('effects')) sound().play(effect);
 }
 
 export function useGardenSound() {
-  const enabled = useSoundEnabled();
+  const music = useSoundEnabled('music');
+  const effects = useSoundEnabled('effects');
 
   useEffect(() => {
-    if (!enabled) return;
-    sound().preload();
+    if (effects) sound().preload();
+  }, [effects]);
+
+  useEffect(() => {
+    if (!music) return;
     const start = (event: Event) => {
       if (event.target instanceof Element && event.target.closest('[data-sound-toggle]')) return;
+      if (document.querySelector('[data-sound-toggle][data-state="open"]')) return;
       sound().startMusic();
       stop();
     };
@@ -79,7 +93,7 @@ export function useGardenSound() {
     };
     for (const type of GESTURES) document.addEventListener(type, start, true);
     return stop;
-  }, [enabled]);
+  }, [music]);
 
   useEffect(() => () => player?.stopMusic(), []);
 }

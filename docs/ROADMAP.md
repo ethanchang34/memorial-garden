@@ -92,6 +92,7 @@ Model: [MONETIZATION.md](MONETIZATION.md) (no coins).
 - [ ] Quota (3 per visitor per memorial) + per-memorial cap
 - [ ] Signed R2 upload/playback; owner hide
 - [ ] Download button for memo author + memorial owner only
+- [ ] Storage safety (owner request 2026-12-08): running total of stored bytes; uploads pause at an admin-adjustable cap (default 9 GB, under R2's free 10 GB); alert emails at 7 GB and at the cap; storage readout on the admin page; files of removed content and abandoned drafts are deleted
 
 ## M6 — Donations, moderation, launch prep
 
@@ -128,3 +129,4 @@ Model: [MONETIZATION.md](MONETIZATION.md) (no coins).
 - Evening (dark) theme, seasonal decorations
 - Email notifications ("Someone left flowers for Grandma")
 - Speech-to-text captions for voice memos
+- Explore compression that people can't notice, to cut storage costs (owner request 2026-12-08): modern photo formats (AVIF/WebP at tuned quality, compared side by side with the originals), Opus for voice memos at speech bitrates, and keeping only the sizes the site actually shows. Ship only what passes a blind side-by-side check.

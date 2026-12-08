@@ -2,6 +2,8 @@ export const SOUND_EFFECTS = ['flower', 'candle', 'incense', 'clean', 'open', 'c
 
 export type SoundEffect = (typeof SOUND_EFFECTS)[number];
 
+export type SoundChannel = 'music' | 'effects';
+
 export interface SoundPlayer {
   preload(): void;
   play(effect: SoundEffect): void;
@@ -9,10 +11,15 @@ export interface SoundPlayer {
   stopMusic(): void;
 }
 
-export const SOUND_PREFERENCE_KEY = 'memorial-garden:sound';
+export const SOUND_PREFERENCE_KEYS: Record<SoundChannel, string> = {
+  music: 'memorial-garden:music',
+  effects: 'memorial-garden:effects',
+};
 
-export function soundEnabled(stored: string | null): boolean {
-  return stored !== 'off';
+export const LEGACY_SOUND_PREFERENCE_KEY = 'memorial-garden:sound';
+
+export function channelEnabled(stored: string | null, legacy: string | null): boolean {
+  return (stored ?? legacy) !== 'off';
 }
 
 export function storedSoundPreference(enabled: boolean): string {
