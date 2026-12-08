@@ -38,6 +38,10 @@ GitHub emails the owner when a scheduled run fails. The Supabase free plan has n
 
 Sentry is wired into the website and the API and stays off until a DSN is set (SETUP.md → Sentry). Once `VITE_SENTRY_DSN` is set in Cloudflare Pages (Production only) and the site is redeployed, browser errors reach the `web` project, and Sentry emails the owner about each new kind of error.
 
+## Email alerts
+
+Every 10 minutes, `.github/workflows/alerts.yml` emails `ALERT_EMAIL` (memorialgarden.app@gmail.com) one summary of new reports and contact messages, sent through Resend. It uses the GitHub environment `alerts` (secrets `SUPABASE_DB_URL` and `RESEND_API_KEY`, variable `ALERT_EMAIL`). If you reset the database password or the Resend key, update those secrets too. A send that fails is retried on the next run; GitHub emails the owner if the job keeps failing.
+
 ## Incident plan
 
 An incident is anything that stops people visiting or tending gardens, loses or exposes data, or shows harmful content.
