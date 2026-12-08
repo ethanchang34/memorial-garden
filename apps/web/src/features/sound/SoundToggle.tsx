@@ -1,23 +1,56 @@
-import { Volume2, VolumeX } from 'lucide-react';
+import { Music, Sparkles } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { setSoundEnabled, useSoundEnabled } from './sound';
 
 export function SoundToggle() {
   const { t } = useTranslation();
-  const enabled = useSoundEnabled();
+  const music = useSoundEnabled('music');
+  const effects = useSoundEnabled('effects');
 
   return (
-    <Button
-      variant="ghost"
-      size="icon"
-      aria-label={t('sound.toggle')}
-      aria-pressed={enabled}
-      title={enabled ? t('sound.on') : t('sound.off')}
-      onClick={() => setSoundEnabled(!enabled)}
-      data-sound-toggle=""
-    >
-      {enabled ? <Volume2 aria-hidden="true" /> : <VolumeX aria-hidden="true" />}
-    </Button>
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={t('sound.menu')}
+          title={music ? t('sound.menu') : t('sound.musicOff')}
+          data-sound-toggle=""
+          data-music={music ? 'on' : 'off'}
+        >
+          <span className="relative grid place-items-center" aria-hidden="true">
+            <Music />
+            {music ? null : (
+              <span className="absolute h-6 w-0.5 rotate-45 rounded-full bg-current" />
+            )}
+          </span>
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent data-sound-toggle="">
+        <DropdownMenuCheckboxItem
+          checked={music}
+          onCheckedChange={(next) => setSoundEnabled('music', next)}
+          onSelect={(event) => event.preventDefault()}
+        >
+          <Music aria-hidden="true" />
+          {t('sound.music')}
+        </DropdownMenuCheckboxItem>
+        <DropdownMenuCheckboxItem
+          checked={effects}
+          onCheckedChange={(next) => setSoundEnabled('effects', next)}
+          onSelect={(event) => event.preventDefault()}
+        >
+          <Sparkles aria-hidden="true" />
+          {t('sound.effects')}
+        </DropdownMenuCheckboxItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

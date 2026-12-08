@@ -133,33 +133,63 @@ test.describe('garden sounds', () => {
     expect((await played(page)).filter((file) => file === 'music.mp3')).toHaveLength(1);
   });
 
-  test('turning sound off silences the garden and is remembered', async ({ page }) => {
+  test('music and sound effects turn off separately and are remembered', async ({ page }) => {
     await page.goto(`/m/${SLUG}`);
-    const toggle = page.getByRole('banner').getByRole('button', { name: 'Sound and music' });
-    await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    const button = page.getByRole('banner').getByRole('button', { name: 'Music and sounds' });
+    const music = page.getByRole('menuitemcheckbox', { name: 'Music' });
+    const effects = page.getByRole('menuitemcheckbox', { name: 'Sound effects' });
 
-    await toggle.click();
-    await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+    await button.click();
+    await expect(music).toHaveAttribute('aria-checked', 'true');
+    await expect(effects).toHaveAttribute('aria-checked', 'true');
+    await music.click();
+    await expect(music).toHaveAttribute('aria-checked', 'false');
+    await expect(effects).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(button).toHaveAttribute('data-music', 'off');
+
     await hold(page, page.getByRole('button', { name: 'Light a candle' }), 1500);
-    await expect(page.locator('[data-slot="candle"]')).toHaveAttribute('data-candles', '1');
-    expect(await played(page)).toEqual([]);
+    await expect.poll(() => played(page)).toContain('candle.mp3');
+    expect(await played(page)).not.toContain('music.mp3');
 
     await page.reload();
-    await expect(toggle).toHaveAttribute('aria-pressed', 'false');
-    await page.getByRole('button', { name: 'Place a flower' }).click();
+    await button.click();
+    await expect(music).toHaveAttribute('aria-checked', 'false');
+    await effects.click();
+    await expect(effects).toHaveAttribute('aria-checked', 'false');
     await page.keyboard.press('Escape');
+    await page.getByRole('button', { name: 'Place a flower' }).click();
+    await page
+      .getByRole('dialog', { name: 'Place a flower' })
+      .getByRole('button', { name: 'Place flower' })
+      .click();
+    await expect(page.locator('[data-slot="vase"]')).toHaveAttribute('data-flowers', '1');
     expect(await played(page)).toEqual([]);
 
-    await toggle.click();
-    await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    await button.click();
+    await music.click();
     await expect.poll(() => played(page)).toEqual(['music.mp3']);
+  });
+
+  test('an earlier "all sound off" choice is kept', async ({ page }) => {
+    await page.addInitScript(() => window.localStorage.setItem('memorial-garden:sound', 'off'));
+    await page.goto(`/m/${SLUG}`);
+    await page.getByRole('button', { name: 'Music and sounds' }).click();
+    await expect(page.getByRole('menuitemcheckbox', { name: 'Music' })).toHaveAttribute(
+      'aria-checked',
+      'false',
+    );
+    await expect(page.getByRole('menuitemcheckbox', { name: 'Sound effects' })).toHaveAttribute(
+      'aria-checked',
+      'false',
+    );
   });
 
   test('the sound button only shows in a garden', async ({ page }) => {
     await page.goto('/');
-    await expect(page.getByRole('button', { name: 'Sound and music' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Music and sounds' })).toHaveCount(0);
     await page.goto(`/m/${SLUG}`);
-    await expect(page.getByRole('button', { name: 'Sound and music' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Music and sounds' })).toBeVisible();
   });
 
   test('the header fits with the sound button on every screen', async ({ page }) => {
@@ -167,7 +197,7 @@ test.describe('garden sounds', () => {
     for (const viewport of TEST_VIEWPORTS) {
       await page.setViewportSize(viewport);
       await page.goto(`/m/${SLUG}`);
-      await expect(page.getByRole('button', { name: 'Sound and music' })).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Music and sounds' })).toBeVisible();
       await expectResponsiveLayout(page);
     }
   });
