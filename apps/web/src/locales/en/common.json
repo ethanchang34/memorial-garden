@@ -344,9 +344,10 @@
     "homeAction": "Return to the garden"
   },
   "sound": {
-    "toggle": "Sound and music",
-    "on": "Sound is on",
-    "off": "Sound is off"
+    "menu": "Music and sounds",
+    "music": "Music",
+    "effects": "Sound effects",
+    "musicOff": "Music is off"
   },
   "accessibility": {
     "skipToContent": "Skip to content"
