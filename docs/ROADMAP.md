@@ -132,4 +132,5 @@ Model: [MONETIZATION.md](MONETIZATION.md) (no coins).
 - Evening (dark) theme, seasonal decorations
 - Email notifications ("Someone left flowers for Grandma")
 - Speech-to-text captions for voice memos
+- Look into the notes-string wheel turn-around stopping ~12 px short under heavy load (seen in the phone e2e run, `tactile.spec.ts` "turning the wheel around right after a step")
 - Explore compression that people can't notice, to cut storage costs (owner request 2026-12-08): modern photo formats (AVIF/WebP at tuned quality, compared side by side with the originals), Opus for voice memos at speech bitrates, and keeping only the sizes the site actually shows. Ship only what passes a blind side-by-side check.
