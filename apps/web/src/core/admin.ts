@@ -28,6 +28,7 @@ export type StorageUsage = {
   capBytes: number;
   warnBytes: number;
   photos: number;
+  memos: number;
   trash: number;
 };
 

@@ -81,3 +81,17 @@ describe('helpers', () => {
     expect(await canSeePhoto(env, id, null, fetcher)).toBe(false);
   });
 });
+
+describe('memo recordings', () => {
+  it('recognises WebM and MP4 audio and nothing else', async () => {
+    const { memoType, isMemoKey } = await import('./media');
+    const webm = new Uint8Array([0x1a, 0x45, 0xdf, 0xa3, 0, 0, 0, 0, 0, 0, 0, 0]);
+    const mp4 = new Uint8Array([0, 0, 0, 0x18, 0x66, 0x74, 0x79, 0x70, 0x4d, 0x34, 0x41, 0x20]);
+    expect(memoType(webm)).toBe('audio/webm');
+    expect(memoType(mp4)).toBe('audio/mp4');
+    expect(memoType(new TextEncoder().encode('<html><script>x</script>'))).toBeNull();
+    expect(isMemoKey('memos/00000000-0000-0000-0000-0000000000a1.webm')).toBe(true);
+    expect(isMemoKey('photos/00000000-0000-0000-0000-0000000000a1.jpg')).toBe(false);
+    expect(isMemoKey('memos/../../secrets.webm')).toBe(false);
+  });
+});

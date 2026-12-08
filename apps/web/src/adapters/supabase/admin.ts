@@ -38,6 +38,7 @@ export function createSupabaseAdmin(client: AppSupabaseClient): AdminRepository 
         capBytes: Number(row.cap_bytes),
         warnBytes: Number(row.warn_bytes),
         photos: Number(row.photos),
+        memos: Number(row.memos),
         trash: Number(row.trash),
       };
     },

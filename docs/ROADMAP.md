@@ -36,6 +36,7 @@ Each milestone is shippable on its own. Check items off as you go.
 - [ ] Free classic stone style + slot template (the classic carved-arch headstone with a carved wreath is drawn, 2026-12-03; the style table and slot template are still to do)
 - [x] R2 photo upload (owner only) through Pages Functions with the `MEDIA` binding: resized to 2048 px in the browser, location data stripped on the server, captions, hide and delete (2026-12-08)
 - [ ] Serve public photos from a Cloudflare-proxied `media.` custom domain once the domain exists (needed for the CSAM Scanning Tool)
+- [ ] "Place by the stone" (owner idea 2026-12-09): open a photo from the Photos string and choose to place it at the grave; it appears in the garden as a small framed photo card standing on the ground, leaning against the headstone. Design the card art, its slot (clear of the vase, candles and incense), how many can be placed, and removing it
 - [x] Browse + search by name (memorial cards linking to each garden)
 - [x] Edit a memorial (`/m/:slug/edit`) and write the life story (`memorials.life_story`); drafts' slugs follow the name
 - [x] Share screen after publishing + Share button (native share sheet on phones)
@@ -89,10 +90,10 @@ Model: [MONETIZATION.md](MONETIZATION.md) (no coins).
 
 ## M5 — Voice memos
 
-- [ ] Recorder UI (MediaRecorder), 60s cap, preview
-- [ ] Quota (3 per visitor per memorial) + per-memorial cap
-- [ ] Signed R2 upload/playback; owner hide
-- [ ] Download button for memo author + memorial owner only
+- [x] Recorder UI (MediaRecorder), 60s cap, preview (2026-12-09)
+- [x] Quota (3 per signed-in person per memorial, 10 a day) + per-memorial cap (100)
+- [x] R2 upload/playback through Pages Functions (range requests for Safari); owner hide; author or owner delete
+- [x] Download button for memo author + memorial owner only
 - [x] Storage safety for photos (owner request 2026-12-08; memos reuse it): running total of stored bytes; uploads pause at an admin-adjustable cap (default 9 GB, under R2's free 10 GB); alert emails at 7 GB and at the cap; storage readout on the admin page; files of removed content and abandoned drafts are deleted
 
 ## M6 — Donations, moderation, launch prep
@@ -108,7 +109,7 @@ Model: [MONETIZATION.md](MONETIZATION.md) (no coins).
 - [ ] Register a DMCA designated agent (US Copyright Office)
 - [ ] Turn on Cloudflare CSAM Scanning Tool + write the NCMEC reporting procedure
 - [ ] Cloudflare WAF managed rules, rate limiting rule, Bot Fight Mode
-- [ ] Supabase security advisor: zero errors (local database clean 2026-12-07; confirm on the hosted dashboard)
+- [x] Supabase security advisor: zero errors (hosted report 2026-12-08: no errors; warnings reviewed in DESIGN §8.1)
 - [ ] Cloudflare Web Analytics
 - [x] Incident plan (`docs/OPERATIONS.md`)
 - [ ] Check employer outside-activities policy

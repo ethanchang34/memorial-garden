@@ -81,6 +81,20 @@ export type Database = {
         };
         Relationships: [];
       };
+      voice_memos: {
+        Row: {
+          id: string;
+          memorial_id: string;
+          author_id: string;
+          content_type: 'audio/webm' | 'audio/mp4';
+          duration_ms: number;
+          status: 'pending' | 'visible' | 'hidden_by_owner' | 'removed';
+          created_at: string;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
       memorial_photos: {
         Row: {
           id: string;
@@ -110,6 +124,10 @@ export type Database = {
         Args: { memorial_id: string };
         Returns: undefined;
       };
+      set_memo_hidden: {
+        Args: { memo: string; hidden: boolean };
+        Returns: undefined;
+      };
       set_photo_hidden: {
         Args: { photo: string; hidden: boolean };
         Returns: undefined;
@@ -122,6 +140,7 @@ export type Database = {
           warn_bytes: number;
           photos: number;
           trash: number;
+          memos: number;
         }[];
       };
       admin_set_storage_cap: {

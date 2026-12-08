@@ -113,6 +113,16 @@ export type PhotoRow = {
   created_at: string;
 };
 
+export type MemoRow = {
+  id: string;
+  memorial_id: string;
+  author_id: string;
+  content_type: 'audio/webm' | 'audio/mp4';
+  duration_ms: number;
+  status: 'visible' | 'hidden_by_owner';
+  created_at: string;
+};
+
 export type SupabaseMock = {
   signIn(profile?: Partial<Omit<ProfileRow, 'id'>>): Promise<void>;
   profile: ProfileRow;
@@ -132,6 +142,9 @@ export type SupabaseMock = {
   stone: { dirtySince: string | null; cleanedToday: boolean; failNext?: 'daily_limit' };
   notes: NoteRow[];
   photos: PhotoRow[];
+  memos: MemoRow[];
+  memoUploads: { memorial: string; duration: number; bytes: number; type: string }[];
+  memoFailNext?: string;
   uploads: { memorial: string; caption: string | null; bytes: number; type: string }[];
   photoFailNext?: string;
   storage: {
@@ -139,6 +152,7 @@ export type SupabaseMock = {
     cap_bytes: number;
     warn_bytes: number;
     photos: number;
+    memos: number;
     trash: number;
   };
   storageCaps: { cap_gb: number; reason: string }[];
@@ -224,12 +238,15 @@ async function installSupabaseMock(page: Page): Promise<SupabaseMock> {
     stone: { dirtySince: null, cleanedToday: false },
     notes: [],
     photos: [],
+    memos: [],
+    memoUploads: [],
     uploads: [],
     storage: {
       used_bytes: 1_250_000_000,
       cap_bytes: 9_000_000_000,
       warn_bytes: 7_000_000_000,
       photos: 412,
+      memos: 37,
       trash: 2,
     },
     storageCaps: [],
@@ -247,6 +264,56 @@ async function installSupabaseMock(page: Page): Promise<SupabaseMock> {
       ] as const);
     },
   };
+
+  await page.route('**/api/memos**', async (route: Route) => {
+    const request = route.request();
+    const url = new URL(request.url());
+    const method = request.method();
+    const id = url.pathname.split('/')[3];
+    mock.calls.push({ method, path: url.pathname, body: null });
+    if (method === 'POST' && !id) {
+      if (mock.memoFailNext) {
+        const error = mock.memoFailNext;
+        delete mock.memoFailNext;
+        return route.fulfill({
+          status: 400,
+          contentType: 'application/json',
+          body: JSON.stringify({ error }),
+        });
+      }
+      const memorial = url.searchParams.get('memorial') ?? '';
+      const duration = Number(url.searchParams.get('duration'));
+      const type = request.headers()['content-type'] ?? '';
+      mock.memoUploads.push({
+        memorial,
+        duration,
+        bytes: request.postDataBuffer()?.length ?? 0,
+        type,
+      });
+      const memoId = `00000000-0000-4000-9000-${String(mock.memos.length + 1).padStart(12, '0')}`;
+      mock.memos.push({
+        id: memoId,
+        memorial_id: memorial,
+        author_id: TEST_USER_ID,
+        content_type: type.startsWith('audio/mp4') ? 'audio/mp4' : 'audio/webm',
+        duration_ms: duration,
+        status: 'visible',
+        created_at: new Date().toISOString(),
+      });
+      return route.fulfill({
+        status: 201,
+        contentType: 'application/json',
+        body: JSON.stringify({ id: memoId }),
+      });
+    }
+    if (method === 'DELETE' && id) {
+      mock.memos = mock.memos.filter((memo) => memo.id !== id);
+      return route.fulfill({ status: 204, body: '' });
+    }
+    if (method === 'GET' && id)
+      return route.fulfill({ status: 200, contentType: 'audio/webm', body: '' });
+    return route.fulfill({ status: 404, body: '' });
+  });
 
   await page.route('**/api/photos**', async (route: Route) => {
     const request = route.request();
@@ -441,6 +508,29 @@ async function installSupabaseMock(page: Page): Promise<SupabaseMock> {
               (photo.status === 'visible' && published(photo.memorial_id))),
         ),
       );
+    }
+    if (url.pathname === '/rest/v1/voice_memos' && method === 'GET') {
+      const memorialId = url.searchParams.get('memorial_id')?.replace(/^eq\./, '');
+      const owned = (id: string) =>
+        mock.signedIn &&
+        mock.memorials.some((row) => row.id === id && row.owner_id === TEST_USER_ID);
+      const published = (id: string) =>
+        mock.memorials.some((row) => row.id === id && row.status === 'published');
+      return json(
+        mock.memos.filter(
+          (memo) =>
+            (!memorialId || memo.memorial_id === memorialId) &&
+            (owned(memo.memorial_id) ||
+              (mock.signedIn && memo.author_id === TEST_USER_ID) ||
+              (memo.status === 'visible' && published(memo.memorial_id))),
+        ),
+      );
+    }
+    if (url.pathname === '/rest/v1/rpc/set_memo_hidden' && method === 'POST') {
+      const { memo, hidden } = body as { memo: string; hidden: boolean };
+      const row = mock.memos.find((item) => item.id === memo);
+      if (row) row.status = hidden ? 'hidden_by_owner' : 'visible';
+      return route.fulfill({ status: 204, headers });
     }
     if (url.pathname === '/rest/v1/rpc/set_photo_hidden' && method === 'POST') {
       const { photo, hidden } = body as { photo: string; hidden: boolean };
