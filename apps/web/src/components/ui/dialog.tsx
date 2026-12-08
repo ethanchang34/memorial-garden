@@ -24,8 +24,8 @@ export function DialogContent({
       <DialogPrimitive.Content
         data-sheet=""
         className={cn(
-          'border-border bg-popover text-popover-foreground shadow-lift fixed z-50 flex flex-col gap-4 border outline-none',
-          'px-safe data-[state=open]:animate-sheet-in inset-x-0 bottom-0 max-h-[85dvh] overflow-y-auto rounded-t-xl pt-8 pb-[max(1.5rem,env(safe-area-inset-bottom))]',
+          'border-border bg-popover text-popover-foreground shadow-lift fixed z-50 flex flex-col overflow-hidden border outline-none',
+          'px-safe data-[state=open]:animate-sheet-in inset-x-0 bottom-0 max-h-[85dvh] rounded-t-xl pt-8 pb-[max(1.5rem,env(safe-area-inset-bottom))]',
           'md:data-[state=open]:animate-dialog-in md:inset-x-auto md:top-1/2 md:bottom-auto md:left-1/2 md:max-h-[85dvh] md:w-[min(32rem,calc(100%-2rem))] md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-xl md:p-8',
           className,
         )}
@@ -35,7 +35,12 @@ export function DialogContent({
           aria-hidden="true"
           className="bg-stone absolute top-3 left-1/2 h-1.5 w-12 -translate-x-1/2 rounded-full md:hidden"
         />
-        {children}
+        <div
+          className="-m-1 flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain p-1"
+          data-sheet-body=""
+        >
+          {children}
+        </div>
         <DialogPrimitive.Close
           className="size-touch text-muted-foreground focus-visible:outline-ring can-hover:hover:bg-accent can-hover:hover:text-foreground press absolute top-3 right-3 grid place-items-center rounded-full transition-[background-color,color,scale] duration-150 focus-visible:outline-3 focus-visible:outline-offset-3"
           aria-label={t('common.close')}
