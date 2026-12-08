@@ -13,6 +13,10 @@ if (command === 'filter' && dumpPath) {
     if (keep && !(setval && !RESTORED_SCHEMAS.has(setval[1]))) out.push(line);
     if (!keep && line === '\\.') keep = true;
   }
+  const tables = out
+    .map((line) => /^COPY ("?\w+"?\."?\w+"?) /.exec(line)?.[1])
+    .filter((name) => name !== undefined);
+  if (tables.length > 0) process.stdout.write(`TRUNCATE ${tables.join(', ')} CASCADE;\n`);
   process.stdout.write(out.join('\n'));
   process.exit(0);
 }
