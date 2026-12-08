@@ -95,6 +95,7 @@ Model: [MONETIZATION.md](MONETIZATION.md) (no coins).
 - [x] Quota (3 per signed-in person per memorial, 10 a day) + per-memorial cap (100)
 - [x] R2 upload/playback through Pages Functions (range requests for Safari); owner hide; author or owner delete
 - [x] Download button for memo author + memorial owner only
+- [x] Waveform player (owner request 2026-12-09): 48 loudness bars measured when recording, saved with the memo; play/pause, bars fill as it plays, tap or drag to jump (wavesurfer.js)
 - [x] Storage safety for photos (owner request 2026-12-08; memos reuse it): running total of stored bytes; uploads pause at an admin-adjustable cap (default 9 GB, under R2's free 10 GB); alert emails at 7 GB and at the cap; storage readout on the admin page; files of removed content and abandoned drafts are deleted
 
 ## M6 — Donations, moderation, launch prep

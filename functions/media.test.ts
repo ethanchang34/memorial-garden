@@ -95,3 +95,15 @@ describe('memo recordings', () => {
     expect(isMemoKey('memos/../../secrets.webm')).toBe(false);
   });
 });
+
+describe('waveforms', () => {
+  it('accepts 16 to 96 bars from 0 to 100 and nothing else', async () => {
+    const { parseWaveform } = await import('./media');
+    const ok = Array.from({ length: 48 }, (_, i) => i % 101).join(',');
+    expect(parseWaveform(ok)).toHaveLength(48);
+    expect(parseWaveform('1,2,3')).toBeNull();
+    expect(parseWaveform(Array.from({ length: 48 }, () => 101).join(','))).toBeNull();
+    expect(parseWaveform(Array.from({ length: 48 }, () => 'x').join(','))).toBeNull();
+    expect(parseWaveform(null)).toBeNull();
+  });
+});

@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useServices } from '@/app/services';
-import { MEMO_MAX_MS, recordingType, type VoiceMemo } from '@/core/memos';
+import { MEMO_MAX_MS, recordingType, waveformFrom, type VoiceMemo } from '@/core/memos';
 
 const key = (memorialId: string) => ['memos', memorialId] as const;
 
@@ -31,8 +31,8 @@ export function useMemoActions(memorialId: string) {
   return {
     upload: useMemoMutation(
       memorialId,
-      ({ blob, durationMs }: { blob: Blob; durationMs: number }) =>
-        need().upload(memorialId, blob, durationMs),
+      async ({ blob, durationMs }: { blob: Blob; durationMs: number }) =>
+        need().upload(memorialId, blob, durationMs, await measureWaveform(blob)),
     ),
     remove: useMemoMutation(memorialId, (memoId: string) => need().remove(memoId)),
     hide: useMemoMutation(memorialId, ({ memoId, hidden }: { memoId: string; hidden: boolean }) =>
@@ -64,6 +64,22 @@ export function useMemoUrl(memo: VoiceMemo, privateCopy: boolean) {
   }, [memo.id, privateCopy, services]);
 
   return privateCopy ? url : `/api/memos/${memo.id}`;
+}
+
+async function measureWaveform(blob: Blob): Promise<number[] | null> {
+  const Context =
+    window.AudioContext ??
+    (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  if (!Context) return null;
+  const context = new Context();
+  try {
+    const audio = await context.decodeAudioData(await blob.arrayBuffer());
+    return waveformFrom(audio.getChannelData(0));
+  } catch {
+    return null;
+  } finally {
+    void context.close();
+  }
 }
 
 export type RecorderState =

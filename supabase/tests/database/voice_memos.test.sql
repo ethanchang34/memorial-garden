@@ -2,7 +2,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(17);
+select plan(20);
 
 insert into auth.users (id, raw_user_meta_data) values
   ('00000000-0000-0000-0000-0000000000b1', '{"full_name": "Garden Owner"}'),
@@ -66,9 +66,24 @@ select throws_ok(
   $$ select * from public.reserve_memo_upload((select shared from ids), 1000, 5000, 'audio/webm') $$,
   'P0001', 'Memo limit reached', 'three memos per person per garden'
 );
+select throws_ok(
+  $$ select public.set_memo_waveform((select id from memo_ids where name = 'one'), array[1, 2, 3]::smallint[]) $$,
+  '22023', 'Invalid waveform', 'a waveform needs 16 to 96 bars'
+);
+select lives_ok(
+  $$ select public.set_memo_waveform(
+       (select id from memo_ids where name = 'one'),
+       array(select (n % 101)::smallint from generate_series(1, 48) n)
+     ) $$,
+  'the author saves the waveform before confirming'
+);
 select lives_ok(
   $$ select public.confirm_memo_upload((select id from memo_ids where name = 'one')) $$,
   'the author confirms an upload'
+);
+select throws_ok(
+  $$ select public.set_memo_waveform((select id from memo_ids where name = 'one'), array(select 5::smallint from generate_series(1, 48))) $$,
+  'P0002', 'Memo not found', 'the waveform cannot change after the memo is confirmed'
 );
 select public.confirm_memo_upload((select id from memo_ids where name = 'two'));
 select is(
