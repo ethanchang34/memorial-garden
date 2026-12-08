@@ -122,6 +122,7 @@ Build free, pay once to share ($20 to start, test $29); visitors never pay; no c
 36. [x] Reporting photos and voice memos (2026-12-09). A Report button in the photo viewer and on each memo, with the same reasons as notes. The admin page has a "Reported photos and voice memos" queue with a preview and keep / remove / remove-and-suspend. Removed items vanish for everyone but the file is kept as evidence.
 37. [x] Recently tended (2026-12-09). The home page shows up to six shared gardens that had candles, flowers, incense, cleaning, notes, memos or photos in the last week, above New gardens. Busier gardens tend to come first, with some shuffling so the same few don't always lead. The row is hidden when nothing was tended.
 38. [x] Voice memo waveform (owner request 2026-12-09). Memos play in an iMessage-style player: a round play button, sound-wave bars that fill in as the memo plays (tap or drag to jump), and the time. The bars are measured when you stop recording and saved with the memo. Older memos without bars show a soft flat line.
+39. [x] Garden header on wide screens (owner pick 2026-12-09, option A). On computers wider than 1280px, the header's brand and Sign in sat inside a centered column while the keepsakes sit at the garden's edges. On garden pages the header now reaches the screen edges too, so they line up; other pages keep the centered header.
 
 ### Before building further: core-loop test
 
