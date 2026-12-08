@@ -34,7 +34,8 @@ Each milestone is shippable on its own. Check items off as you go.
 - [ ] `stone_styles`, `memorial_photos`, `timeline_events`; `tradition` on memorials
 - [ ] Create-memorial wizard (incl. optional tradition, flexible-precision dates, duplicate-match warning with `pg_trgm`); memorial page = one garden scene with one gravestone
 - [ ] Free classic stone style + slot template (the classic carved-arch headstone with a carved wreath is drawn, 2026-12-03; the style table and slot template are still to do)
-- [ ] R2 photo upload through signed URLs (API route); public photos served from a Cloudflare-proxied `media.` custom domain
+- [x] R2 photo upload (owner only) through Pages Functions with the `MEDIA` binding: resized to 2048 px in the browser, location data stripped on the server, captions, hide and delete (2026-12-08)
+- [ ] Serve public photos from a Cloudflare-proxied `media.` custom domain once the domain exists (needed for the CSAM Scanning Tool)
 - [x] Browse + search by name (memorial cards linking to each garden)
 - [x] Edit a memorial (`/m/:slug/edit`) and write the life story (`memorials.life_story`); drafts' slugs follow the name
 - [x] Share screen after publishing + Share button (native share sheet on phones)
@@ -92,7 +93,7 @@ Model: [MONETIZATION.md](MONETIZATION.md) (no coins).
 - [ ] Quota (3 per visitor per memorial) + per-memorial cap
 - [ ] Signed R2 upload/playback; owner hide
 - [ ] Download button for memo author + memorial owner only
-- [ ] Storage safety (owner request 2026-12-08): running total of stored bytes; uploads pause at an admin-adjustable cap (default 9 GB, under R2's free 10 GB); alert emails at 7 GB and at the cap; storage readout on the admin page; files of removed content and abandoned drafts are deleted
+- [x] Storage safety for photos (owner request 2026-12-08; memos reuse it): running total of stored bytes; uploads pause at an admin-adjustable cap (default 9 GB, under R2's free 10 GB); alert emails at 7 GB and at the cap; storage readout on the admin page; files of removed content and abandoned drafts are deleted
 
 ## M6 — Donations, moderation, launch prep
 

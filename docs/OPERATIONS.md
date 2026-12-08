@@ -42,6 +42,10 @@ Sentry is wired into the website and the API and stays off until a DSN is set (S
 
 Every 10 minutes, `.github/workflows/alerts.yml` emails `ALERT_EMAIL` (memorialgarden.app@gmail.com) one summary of new reports and contact messages, sent through Resend. It uses the GitHub environment `alerts` (secrets `SUPABASE_DB_URL` and `RESEND_API_KEY`, variable `ALERT_EMAIL`). If you reset the database password or the Resend key, update those secrets too. A send that fails is retried on the next run; GitHub emails the owner if the job keeps failing.
 
+## Photo storage
+
+Photos live in the private R2 bucket `memorial-garden-media` (bound to the site as `MEDIA`); previews use `memorial-garden-media-preview`. Uploads stop at the storage cap (default 9 GB, under R2's free 10 GB). The alerts job emails at 7 GB and when the cap is reached. To raise the cap, open `/admin/reports` → Photo and memo storage, enter a new limit in GB and a reason; it's logged in `admin_actions`. Past 10 GB, R2 charges about $0.015 per GB each month.
+
 ## Incident plan
 
 An incident is anything that stops people visiting or tending gardens, loses or exposes data, or shows harmful content.
