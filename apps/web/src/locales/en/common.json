@@ -340,6 +340,48 @@
         "unknown": "The photo wasn’t added. Please try again."
       },
       "failed": "That didn’t work. Please try again."
+    },
+    "memos": {
+      "record": "Record a memo",
+      "intro": "Say something to {{name}}, up to a minute. Everyone who visits can listen.",
+      "left_one": "You can leave 1 more memo here.",
+      "left_other": "You can leave {{count}} more memos here.",
+      "noneLeft": "You’ve left 3 memos here, the most for one person.",
+      "start": "Start recording",
+      "stop": "Stop",
+      "recording": "Recording… {{time}} of 1:00",
+      "again": "Record again",
+      "save": "Add memo",
+      "saving": "Adding…",
+      "added": "Your memo is on the string.",
+      "by": "From {{name}}",
+      "you": "You",
+      "someone": "Someone",
+      "length": "{{time}}",
+      "player": "Voice memo from {{name}}",
+      "download": "Download",
+      "hide": "Hide",
+      "show": "Show",
+      "hiddenLabel": "Hidden",
+      "hidden": "The memo is hidden from visitors.",
+      "shown": "The memo is showing again.",
+      "delete": "Delete",
+      "deleted": "Memo deleted.",
+      "signInPrompt": "Sign in to record a voice memo, so the family knows who it’s from.",
+      "unsupported": "This browser can’t record audio. Try Safari, Chrome or Firefox.",
+      "denied": "The microphone is blocked. Allow it in your browser settings, then try again.",
+      "errors": {
+        "needs_account": "Sign in to record a memo.",
+        "invalid": "That recording couldn’t be read. Please try again.",
+        "too_large": "That recording is too large.",
+        "too_long": "Memos can be up to a minute.",
+        "limit": "You’ve left 3 memos here, the most for one person.",
+        "memorial_limit": "This garden has all the memos it can hold.",
+        "daily_limit": "You’ve recorded a lot today. Please try again tomorrow.",
+        "storage_full": "Recording is paused for now. Other memos are safe.",
+        "unknown": "The memo wasn’t added. Please try again."
+      },
+      "failed": "That didn’t work. Please try again."
     }
   },
   "home": {
@@ -439,7 +481,7 @@
     "storage": {
       "heading": "Photo and memo storage",
       "used": "{{used}} GB of {{cap}} GB used",
-      "detail": "{{photos}} photos · {{trash}} files waiting to be removed · warning email at {{warn}} GB",
+      "detail": "{{photos}} photos · {{memos}} voice memos · {{trash}} files waiting to be removed · warning email at {{warn}} GB",
       "full": "Uploads are paused until the limit is raised.",
       "near": "Getting close to the limit.",
       "capLabel": "New limit (GB)",

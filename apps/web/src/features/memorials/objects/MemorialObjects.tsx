@@ -2,13 +2,14 @@ import { useRef, useState, type MouseEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Drawer, DrawerContent, DrawerTitle } from '@/components/ui/drawer';
 import type { Memorial } from '@/core/memorial';
+import type { VoiceMemo } from '@/core/memos';
 import type { Note } from '@/core/notes';
 import type { Photo } from '@/core/photos';
 import { playSound } from '@/features/sound/sound';
 import { cn } from '@/lib/utils';
+import { MemosString } from '../memos/MemosString';
 import { NotesString } from '../notes/NotesString';
 import { PhotosString } from '../photos/PhotosString';
-import { KeepsakeString, PaperSlip } from './KeepsakeString';
 import { LifeStory } from './LifeStory';
 import { ObjectArt, type ObjectKey } from './ObjectArt';
 
@@ -32,6 +33,8 @@ type MemorialObjectsProps = {
   notesLoading: boolean;
   photos: Photo[];
   photosLoading: boolean;
+  memos: VoiceMemo[];
+  memosLoading: boolean;
 };
 
 export function MemorialObjects({
@@ -41,6 +44,8 @@ export function MemorialObjects({
   notesLoading,
   photos,
   photosLoading,
+  memos,
+  memosLoading,
 }: MemorialObjectsProps) {
   const { t } = useTranslation();
   const [open, setOpen] = useState<ObjectKey | null>(null);
@@ -155,11 +160,12 @@ export function MemorialObjects({
           );
         if (key === 'memos')
           return (
-            <KeepsakeString
+            <MemosString
               key={key}
               {...props}
-              kind={key}
-              items={[{ key: 'empty', node: <EmptySlip kind={key} /> }]}
+              memorial={memorial}
+              memos={memos}
+              loading={memosLoading}
             />
           );
         return (
@@ -174,14 +180,5 @@ export function MemorialObjects({
         );
       })}
     </>
-  );
-}
-
-function EmptySlip({ kind }: { kind: 'memos' }) {
-  const { t } = useTranslation();
-  return (
-    <PaperSlip className="items-center justify-center">
-      <p className="text-muted-foreground text-center">{t(`memorial.objects.${kind}.empty`)}</p>
-    </PaperSlip>
   );
 }

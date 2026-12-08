@@ -133,6 +133,7 @@ function StorageCard() {
         <p className="text-muted-foreground text-sm">
           {t('admin.storage.detail', {
             photos: usage.photos,
+            memos: usage.memos,
             trash: usage.trash,
             warn: storageGb(usage.warnBytes),
           })}

@@ -94,7 +94,9 @@ test('the admin sees storage use and raises the limit with a reason', async ({
   await page.goto('/admin/reports');
   const storage = page.getByRole('region', { name: 'Photo and memo storage' });
   await expect(storage).toContainText('1.25 GB of 9.00 GB used');
-  await expect(storage).toContainText('412 photos · 2 files waiting to be removed');
+  await expect(storage).toContainText(
+    '412 photos · 37 voice memos · 2 files waiting to be removed',
+  );
   await expect(storage.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '14');
 
   await storage.getByLabel('New limit (GB)').fill('20');

@@ -5,6 +5,7 @@ export type MediaEnv = {
 };
 
 export const PHOTO_MAX_BYTES = 3 * 1024 * 1024;
+export const MEMO_MAX_BYTES = 2 * 1024 * 1024;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 export function isUuid(value: unknown): value is string {
@@ -66,6 +67,23 @@ export function jpegSize(bytes: Uint8Array): { width: number; height: number } |
     offset += 2 + length;
   }
   return null;
+}
+
+export type MemoType = 'audio/webm' | 'audio/mp4';
+
+export function memoType(bytes: Uint8Array): MemoType | null {
+  if (bytes.length < 12) return null;
+  if (bytes[0] === 0x1a && bytes[1] === 0x45 && bytes[2] === 0xdf && bytes[3] === 0xa3)
+    return 'audio/webm';
+  if (bytes[4] === 0x66 && bytes[5] === 0x74 && bytes[6] === 0x79 && bytes[7] === 0x70)
+    return 'audio/mp4';
+  return null;
+}
+
+const MEMO_KEY = /^memos\/[0-9a-f-]{36}\.(webm|m4a)$/;
+
+export function isMemoKey(value: unknown): value is string {
+  return typeof value === 'string' && MEMO_KEY.test(value);
 }
 
 export function bearerToken(request: Request): string | null {

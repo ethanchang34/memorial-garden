@@ -8,6 +8,7 @@ import type { CandleRepository } from '@/core/candles';
 import type { FlowerRepository } from '@/core/flowers';
 import type { IncenseRepository } from '@/core/incense';
 import type { MemorialRepository } from '@/core/memorial';
+import type { MemoRepository } from '@/core/memos';
 import type { NoteRepository } from '@/core/notes';
 import type { PhotoRepository } from '@/core/photos';
 import type { ProfileRepository } from '@/core/profile';
@@ -25,6 +26,7 @@ export type AppServices = {
   flowers: FlowerRepository;
   incense: IncenseRepository;
   notes: NoteRepository;
+  memos: MemoRepository;
   photos: PhotoRepository;
   stone: StoneRepository;
   support: SupportRepository;
