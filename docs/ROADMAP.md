@@ -57,7 +57,8 @@ Each milestone is shippable on its own. Check items off as you go.
 - [x] Report button on notes (`reports`, `report_content()`; one per person per note, 20/day)
 - [x] Admin report queue `/admin/reports` (dismiss, remove, remove + suspend; append-only `admin_actions` audit)
 - [ ] Email alerts for new reports via Resend
-- [ ] Report display names, memorials, memos and photos
+- [x] Report memos and photos (2026-12-09; admin queue with preview, remove or remove-and-suspend; removed files are kept as evidence)
+- [ ] Report display names and whole memorials (for now, through the contact form)
 - [ ] Display name change limit (5/day per user) enforced in the database, with pgTAP tests
 - [ ] Turnstile on submit
 - [x] New-account limits (first 24h): 5 notes (memorial and memo limits come with those features)

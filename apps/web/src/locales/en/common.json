@@ -253,7 +253,6 @@
     },
     "report": {
       "button": "Report",
-      "title": "Report this note",
       "reasonLabel": "Why are you reporting it?",
       "reasons": {
         "hurtful": "Hurtful, hateful or harassing",
@@ -271,10 +270,19 @@
       },
       "submit": "Send report",
       "sent": "Thank you. We’ll take a look.",
-      "already": "You’ve already reported this note.",
+      "already": "You’ve already reported this.",
       "rateLimit": "You’ve sent a lot of reports today. Please try again tomorrow.",
       "failed": "The report didn’t send. Please try again.",
-      "signIn": "Sign in to report a note, so we can follow up if needed."
+      "titles": {
+        "note": "Report this note",
+        "photo": "Report this photo",
+        "voice_memo": "Report this voice memo"
+      },
+      "signInTo": {
+        "note": "Sign in to report a note, so we can follow up if needed.",
+        "photo": "Sign in to report a photo, so we can follow up if needed.",
+        "voice_memo": "Sign in to report a voice memo, so we can follow up if needed."
+      }
     },
     "stone": {
       "clean": "Clean the stone",
@@ -491,6 +499,31 @@
       "saved": "The storage limit was changed.",
       "failed": "The limit wasn’t changed. Use a number from 1 to 1000 and give a reason.",
       "loadFailed": "Storage use couldn’t be loaded."
+    },
+    "media": {
+      "heading": "Reported photos and voice memos",
+      "empty": "No reported photos or memos.",
+      "kinds": {
+        "photo": "Photo",
+        "voice_memo": "Voice memo"
+      },
+      "by": "Added by {{name}}",
+      "status": {
+        "hidden": "The family has already hidden this.",
+        "hidden_by_owner": "The family has already hidden this.",
+        "removed": "This has already been removed."
+      },
+      "decisions": {
+        "dismiss": "Keep it (dismiss the reports)",
+        "remove": "Remove it",
+        "remove_and_suspend": "Remove it and suspend the person who added it"
+      },
+      "done": {
+        "dismiss": "Reports dismissed. It stays up.",
+        "remove": "Removed.",
+        "remove_and_suspend": "Removed, and the person was suspended."
+      },
+      "loading": "Loading the preview…"
     }
   },
   "contact": {

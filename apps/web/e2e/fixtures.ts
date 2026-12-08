@@ -158,7 +158,9 @@ export type SupabaseMock = {
   storageCaps: { cap_gb: number; reason: string }[];
   noteFailNext?: 'note_rate_limit' | 'note_new_account_limit';
   memorialFailNext?: boolean;
-  reports: { target_id: string; reason: string; details: string | null }[];
+  reports: { target_type?: string; target_id: string; reason: string; details: string | null }[];
+  mediaReportQueue: Record<string, unknown>[];
+  mediaDecisions: { kind: string; target: string; decision: string; reason: string }[];
   reportFailNext?: 'report_rate_limit';
   reportQueue: AdminQueueRow[];
   adminActions: { note: string; decision: string; reason: string }[];
@@ -252,6 +254,8 @@ async function installSupabaseMock(page: Page): Promise<SupabaseMock> {
     storageCaps: [],
     displayNames: {},
     reports: [],
+    mediaReportQueue: [],
+    mediaDecisions: [],
     reportQueue: [],
     adminActions: [],
     async signIn(profile = {}) {
@@ -787,6 +791,16 @@ async function installSupabaseMock(page: Page): Promise<SupabaseMock> {
       return json(mock.reportQueue);
     if (url.pathname === '/rest/v1/rpc/admin_storage' && method === 'POST')
       return json([mock.storage]);
+    if (url.pathname === '/rest/v1/rpc/admin_media_report_queue' && method === 'POST')
+      return json(mock.mediaReportQueue);
+    if (url.pathname === '/rest/v1/rpc/admin_resolve_media_reports' && method === 'POST') {
+      const input = body as { kind: string; target: string; decision: string; reason: string };
+      mock.mediaDecisions.push(input);
+      mock.mediaReportQueue = mock.mediaReportQueue.filter(
+        (row) => row['target_id'] !== input.target,
+      );
+      return json(1);
+    }
     if (url.pathname === '/rest/v1/rpc/admin_set_storage_cap' && method === 'POST') {
       const input = body as { cap_gb: number; reason: string };
       mock.storageCaps.push(input);
@@ -812,6 +826,7 @@ async function installSupabaseMock(page: Page): Promise<SupabaseMock> {
     }
     if (url.pathname === '/rest/v1/rpc/report_content' && method === 'POST') {
       const input = request.postDataJSON() as {
+        target_type: string;
         target_id: string;
         reason: string;
         details?: string;
@@ -826,6 +841,7 @@ async function installSupabaseMock(page: Page): Promise<SupabaseMock> {
       if (mock.reports.some((report) => report.target_id === input.target_id))
         return fail(400, 'Already reported', 'already_reported');
       mock.reports.push({
+        target_type: input.target_type,
         target_id: input.target_id,
         reason: input.reason,
         details: input.details ?? null,

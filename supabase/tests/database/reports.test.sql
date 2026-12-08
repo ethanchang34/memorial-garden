@@ -68,7 +68,7 @@ select throws_ok(
 );
 select throws_ok(
   $$select public.report_content('memorial', (select unkind from ids), 'hurtful')$$,
-  '22023', 'Only notes can be reported for now', 'only notes for now'
+  '22023', 'Notes, photos and voice memos can be reported', 'memorials themselves go through the contact form'
 );
 select throws_ok(
   $$select public.report_content('note', (select unkind from ids), 'other', repeat('a', 501))$$,

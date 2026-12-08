@@ -18,6 +18,7 @@ import { PHOTO_CAPTION_MAX, PhotoError, photoCaption, type Photo } from '@/core/
 import { useSession } from '@/features/auth/session';
 import { cn } from '@/lib/utils';
 import { KeepsakeString, PaperSlip, type StringItem } from '../objects/KeepsakeString';
+import { ReportForm } from '../report/ReportForm';
 import { useDeletePhoto, usePhotoUrl, useSetPhotoHidden, useUploadPhoto } from './usePhotos';
 
 const slipFocus =
@@ -281,6 +282,7 @@ function PhotoViewer({
   const remove = useDeletePhoto(memorial.id);
   const hide = useSetPhotoHidden(memorial.id);
   const [confirming, setConfirming] = useState(false);
+  const [reporting, setReporting] = useState(false);
 
   return (
     <Dialog
@@ -288,6 +290,7 @@ function PhotoViewer({
       onOpenChange={(next) => {
         if (!next) {
           setConfirming(false);
+          setReporting(false);
           onClose();
         }
       }}
@@ -306,6 +309,16 @@ function PhotoViewer({
             alt={photo.caption ?? t('memorial.photos.untitled')}
             className="max-h-[70svh] w-full rounded-md object-contain"
           />
+          {!isOwner && reporting ? (
+            <ReportForm target="photo" targetId={photo.id} onDone={() => setReporting(false)} />
+          ) : null}
+          {!isOwner && !reporting ? (
+            <DialogFooter>
+              <Button variant="ghost" size="small" onClick={() => setReporting(true)}>
+                {t('memorial.report.button')}
+              </Button>
+            </DialogFooter>
+          ) : null}
           {isOwner ? (
             <DialogFooter>
               {confirming ? (

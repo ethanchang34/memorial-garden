@@ -23,6 +23,23 @@ export class AdminError extends Error {
   }
 }
 
+export type ReportedMedia = {
+  kind: 'photo' | 'voice_memo';
+  id: string;
+  status: string;
+  caption: string | null;
+  durationMs: number | null;
+  createdAt: string;
+  authorName: string | null;
+  authorStatus: string | null;
+  memorialSlug: string;
+  memorialName: string;
+  reportCount: number;
+  reasons: string[];
+  details: string[];
+  firstReportedAt: string;
+};
+
 export type StorageUsage = {
   usedBytes: number;
   capBytes: number;
@@ -40,5 +57,12 @@ export interface AdminRepository {
   storage(): Promise<StorageUsage>;
   setStorageCap(capGb: number, reason: string): Promise<void>;
   reportQueue(): Promise<ReportedNote[]>;
+  mediaReportQueue(): Promise<ReportedMedia[]>;
+  resolveMediaReports(
+    kind: ReportedMedia['kind'],
+    id: string,
+    decision: AdminDecision,
+    reason: string,
+  ): Promise<number>;
   resolveNoteReports(noteId: string, decision: AdminDecision, reason: string): Promise<number>;
 }
