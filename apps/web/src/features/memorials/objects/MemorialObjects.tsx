@@ -3,9 +3,11 @@ import { useTranslation } from 'react-i18next';
 import { Drawer, DrawerContent, DrawerTitle } from '@/components/ui/drawer';
 import type { Memorial } from '@/core/memorial';
 import type { Note } from '@/core/notes';
+import type { Photo } from '@/core/photos';
 import { playSound } from '@/features/sound/sound';
 import { cn } from '@/lib/utils';
 import { NotesString } from '../notes/NotesString';
+import { PhotosString } from '../photos/PhotosString';
 import { KeepsakeString, PaperSlip } from './KeepsakeString';
 import { LifeStory } from './LifeStory';
 import { ObjectArt, type ObjectKey } from './ObjectArt';
@@ -28,9 +30,18 @@ type MemorialObjectsProps = {
   counts: ObjectCounts;
   notes: Note[];
   notesLoading: boolean;
+  photos: Photo[];
+  photosLoading: boolean;
 };
 
-export function MemorialObjects({ memorial, counts, notes, notesLoading }: MemorialObjectsProps) {
+export function MemorialObjects({
+  memorial,
+  counts,
+  notes,
+  notesLoading,
+  photos,
+  photosLoading,
+}: MemorialObjectsProps) {
   const { t } = useTranslation();
   const [open, setOpen] = useState<ObjectKey | null>(null);
   const opener = useRef<HTMLButtonElement | null>(null);
@@ -132,7 +143,17 @@ export function MemorialObjects({ memorial, counts, notes, notesLoading }: Memor
               loading={notesLoading}
             />
           );
-        if (key === 'photos' || key === 'memos')
+        if (key === 'photos')
+          return (
+            <PhotosString
+              key={key}
+              {...props}
+              memorial={memorial}
+              photos={photos}
+              loading={photosLoading}
+            />
+          );
+        if (key === 'memos')
           return (
             <KeepsakeString
               key={key}
@@ -156,13 +177,10 @@ export function MemorialObjects({ memorial, counts, notes, notesLoading }: Memor
   );
 }
 
-function EmptySlip({ kind }: { kind: 'photos' | 'memos' }) {
+function EmptySlip({ kind }: { kind: 'memos' }) {
   const { t } = useTranslation();
   return (
-    <PaperSlip className={cn(kind === 'photos' ? 'pb-3' : 'items-center justify-center')}>
-      {kind === 'photos' ? (
-        <span aria-hidden="true" className="bg-muted block aspect-[4/3] w-full rounded-[2px]" />
-      ) : null}
+    <PaperSlip className="items-center justify-center">
       <p className="text-muted-foreground text-center">{t(`memorial.objects.${kind}.empty`)}</p>
     </PaperSlip>
   );

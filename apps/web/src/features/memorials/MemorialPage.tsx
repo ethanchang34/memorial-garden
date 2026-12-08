@@ -27,6 +27,7 @@ import { useFlowers, usePlaceFlower } from './flowers/useFlowers';
 import { LightIncense } from './incense/LightIncense';
 import { useIncense, useLightIncense } from './incense/useIncense';
 import { useNotes } from './notes/useNotes';
+import { usePhotos } from './photos/usePhotos';
 import { ShareMemorial } from './ShareMemorial';
 import { CleanStone } from './stone/CleanStone';
 import { useCleanStone, useStone } from './stone/useStone';
@@ -66,6 +67,8 @@ function MemorialView({ memorial }: { memorial: Memorial }) {
   const candleState = candles.data ?? NO_CANDLES;
   const notes = useNotes(memorial.id);
   const noteList = notes.data ?? [];
+  const photos = usePhotos(memorial.id);
+  const photoList = photos.data ?? [];
   const canLight =
     memorial.status === 'published' && session.status !== 'unavailable' && candles.isSuccess;
   const flowers = useFlowers(memorial.id);
@@ -222,9 +225,15 @@ function MemorialView({ memorial }: { memorial: Memorial }) {
         />
         <MemorialObjects
           memorial={memorial}
-          counts={{ photos: 0, notes: visibleCount(noteList), memos: 0 }}
+          counts={{
+            photos: photoList.filter((photo) => !photo.hidden).length,
+            notes: visibleCount(noteList),
+            memos: 0,
+          }}
           notes={noteList}
           notesLoading={notes.isPending}
+          photos={photoList}
+          photosLoading={photos.isPending && photos.fetchStatus !== 'idle'}
         />
       </figure>
       <header

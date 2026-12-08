@@ -41,12 +41,42 @@ const requests = JSON.parse(
     ) s`),
 );
 
-if (reports.length === 0 && requests.length === 0) {
+const [used, cap, warn, alerted] = psql(`
+  select public.storage_used_bytes(),
+         (select value from public.app_settings where key = 'storage_cap_bytes'),
+         (select value from public.app_settings where key = 'storage_warn_bytes'),
+         (select value from public.app_settings where key = 'storage_alerted_level')`)
+  .split('|')
+  .map(Number);
+const storageLevel = used >= cap ? 2 : used >= warn ? 1 : 0;
+const storageAlert = storageLevel > alerted;
+if (storageLevel < alerted && !dryRun) setStorageLevel(storageLevel);
+
+function setStorageLevel(level) {
+  psql(
+    `update public.app_settings set value = :'level'::bigint, updated_at = now() where key = 'storage_alerted_level'`,
+    {
+      level: String(level),
+    },
+  );
+}
+
+if (reports.length === 0 && requests.length === 0 && !storageAlert) {
   console.log('Nothing new.');
   process.exit(0);
 }
 
+const gb = (bytes) => (bytes / 1e9).toFixed(2);
 const lines = [];
+if (storageAlert) {
+  lines.push(
+    storageLevel === 2
+      ? `Photo and memo uploads are paused: storage is full at ${gb(used)} GB of the ${gb(cap)} GB limit.`
+      : `Storage is getting full: ${gb(used)} GB of the ${gb(cap)} GB limit.`,
+    `Raise the limit or see what's using space at ${site}/admin/reports. Cloudflare R2 is free up to 10 GB, then about $0.015 per GB each month.`,
+    '',
+  );
+}
 if (reports.length > 0) {
   lines.push(
     `${reports.length} new report${reports.length === 1 ? '' : 's'} — review at ${site}/admin/reports`,
@@ -71,6 +101,7 @@ if (requests.length > 0) {
 }
 
 const parts = [];
+if (storageAlert) parts.push(storageLevel === 2 ? 'storage is full' : 'storage warning');
 if (reports.length > 0) parts.push(`${reports.length} report${reports.length === 1 ? '' : 's'}`);
 if (requests.length > 0)
   parts.push(`${requests.length} message${requests.length === 1 ? '' : 's'}`);
@@ -105,4 +136,5 @@ if (requests.length > 0)
   psql(`update public.support_requests set alerted_at = now() where id = any(:'ids'::uuid[])`, {
     ids: ids(requests),
   });
+if (storageAlert) setStorageLevel(storageLevel);
 console.log(`Sent: ${email.subject}`);

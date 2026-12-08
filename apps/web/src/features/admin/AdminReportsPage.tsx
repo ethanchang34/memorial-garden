@@ -4,18 +4,21 @@ import { Link } from 'react-router';
 import { toast } from 'sonner';
 import { useDateFormat } from '@/app/useDateFormat';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import {
   ADMIN_DECISIONS,
   ADMIN_REASON_MAX_LENGTH,
   AdminError,
+  storageGb,
   type AdminDecision,
   type ReportedNote,
 } from '@/core/admin';
 import { useSession } from '@/features/auth/session';
 import { NotFoundPage } from '@/features/not-found/NotFoundPage';
 import { cn } from '@/lib/utils';
-import { useReportQueue, useResolveReports } from './useAdmin';
+import { useReportQueue, useResolveReports, useSetStorageCap, useStorage } from './useAdmin';
 
 export function AdminReportsPage() {
   const { t } = useTranslation();
@@ -49,6 +52,7 @@ export function AdminReportsPage() {
             : t('admin.reports.count', { count: items.length })}
         </p>
       </header>
+      <StorageCard />
       <ul className="flex flex-col gap-4">
         {items.map((item) => (
           <li key={item.noteId}>
@@ -56,6 +60,120 @@ export function AdminReportsPage() {
           </li>
         ))}
       </ul>
+    </section>
+  );
+}
+
+function StorageCard() {
+  const { t } = useTranslation();
+  const storage = useStorage();
+  const setCap = useSetStorageCap();
+  const capId = useId();
+  const reasonId = useId();
+  const helpId = useId();
+  const [cap, setCapValue] = useState('');
+  const [reason, setReason] = useState('');
+
+  if (storage.isPending) return null;
+  if (storage.isError) return <p role="alert">{t('admin.storage.loadFailed')}</p>;
+  const usage = storage.data;
+  const share = usage.capBytes > 0 ? Math.min(1, usage.usedBytes / usage.capBytes) : 1;
+  const full = usage.usedBytes >= usage.capBytes;
+  const near = !full && usage.usedBytes >= usage.warnBytes;
+
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    const value = Number(cap);
+    if (!Number.isFinite(value) || reason.trim() === '') {
+      toast.error(t('admin.storage.failed'));
+      return;
+    }
+    setCap.mutate(
+      { capGb: value, reason: reason.trim() },
+      {
+        onSuccess: () => {
+          toast(t('admin.storage.saved'));
+          setCapValue('');
+          setReason('');
+        },
+        onError: () => toast.error(t('admin.storage.failed')),
+      },
+    );
+  }
+
+  return (
+    <section
+      aria-labelledby="storage-heading"
+      className="border-border bg-card shadow-soft flex flex-col gap-4 rounded-xl border p-5"
+      data-storage=""
+    >
+      <h2 id="storage-heading" className="text-xl">
+        {t('admin.storage.heading')}
+      </h2>
+      <div className="flex flex-col gap-2">
+        <p className="font-bold">
+          {t('admin.storage.used', {
+            used: storageGb(usage.usedBytes),
+            cap: storageGb(usage.capBytes),
+          })}
+        </p>
+        <div
+          role="progressbar"
+          aria-label={t('admin.storage.heading')}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.round(share * 100)}
+          className="bg-muted h-3 overflow-hidden rounded-full"
+        >
+          <div
+            className={cn('h-full rounded-full', full || near ? 'bg-destructive' : 'bg-primary')}
+            style={{ width: `${share * 100}%` }}
+          />
+        </div>
+        <p className="text-muted-foreground text-sm">
+          {t('admin.storage.detail', {
+            photos: usage.photos,
+            trash: usage.trash,
+            warn: storageGb(usage.warnBytes),
+          })}
+        </p>
+        {full ? <p className="text-destructive font-bold">{t('admin.storage.full')}</p> : null}
+        {near ? <p className="font-bold">{t('admin.storage.near')}</p> : null}
+      </div>
+      <form onSubmit={submit} noValidate className="flex flex-col gap-3">
+        <div className="flex flex-col gap-2">
+          <Label htmlFor={capId}>{t('admin.storage.capLabel')}</Label>
+          <Input
+            id={capId}
+            type="number"
+            inputMode="decimal"
+            min={1}
+            max={1000}
+            step="any"
+            value={cap}
+            onChange={(event) => setCapValue(event.target.value)}
+            aria-describedby={helpId}
+            className="max-w-40"
+          />
+          <p id={helpId} className="text-muted-foreground text-sm">
+            {t('admin.storage.capHelp')}
+          </p>
+        </div>
+        <div className="flex flex-col gap-2">
+          <Label htmlFor={reasonId}>{t('admin.storage.reason')}</Label>
+          <Input
+            id={reasonId}
+            maxLength={ADMIN_REASON_MAX_LENGTH}
+            value={reason}
+            onChange={(event) => setReason(event.target.value)}
+          />
+        </div>
+        <div>
+          <Button type="submit" variant="secondary" disabled={setCap.isPending}>
+            {t('admin.storage.save')}
+          </Button>
+        </div>
+      </form>
     </section>
   );
 }

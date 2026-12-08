@@ -28,6 +28,25 @@ export function createSupabaseAdmin(client: AppSupabaseClient): AdminRepository 
       }));
     },
 
+    async storage() {
+      const { data, error } = await client.rpc('admin_storage');
+      if (error) throw toError(error);
+      const row = data[0];
+      if (!row) throw new AdminError('unknown');
+      return {
+        usedBytes: Number(row.used_bytes),
+        capBytes: Number(row.cap_bytes),
+        warnBytes: Number(row.warn_bytes),
+        photos: Number(row.photos),
+        trash: Number(row.trash),
+      };
+    },
+
+    async setStorageCap(capGb, reason) {
+      const { error } = await client.rpc('admin_set_storage_cap', { cap_gb: capGb, reason });
+      if (error) throw toError(error);
+    },
+
     async resolveNoteReports(noteId, decision, reason) {
       const { data, error } = await client.rpc('admin_resolve_note_reports', {
         target_note: noteId,

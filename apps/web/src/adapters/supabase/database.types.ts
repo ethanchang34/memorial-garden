@@ -81,6 +81,20 @@ export type Database = {
         };
         Relationships: [];
       };
+      memorial_photos: {
+        Row: {
+          id: string;
+          memorial_id: string;
+          caption: string | null;
+          width: number;
+          height: number;
+          status: 'pending' | 'visible' | 'hidden' | 'removed';
+          created_at: string;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
     };
     Views: { [_ in never]: never };
     Functions: {
@@ -94,6 +108,24 @@ export type Database = {
       };
       delete_draft: {
         Args: { memorial_id: string };
+        Returns: undefined;
+      };
+      set_photo_hidden: {
+        Args: { photo: string; hidden: boolean };
+        Returns: undefined;
+      };
+      admin_storage: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          used_bytes: number;
+          cap_bytes: number;
+          warn_bytes: number;
+          photos: number;
+          trash: number;
+        }[];
+      };
+      admin_set_storage_cap: {
+        Args: { cap_gb: number; reason: string };
         Returns: undefined;
       };
       search_memorials: {

@@ -85,6 +85,34 @@ test('the admin reviews a reported note and removes it with a reason', async ({
   await expect(page.getByText('No open reports. All caught up.')).toBeVisible();
 });
 
+test('the admin sees storage use and raises the limit with a reason', async ({
+  page,
+  supabase,
+}) => {
+  supabase.isAdmin = true;
+  await supabase.signIn();
+  await page.goto('/admin/reports');
+  const storage = page.getByRole('region', { name: 'Photo and memo storage' });
+  await expect(storage).toContainText('1.25 GB of 9.00 GB used');
+  await expect(storage).toContainText('412 photos · 2 files waiting to be removed');
+  await expect(storage.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '14');
+
+  await storage.getByLabel('New limit (GB)').fill('20');
+  await storage.getByLabel('Reason').fill('More room for family photos');
+  await storage.getByRole('button', { name: 'Change limit' }).click();
+  await expect(page.getByText('The storage limit was changed.')).toBeVisible();
+  expect(supabase.storageCaps).toEqual([{ cap_gb: 20, reason: 'More room for family photos' }]);
+  await expect(storage).toContainText('1.25 GB of 20.0 GB used');
+});
+
+test('a full storage is called out', async ({ page, supabase }) => {
+  supabase.isAdmin = true;
+  supabase.storage.used_bytes = 9_000_000_000;
+  await supabase.signIn();
+  await page.goto('/admin/reports');
+  await expect(page.getByText('Uploads are paused until the limit is raised.')).toBeVisible();
+});
+
 test('the reports page is not there for anyone else', async ({ page, supabase }) => {
   await page.goto('/admin/reports');
   await expect(page.getByText('This path leads nowhere')).toBeVisible();

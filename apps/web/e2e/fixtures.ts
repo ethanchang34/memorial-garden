@@ -103,6 +103,16 @@ function slugFor(name: string, died: string, taken: MemorialRow[]): string {
   return taken.some((row) => row.slug === slug) ? `${slug}-${taken.length}` : slug;
 }
 
+export type PhotoRow = {
+  id: string;
+  memorial_id: string;
+  caption: string | null;
+  width: number;
+  height: number;
+  status: 'visible' | 'hidden';
+  created_at: string;
+};
+
 export type SupabaseMock = {
   signIn(profile?: Partial<Omit<ProfileRow, 'id'>>): Promise<void>;
   profile: ProfileRow;
@@ -121,6 +131,17 @@ export type SupabaseMock = {
   incense: { lit: number; litToday: boolean; failNext?: 'daily_limit' };
   stone: { dirtySince: string | null; cleanedToday: boolean; failNext?: 'daily_limit' };
   notes: NoteRow[];
+  photos: PhotoRow[];
+  uploads: { memorial: string; caption: string | null; bytes: number; type: string }[];
+  photoFailNext?: string;
+  storage: {
+    used_bytes: number;
+    cap_bytes: number;
+    warn_bytes: number;
+    photos: number;
+    trash: number;
+  };
+  storageCaps: { cap_gb: number; reason: string }[];
   noteFailNext?: 'note_rate_limit' | 'note_new_account_limit';
   memorialFailNext?: boolean;
   reports: { target_id: string; reason: string; details: string | null }[];
@@ -132,6 +153,11 @@ export type SupabaseMock = {
   supportFailNext?: 'support_rate_limit';
   unexpected: string[];
 };
+
+const TINY_PNG = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAQAAAADCAIAAAA7ljmRAAAAEklEQVR4nGNgYPgPRgwMDAwMAAt7Af+Ff/nXAAAAAElFTkSuQmCC',
+  'base64',
+);
 
 function base64Url(value: object | string): string {
   const text = typeof value === 'string' ? value : JSON.stringify(value);
@@ -197,6 +223,16 @@ async function installSupabaseMock(page: Page): Promise<SupabaseMock> {
     incense: { lit: 0, litToday: false },
     stone: { dirtySince: null, cleanedToday: false },
     notes: [],
+    photos: [],
+    uploads: [],
+    storage: {
+      used_bytes: 1_250_000_000,
+      cap_bytes: 9_000_000_000,
+      warn_bytes: 7_000_000_000,
+      photos: 412,
+      trash: 2,
+    },
+    storageCaps: [],
     displayNames: {},
     reports: [],
     reportQueue: [],
@@ -211,6 +247,59 @@ async function installSupabaseMock(page: Page): Promise<SupabaseMock> {
       ] as const);
     },
   };
+
+  await page.route('**/api/photos**', async (route: Route) => {
+    const request = route.request();
+    const url = new URL(request.url());
+    const method = request.method();
+    const id = url.pathname.split('/')[3];
+    const signedIn = (request.headers()['authorization'] ?? '').startsWith('Bearer ');
+    mock.calls.push({ method, path: url.pathname, body: null });
+    if (method === 'POST' && !id) {
+      if (mock.photoFailNext) {
+        const error = mock.photoFailNext;
+        delete mock.photoFailNext;
+        return route.fulfill({
+          status: 400,
+          contentType: 'application/json',
+          body: JSON.stringify({ error }),
+        });
+      }
+      const memorial = url.searchParams.get('memorial') ?? '';
+      const caption = url.searchParams.get('caption');
+      const bytes = request.postDataBuffer()?.length ?? 0;
+      mock.uploads.push({
+        memorial,
+        caption,
+        bytes,
+        type: request.headers()['content-type'] ?? '',
+      });
+      const photoId = `00000000-0000-4000-8000-${String(mock.photos.length + 1).padStart(12, '0')}`;
+      mock.photos.push({
+        id: photoId,
+        memorial_id: memorial,
+        caption,
+        width: 4,
+        height: 3,
+        status: 'visible',
+        created_at: new Date().toISOString(),
+      });
+      return route.fulfill({
+        status: 201,
+        contentType: 'application/json',
+        body: JSON.stringify({ id: photoId }),
+      });
+    }
+    if (method === 'DELETE' && id) {
+      if (!signedIn) return route.fulfill({ status: 404, body: '' });
+      mock.photos = mock.photos.filter((photo) => photo.id !== id);
+      return route.fulfill({ status: 204, body: '' });
+    }
+    if (method === 'GET' && id) {
+      return route.fulfill({ status: 200, contentType: 'image/png', body: TINY_PNG });
+    }
+    return route.fulfill({ status: 404, body: '' });
+  });
 
   await page.route(`${SUPABASE_URL}/**`, async (route: Route) => {
     const request = route.request();
@@ -336,6 +425,28 @@ async function installSupabaseMock(page: Page): Promise<SupabaseMock> {
         );
       row.status = 'published';
       return json(row.slug);
+    }
+    if (url.pathname === '/rest/v1/memorial_photos' && method === 'GET') {
+      const memorialId = url.searchParams.get('memorial_id')?.replace(/^eq\./, '');
+      const owned = (id: string) =>
+        mock.signedIn &&
+        mock.memorials.some((row) => row.id === id && row.owner_id === TEST_USER_ID);
+      const published = (id: string) =>
+        mock.memorials.some((row) => row.id === id && row.status === 'published');
+      return json(
+        mock.photos.filter(
+          (photo) =>
+            (!memorialId || photo.memorial_id === memorialId) &&
+            (owned(photo.memorial_id) ||
+              (photo.status === 'visible' && published(photo.memorial_id))),
+        ),
+      );
+    }
+    if (url.pathname === '/rest/v1/rpc/set_photo_hidden' && method === 'POST') {
+      const { photo, hidden } = body as { photo: string; hidden: boolean };
+      const row = mock.photos.find((item) => item.id === photo);
+      if (row) row.status = hidden ? 'hidden' : 'visible';
+      return route.fulfill({ status: 204, headers });
     }
     if (url.pathname === '/rest/v1/rpc/submit_support_request' && method === 'POST') {
       if (!mock.signedIn && !mock.visitor)
@@ -584,6 +695,14 @@ async function installSupabaseMock(page: Page): Promise<SupabaseMock> {
       return json({ code: '42501', message: 'Admins only', hint: null, details: null }, 403);
     if (url.pathname === '/rest/v1/rpc/admin_report_queue' && method === 'POST')
       return json(mock.reportQueue);
+    if (url.pathname === '/rest/v1/rpc/admin_storage' && method === 'POST')
+      return json([mock.storage]);
+    if (url.pathname === '/rest/v1/rpc/admin_set_storage_cap' && method === 'POST') {
+      const input = body as { cap_gb: number; reason: string };
+      mock.storageCaps.push(input);
+      mock.storage.cap_bytes = Math.round(input.cap_gb * 1_000_000_000);
+      return route.fulfill({ status: 204, headers });
+    }
     if (url.pathname === '/rest/v1/rpc/admin_resolve_note_reports' && method === 'POST') {
       const input = request.postDataJSON() as {
         target_note: string;
