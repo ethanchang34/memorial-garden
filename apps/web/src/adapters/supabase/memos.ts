@@ -6,6 +6,7 @@ type MemoRow = {
   memorial_id: string;
   author_id: string;
   duration_ms: number;
+  waveform: number[] | null;
   status: string;
   created_at: string;
 };
@@ -25,7 +26,7 @@ export function createSupabaseMemos(
     async list(memorialId) {
       const { data, error } = await client
         .from('voice_memos')
-        .select('id, memorial_id, author_id, duration_ms, status, created_at')
+        .select('id, memorial_id, author_id, duration_ms, waveform, status, created_at')
         .eq('memorial_id', memorialId)
         .order('created_at', { ascending: true });
       if (error) throw new MemoError('unknown');
@@ -42,16 +43,18 @@ export function createSupabaseMemos(
         authorId: row.author_id,
         authorName: names.get(row.author_id) ?? null,
         durationMs: row.duration_ms,
+        waveform: row.waveform,
         hidden: row.status === 'hidden_by_owner',
         createdAt: row.created_at,
       }));
     },
 
-    async upload(memorialId, recording, durationMs) {
+    async upload(memorialId, recording, durationMs, waveform) {
       const query = new URLSearchParams({
         memorial: memorialId,
         duration: String(Math.round(durationMs)),
       });
+      if (waveform) query.set('waveform', waveform.join(','));
       const response = await fetcher(`/api/memos?${query.toString()}`, {
         method: 'POST',
         headers: {

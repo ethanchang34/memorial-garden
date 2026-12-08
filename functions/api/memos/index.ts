@@ -4,6 +4,7 @@ import {
   json,
   MEMO_MAX_BYTES,
   memoType,
+  parseWaveform,
   supabaseRpc,
   type MediaEnv,
 } from '../../media';
@@ -59,6 +60,8 @@ export const onRequestPost: PagesFunction<MediaEnv> = async (context) => {
     await rpc('delete_memo', { memo: row.memo_id });
     return json({ error: 'unknown' }, 502);
   }
+  const waveform = parseWaveform(url.searchParams.get('waveform'));
+  if (waveform) await rpc('set_memo_waveform', { memo: row.memo_id, bars: waveform });
   const confirmed = await rpc('confirm_memo_upload', { memo: row.memo_id });
   if (!confirmed.ok) return json({ error: 'unknown' }, 502);
 

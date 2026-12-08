@@ -121,6 +121,7 @@ Build free, pay once to share ($20 to start, test $29); visitors never pay; no c
 35. [x] Pop-up frame fix (owner feedback 2026-12-09). On phones, scrolling a tall pop-up (a large photo, a long form) slid its contents across the gold inner frame, because the frame is painted on the pop-up itself. Only an inner area scrolls now, inside the frame. A test checks a tall photo on a phone stays inside it.
 36. [x] Reporting photos and voice memos (2026-12-09). A Report button in the photo viewer and on each memo, with the same reasons as notes. The admin page has a "Reported photos and voice memos" queue with a preview and keep / remove / remove-and-suspend. Removed items vanish for everyone but the file is kept as evidence.
 37. [x] Recently tended (2026-12-09). The home page shows up to six shared gardens that had candles, flowers, incense, cleaning, notes, memos or photos in the last week, above New gardens. Busier gardens tend to come first, with some shuffling so the same few don't always lead. The row is hidden when nothing was tended.
+38. [x] Voice memo waveform (owner request 2026-12-09). Memos play in an iMessage-style player: a round play button, sound-wave bars that fill in as the memo plays (tap or drag to jump), and the time. The bars are measured when you stop recording and saved with the memo. Older memos without bars show a soft flat line.
 
 ### Before building further: core-loop test
 
@@ -172,6 +173,7 @@ Test on https://memorial-garden-2ub.pages.dev whenever it suits you; building ca
 - [ ] Sounds: on a memorial, tap anywhere and quiet piano fades in. Light a candle, light incense, clean the stone and place a flower; each plays its sound as it completes. Open and close Photos or Notes and hear the page flip.
 - [ ] Recently tended: light a candle on a shared garden, then open the home page; the garden shows under Recently tended.
 - [ ] Reporting photos and memos: from a second account, report a photo and a memo on your garden. They show on `/admin/reports` under Reported photos and voice memos, with a preview; remove one and it's gone from the garden.
+- [ ] Memo waveform: record a new memo; it shows sound-wave bars that fill in as it plays, and tapping the bars jumps around.
 - [ ] Voice memos: on a shared garden open Voice memos → Record a memo, allow the microphone, say a few words, Stop, listen, Add memo. It plays on the string for you and in a private window. On your own garden, Hide and Delete work. Try it on iPhone too (Safari records MP4).
 - [ ] Photos: on your own garden open Photos → Add a photo, pick one from your phone and add a caption. It appears on the string; open it to hide it (a private window no longer shows it) and then delete it. The admin page shows storage use.
 - [ ] Music and sounds: the music note next to Sign in opens Music and Sound effects. Turn music off and the gestures still make their sounds; turn effects off and they're silent. Both stay that way after a reload. It isn't on the home page.

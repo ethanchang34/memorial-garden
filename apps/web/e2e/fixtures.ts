@@ -119,6 +119,7 @@ export type MemoRow = {
   author_id: string;
   content_type: 'audio/webm' | 'audio/mp4';
   duration_ms: number;
+  waveform?: number[] | null;
   status: 'visible' | 'hidden_by_owner';
   created_at: string;
 };
@@ -143,7 +144,13 @@ export type SupabaseMock = {
   notes: NoteRow[];
   photos: PhotoRow[];
   memos: MemoRow[];
-  memoUploads: { memorial: string; duration: number; bytes: number; type: string }[];
+  memoUploads: {
+    memorial: string;
+    duration: number;
+    bytes: number;
+    type: string;
+    waveform: number[] | null;
+  }[];
   memoFailNext?: string;
   uploads: { memorial: string; caption: string | null; bytes: number; type: string }[];
   photoFailNext?: string;
@@ -290,11 +297,13 @@ async function installSupabaseMock(page: Page): Promise<SupabaseMock> {
       const memorial = url.searchParams.get('memorial') ?? '';
       const duration = Number(url.searchParams.get('duration'));
       const type = request.headers()['content-type'] ?? '';
+      const waveform = url.searchParams.get('waveform')?.split(',').map(Number) ?? null;
       mock.memoUploads.push({
         memorial,
         duration,
         bytes: request.postDataBuffer()?.length ?? 0,
         type,
+        waveform,
       });
       const memoId = `00000000-0000-4000-9000-${String(mock.memos.length + 1).padStart(12, '0')}`;
       mock.memos.push({
@@ -303,6 +312,7 @@ async function installSupabaseMock(page: Page): Promise<SupabaseMock> {
         author_id: TEST_USER_ID,
         content_type: type.startsWith('audio/mp4') ? 'audio/mp4' : 'audio/webm',
         duration_ms: duration,
+        waveform,
         status: 'visible',
         created_at: new Date().toISOString(),
       });

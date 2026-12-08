@@ -80,6 +80,13 @@ export function memoType(bytes: Uint8Array): MemoType | null {
   return null;
 }
 
+export function parseWaveform(raw: string | null): number[] | null {
+  if (!raw) return null;
+  const bars = raw.split(',').map(Number);
+  if (bars.length < 16 || bars.length > 96) return null;
+  return bars.every((bar) => Number.isInteger(bar) && bar >= 0 && bar <= 100) ? bars : null;
+}
+
 const MEMO_KEY = /^memos\/[0-9a-f-]{36}\.(webm|m4a)$/;
 
 export function isMemoKey(value: unknown): value is string {

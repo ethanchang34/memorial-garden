@@ -366,7 +366,6 @@
       "you": "You",
       "someone": "Someone",
       "length": "{{time}}",
-      "player": "Voice memo from {{name}}",
       "download": "Download",
       "hide": "Hide",
       "show": "Show",
@@ -389,7 +388,9 @@
         "storage_full": "Recording is paused for now. Other memos are safe.",
         "unknown": "The memo wasn’t added. Please try again."
       },
-      "failed": "That didn’t work. Please try again."
+      "failed": "That didn’t work. Please try again.",
+      "play": "Play the memo from {{name}}",
+      "pause": "Pause the memo from {{name}}"
     }
   },
   "home": {

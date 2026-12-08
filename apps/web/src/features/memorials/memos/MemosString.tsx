@@ -18,6 +18,7 @@ import { useSession } from '@/features/auth/session';
 import { useAuthActions } from '@/features/auth/useAuthActions';
 import { cn } from '@/lib/utils';
 import { KeepsakeString, PaperSlip, type StringItem } from '../objects/KeepsakeString';
+import { MemoPlayer } from './MemoPlayer';
 import { ReportForm } from '../report/ReportForm';
 import { useMemoActions, useMemoUrl, useRecorder } from './useMemos';
 
@@ -138,17 +139,8 @@ function MemoSlip({
       <span className="text-muted-foreground flex flex-wrap items-baseline gap-x-2 text-sm">
         <span className="text-foreground font-medium">{t('memorial.memos.by', { name })}</span>
         <time dateTime={memo.createdAt}>{format.timestamp(memo.createdAt)}</time>
-        <span>{memoClock(memo.durationMs)}</span>
       </span>
-      {src ? (
-        <audio
-          controls
-          preload="none"
-          src={src}
-          aria-label={t('memorial.memos.player', { name })}
-          className="w-full"
-        />
-      ) : null}
+      {src ? <MemoPlayer memo={memo} src={src} label={name} /> : null}
       {memo.hidden ? (
         <span className="bg-muted text-foreground self-start rounded-full px-2 py-0.5 text-xs">
           {t('memorial.memos.hiddenLabel')}
