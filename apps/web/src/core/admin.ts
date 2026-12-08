@@ -23,7 +23,21 @@ export class AdminError extends Error {
   }
 }
 
+export type StorageUsage = {
+  usedBytes: number;
+  capBytes: number;
+  warnBytes: number;
+  photos: number;
+  trash: number;
+};
+
+export function storageGb(bytes: number): string {
+  return (bytes / 1_000_000_000).toFixed(bytes < 10_000_000_000 ? 2 : 1);
+}
+
 export interface AdminRepository {
+  storage(): Promise<StorageUsage>;
+  setStorageCap(capGb: number, reason: string): Promise<void>;
   reportQueue(): Promise<ReportedNote[]>;
   resolveNoteReports(noteId: string, decision: AdminDecision, reason: string): Promise<number>;
 }

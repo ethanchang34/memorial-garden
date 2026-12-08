@@ -290,7 +290,8 @@
       "photos": {
         "label": "Photos",
         "title": "Photos",
-        "empty": "No photos yet."
+        "empty": "No photos yet.",
+        "ownerEmpty": "No photos yet. Add the first one."
       },
       "notes": {
         "label": "Notes",
@@ -307,6 +308,38 @@
         "title": "Voice memos",
         "empty": "No voice memos yet."
       }
+    },
+    "photos": {
+      "add": "Add a photo",
+      "choose": "Choose a photo",
+      "caption": "Caption (optional)",
+      "captionHelp": "A few words about the moment, up to {{max}} characters.",
+      "preview": "The photo you chose",
+      "upload": "Add photo",
+      "uploading": "Adding…",
+      "added": "Photo added.",
+      "photoOf": "Photo: {{caption}}",
+      "untitled": "Photo",
+      "hiddenLabel": "Hidden",
+      "hide": "Hide",
+      "show": "Show",
+      "hidden": "The photo is hidden from visitors.",
+      "shown": "The photo is showing again.",
+      "delete": "Delete",
+      "deleteConfirm": "Delete this photo for good?",
+      "deleteKeep": "Keep it",
+      "deleted": "Photo deleted.",
+      "close": "Close",
+      "errors": {
+        "needs_account": "Sign in to add photos.",
+        "too_large": "That photo is too large. Try a smaller one.",
+        "memorial_limit": "This garden has the most photos it can hold (60).",
+        "daily_limit": "You’ve added a lot of photos today. Please add more tomorrow.",
+        "storage_full": "Adding photos is paused for now. Your other photos are safe.",
+        "invalid": "That file couldn’t be read as a photo. Try a JPEG, PNG or HEIC photo.",
+        "unknown": "The photo wasn’t added. Please try again."
+      },
+      "failed": "That didn’t work. Please try again."
     }
   },
   "home": {
@@ -401,6 +434,20 @@
       },
       "failed": "That didn’t save. Please try again.",
       "openGarden": "Open {{name}}’s garden"
+    },
+    "storage": {
+      "heading": "Photo and memo storage",
+      "used": "{{used}} GB of {{cap}} GB used",
+      "detail": "{{photos}} photos · {{trash}} files waiting to be removed · warning email at {{warn}} GB",
+      "full": "Uploads are paused until the limit is raised.",
+      "near": "Getting close to the limit.",
+      "capLabel": "New limit (GB)",
+      "capHelp": "Cloudflare R2 is free up to 10 GB; past that it costs about $0.015 per GB each month.",
+      "reason": "Reason",
+      "save": "Change limit",
+      "saved": "The storage limit was changed.",
+      "failed": "The limit wasn’t changed. Use a number from 1 to 1000 and give a reason.",
+      "loadFailed": "Storage use couldn’t be loaded."
     }
   },
   "contact": {

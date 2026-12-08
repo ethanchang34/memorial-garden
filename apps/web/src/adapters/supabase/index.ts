@@ -5,6 +5,7 @@ import type { FlowerRepository } from '@/core/flowers';
 import type { IncenseRepository } from '@/core/incense';
 import type { MemorialRepository } from '@/core/memorial';
 import type { NoteRepository } from '@/core/notes';
+import type { PhotoRepository } from '@/core/photos';
 import type { ProfileRepository } from '@/core/profile';
 import type { ReportRepository } from '@/core/reports';
 import type { StoneRepository } from '@/core/stone';
@@ -17,6 +18,7 @@ import { createSupabaseFlowers } from './flowers';
 import { createSupabaseIncense } from './incense';
 import { createSupabaseMemorials } from './memorials';
 import { createSupabaseNotes } from './notes';
+import { createSupabasePhotos } from './photos';
 import { createSupabaseProfiles } from './profiles';
 import { createSupabaseReports } from './reports';
 import { createSupabaseStone } from './stone';
@@ -35,6 +37,7 @@ export function createSupabaseServices(
   flowers: FlowerRepository;
   incense: IncenseRepository;
   notes: NoteRepository;
+  photos: PhotoRepository;
   stone: StoneRepository;
   support: SupportRepository;
 } {
@@ -49,6 +52,7 @@ export function createSupabaseServices(
     flowers: createSupabaseFlowers(client),
     incense: createSupabaseIncense(client),
     notes: createSupabaseNotes(client),
+    photos: createSupabasePhotos(client),
     stone: createSupabaseStone(client),
     support: createSupabaseSupport(client),
   };
