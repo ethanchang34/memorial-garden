@@ -88,6 +88,7 @@ export type Database = {
           author_id: string;
           content_type: 'audio/webm' | 'audio/mp4';
           duration_ms: number;
+          waveform: number[] | null;
           status: 'pending' | 'visible' | 'hidden_by_owner' | 'removed';
           created_at: string;
         };

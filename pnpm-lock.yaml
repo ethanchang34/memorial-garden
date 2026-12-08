@@ -144,6 +144,9 @@ importers:
       tailwind-merge:
         specifier: ^3.7.1
         version: 3.7.1
+      wavesurfer.js:
+        specifier: ^8.1.1
+        version: 8.1.1
       zod:
         specifier: ^4.6.7
         version: 4.6.7
@@ -2758,6 +2761,9 @@ packages:
       jsdom:
         optional: true
 
+  wavesurfer.js@8.1.1:
+    resolution: {integrity: sha512-Bcs4PqL9FKO6UfKBYW2VdDA0uK14TIYMZ2qEouyGKJNRQq4f0Xk9gMHZVyvCTRFtm0lDa16s54C21sAHmZTk+g==}
+
   web-streams-polyfill@4.0.0-beta.3:
     resolution: {integrity: sha512-QW95TCTaHmsYfHDybGMwO5IJIM93I/6vTRk+daHTWFPhwh+C8Cg7j7XyKrwrj8Ib6vYXe0ocYNrmzY4xAAN6ug==}
     engines: {node: '>= 14'}
@@ -4988,6 +4994,8 @@ snapshots:
       '@types/node': 22.20.7
     transitivePeerDependencies:
       - msw
+
+  wavesurfer.js@8.1.1: {}
 
   web-streams-polyfill@4.0.0-beta.3: {}
 

@@ -67,6 +67,8 @@ test.describe('voice memos', () => {
     expect(upload.bytes).toBeGreaterThan(100);
     expect(upload.duration).toBeGreaterThan(1000);
     expect(upload.duration).toBeLessThan(10_000);
+    expect(upload.waveform).toHaveLength(48);
+    expect(upload.waveform!.every((bar) => bar >= 0 && bar <= 100)).toBe(true);
     await expect(string.locator('[data-memo]')).toHaveCount(1);
     await expect(string.locator('[data-memo]')).toContainText('From You');
     await expect(string.getByRole('link', { name: 'Download' })).toBeVisible();
@@ -89,10 +91,9 @@ test.describe('voice memos', () => {
     const memo = string.locator('[data-memo]');
     await expect(memo).toContainText('From Sam');
     await expect(memo).toContainText('0:23');
-    await expect(memo.getByLabel('Voice memo from Sam')).toHaveAttribute(
-      'src',
-      '/api/memos/00000000-0000-4000-9000-0000000000aa',
-    );
+    await expect(memo.getByRole('button', { name: 'Play the memo from Sam' })).toBeVisible();
+    await expect(memo.locator('[data-waveform]')).toBeVisible();
+    await expect(memo.locator('[data-memo-player]')).toContainText('0:23');
     await expect(memo.getByRole('link', { name: 'Download' })).toHaveCount(0);
     await string.getByRole('button', { name: 'Record a memo' }).click();
     await expect(page.getByRole('dialog', { name: 'Record a memo' })).toContainText(
