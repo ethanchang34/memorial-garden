@@ -99,7 +99,7 @@ Model: [MONETIZATION.md](MONETIZATION.md) (no coins).
 - [ ] Admin (behind Cloudflare Access): report queue (incl. ownership requests), user lookup + suspend/ban/coin adjust, payments + refunds, catalog editor, support inbox, stats dashboard
 - [x] `admin_actions` audit log (append-only) for every admin action (started with report decisions)
 - [x] Contact form (`support_requests`, `/contact`) + Help/FAQ page (`/help`)
-- [ ] Email new support requests to the project inbox (Resend, with report alerts)
+- [x] Email new reports and support requests to the project inbox (Resend, every 10 minutes)
 - [ ] 4–6 guides under `/guides` (MDX)
 - [x] Account deletion: orphan memorials (`owner_id` → NULL), drafts deleted, notes removed, gestures kept without a name (`delete_my_account()`)
 - [ ] Terms of Service, Privacy Policy, DMCA/takedown page (DESIGN §8.7–8.8); lawyer review
