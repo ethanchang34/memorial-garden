@@ -36,6 +36,7 @@ Each milestone is shippable on its own. Check items off as you go.
 - [ ] Free classic stone style + slot template (the classic carved-arch headstone with a carved wreath is drawn, 2026-12-03; the style table and slot template are still to do)
 - [x] R2 photo upload (owner only) through Pages Functions with the `MEDIA` binding: resized to 2048 px in the browser, location data stripped on the server, captions, hide and delete (2026-12-08)
 - [ ] Serve public photos from a Cloudflare-proxied `media.` custom domain once the domain exists (needed for the CSAM Scanning Tool)
+- [ ] "Place by the stone" (owner idea 2026-12-09): open a photo from the Photos string and choose to place it at the grave; it appears in the garden as a small framed photo card standing on the ground, leaning against the headstone. Design the card art, its slot (clear of the vase, candles and incense), how many can be placed, and removing it
 - [x] Browse + search by name (memorial cards linking to each garden)
 - [x] Edit a memorial (`/m/:slug/edit`) and write the life story (`memorials.life_story`); drafts' slugs follow the name
 - [x] Share screen after publishing + Share button (native share sheet on phones)
