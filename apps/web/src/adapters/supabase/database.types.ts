@@ -132,6 +132,30 @@ export type Database = {
         Args: { photo: string; hidden: boolean };
         Returns: undefined;
       };
+      admin_media_report_queue: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          target_type: 'photo' | 'voice_memo';
+          target_id: string;
+          status: string;
+          caption: string | null;
+          duration_ms: number | null;
+          created_at: string;
+          author_id: string | null;
+          author_name: string | null;
+          author_status: string | null;
+          memorial_slug: string;
+          memorial_name: string;
+          report_count: number;
+          reasons: string[];
+          details: string[];
+          first_reported_at: string;
+        }[];
+      };
+      admin_resolve_media_reports: {
+        Args: { kind: string; target: string; decision: string; reason: string };
+        Returns: number;
+      };
       admin_storage: {
         Args: Record<PropertyKey, never>;
         Returns: {

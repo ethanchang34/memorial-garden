@@ -19,6 +19,39 @@ export function useReportQueue() {
   });
 }
 
+const mediaKey = ['admin', 'media-reports'] as const;
+
+export function useMediaReportQueue() {
+  const services = useServices();
+  const session = useSession();
+  return useQuery({
+    queryKey: mediaKey,
+    queryFn: () => {
+      if (!services) throw new Error('Unavailable');
+      return services.admin.mediaReportQueue();
+    },
+    enabled: Boolean(services) && session.status === 'signed-in',
+    retry: false,
+  });
+}
+
+export function useResolveMediaReports() {
+  const services = useServices();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: {
+      kind: 'photo' | 'voice_memo';
+      id: string;
+      decision: AdminDecision;
+      reason: string;
+    }) => {
+      if (!services) throw new Error('Unavailable');
+      return services.admin.resolveMediaReports(input.kind, input.id, input.decision, input.reason);
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: mediaKey }),
+  });
+}
+
 const storageKey = ['admin', 'storage'] as const;
 
 export function useStorage() {

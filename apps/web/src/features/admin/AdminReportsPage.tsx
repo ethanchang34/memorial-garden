@@ -1,7 +1,8 @@
-import { useId, useState, type FormEvent } from 'react';
+import { useEffect, useId, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { toast } from 'sonner';
+import { useServices } from '@/app/services';
 import { useDateFormat } from '@/app/useDateFormat';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -13,12 +14,20 @@ import {
   AdminError,
   storageGb,
   type AdminDecision,
+  type ReportedMedia,
   type ReportedNote,
 } from '@/core/admin';
 import { useSession } from '@/features/auth/session';
 import { NotFoundPage } from '@/features/not-found/NotFoundPage';
 import { cn } from '@/lib/utils';
-import { useReportQueue, useResolveReports, useSetStorageCap, useStorage } from './useAdmin';
+import {
+  useMediaReportQueue,
+  useReportQueue,
+  useResolveMediaReports,
+  useResolveReports,
+  useSetStorageCap,
+  useStorage,
+} from './useAdmin';
 
 export function AdminReportsPage() {
   const { t } = useTranslation();
@@ -53,6 +62,7 @@ export function AdminReportsPage() {
         </p>
       </header>
       <StorageCard />
+      <MediaReports />
       <ul className="flex flex-col gap-4">
         {items.map((item) => (
           <li key={item.noteId}>
@@ -183,25 +193,6 @@ function ReportCard({ item }: { item: ReportedNote }) {
   const { t } = useTranslation();
   const format = useDateFormat();
   const resolve = useResolveReports();
-  const id = useId();
-  const [decision, setDecision] = useState<AdminDecision | null>(null);
-  const [reason, setReason] = useState('');
-  const [touched, setTouched] = useState(false);
-  const missing = reason.trim() === '';
-
-  function submit(event: FormEvent) {
-    event.preventDefault();
-    setTouched(true);
-    if (!decision || missing) return;
-    resolve.mutate(
-      { noteId: item.noteId, decision, reason: reason.trim() },
-      {
-        onSuccess: () => toast(t(`admin.reports.done.${decision}`)),
-        onError: () => toast.error(t('admin.reports.failed')),
-      },
-    );
-  }
-
   return (
     <article
       className="border-border bg-card shadow-soft flex flex-col gap-4 rounded-xl border p-5"
@@ -251,67 +242,229 @@ function ReportCard({ item }: { item: ReportedNote }) {
           </p>
         ))}
       </div>
-      <form
-        onSubmit={submit}
-        noValidate
-        className="border-border flex flex-col gap-3 border-t pt-4"
+      <DecisionForm
+        labels="admin.reports.decisions"
+        pending={resolve.isPending}
+        onDecide={(decision, reason) =>
+          resolve.mutate(
+            { noteId: item.noteId, decision, reason },
+            {
+              onSuccess: () => toast(t(`admin.reports.done.${decision}`)),
+              onError: () => toast.error(t('admin.reports.failed')),
+            },
+          )
+        }
+      />
+    </article>
+  );
+}
+
+function DecisionForm({
+  labels,
+  pending,
+  onDecide,
+}: {
+  labels: string;
+  pending: boolean;
+  onDecide: (decision: AdminDecision, reason: string) => void;
+}) {
+  const { t } = useTranslation();
+  const id = useId();
+  const [decision, setDecision] = useState<AdminDecision | null>(null);
+  const [reason, setReason] = useState('');
+  const [touched, setTouched] = useState(false);
+  const missing = reason.trim() === '';
+
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    setTouched(true);
+    if (!decision || missing) return;
+    onDecide(decision, reason.trim());
+  }
+
+  return (
+    <form onSubmit={submit} noValidate className="border-border flex flex-col gap-3 border-t pt-4">
+      <fieldset className="flex flex-col gap-1">
+        <legend className="mb-1 text-sm font-medium">{t('admin.reports.decisionLabel')}</legend>
+        {ADMIN_DECISIONS.map((value) => (
+          <label key={value} className="min-h-touch flex cursor-pointer items-center gap-3">
+            <input
+              type="radio"
+              name={`${id}-decision`}
+              value={value}
+              checked={decision === value}
+              onChange={() => setDecision(value)}
+              className="peer sr-only"
+            />
+            <span
+              aria-hidden="true"
+              className="border-input peer-checked:border-primary peer-checked:bg-primary peer-focus-visible:outline-ring peer-checked:after:bg-primary-foreground grid size-5 shrink-0 place-items-center rounded-full border-2 peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 after:size-2 after:rounded-full after:bg-transparent"
+            />
+            <span>{t(`${labels}.${value}`)}</span>
+          </label>
+        ))}
+        {touched && !decision ? (
+          <p className="text-destructive text-sm" role="alert">
+            {t('admin.reports.chooseDecision')}
+          </p>
+        ) : null}
+      </fieldset>
+      <label htmlFor={`${id}-reason`} className="text-sm font-medium">
+        {t('admin.reports.reasonLabel')}
+      </label>
+      <Textarea
+        id={`${id}-reason`}
+        rows={2}
+        value={reason}
+        maxLength={ADMIN_REASON_MAX_LENGTH}
+        aria-invalid={(touched && missing) || undefined}
+        aria-describedby={`${id}-reason-help`}
+        onChange={(event) => setReason(event.target.value)}
+      />
+      <p
+        id={`${id}-reason-help`}
+        className={cn('text-sm', touched && missing ? 'text-destructive' : 'text-muted-foreground')}
       >
-        <fieldset className="flex flex-col gap-1">
-          <legend className="mb-1 text-sm font-medium">{t('admin.reports.decisionLabel')}</legend>
-          {ADMIN_DECISIONS.map((value) => (
-            <label key={value} className="min-h-touch flex cursor-pointer items-center gap-3">
-              <input
-                type="radio"
-                name={`${id}-decision`}
-                value={value}
-                checked={decision === value}
-                onChange={() => setDecision(value)}
-                className="peer sr-only"
-              />
-              <span
-                aria-hidden="true"
-                className="border-input peer-checked:border-primary peer-checked:bg-primary peer-focus-visible:outline-ring peer-checked:after:bg-primary-foreground grid size-5 shrink-0 place-items-center rounded-full border-2 peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 after:size-2 after:rounded-full after:bg-transparent"
-              />
-              <span>{t(`admin.reports.decisions.${value}`)}</span>
-            </label>
-          ))}
-          {touched && !decision ? (
-            <p className="text-destructive text-sm" role="alert">
-              {t('admin.reports.chooseDecision')}
-            </p>
-          ) : null}
-        </fieldset>
-        <label htmlFor={`${id}-reason`} className="text-sm font-medium">
-          {t('admin.reports.reasonLabel')}
-        </label>
-        <Textarea
-          id={`${id}-reason`}
-          rows={2}
-          value={reason}
-          maxLength={ADMIN_REASON_MAX_LENGTH}
-          aria-invalid={(touched && missing) || undefined}
-          aria-describedby={`${id}-reason-help`}
-          onChange={(event) => setReason(event.target.value)}
-        />
-        <p
-          id={`${id}-reason-help`}
-          className={cn(
-            'text-sm',
-            touched && missing ? 'text-destructive' : 'text-muted-foreground',
-          )}
+        {touched && missing ? t('admin.reports.reasonRequired') : t('admin.reports.reasonHelp')}
+      </p>
+      <div className="flex justify-end">
+        <Button
+          type="submit"
+          variant={decision === 'dismiss' || decision === null ? 'default' : 'destructive'}
+          disabled={pending}
         >
-          {touched && missing ? t('admin.reports.reasonRequired') : t('admin.reports.reasonHelp')}
+          {t('admin.reports.submit')}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+function MediaReports() {
+  const { t } = useTranslation();
+  const queue = useMediaReportQueue();
+  if (queue.isPending || queue.isError) return null;
+  return (
+    <section aria-labelledby="media-reports-heading" className="flex flex-col gap-4">
+      <h2 id="media-reports-heading" className="text-xl">
+        {t('admin.media.heading')}
+      </h2>
+      {queue.data.length === 0 ? (
+        <p className="text-muted-foreground">{t('admin.media.empty')}</p>
+      ) : (
+        <ul className="flex flex-col gap-4">
+          {queue.data.map((item) => (
+            <li key={`${item.kind}-${item.id}`}>
+              <MediaReportCard item={item} />
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+function MediaPreview({ item }: { item: ReportedMedia }) {
+  const { t } = useTranslation();
+  const services = useServices();
+  const [url, setUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!services) return undefined;
+    let made: string | null = null;
+    let cancelled = false;
+    const load =
+      item.kind === 'photo'
+        ? services.photos.imageUrl(item.id, true)
+        : services.memos.audioUrl(item.id, true);
+    load.then(
+      (value) => {
+        made = value;
+        if (cancelled) URL.revokeObjectURL(value);
+        else setUrl(value);
+      },
+      () => undefined,
+    );
+    return () => {
+      cancelled = true;
+      if (made) URL.revokeObjectURL(made);
+    };
+  }, [item.id, item.kind, services]);
+
+  if (!url) return <p className="text-muted-foreground text-sm">{t('admin.media.loading')}</p>;
+  return item.kind === 'photo' ? (
+    <img
+      src={url}
+      alt={item.caption ?? t('admin.media.kinds.photo')}
+      className="max-h-80 w-full rounded-md object-contain"
+    />
+  ) : (
+    <audio controls src={url} className="w-full" aria-label={t('admin.media.kinds.voice_memo')} />
+  );
+}
+
+function MediaReportCard({ item }: { item: ReportedMedia }) {
+  const { t } = useTranslation();
+  const format = useDateFormat();
+  const resolve = useResolveMediaReports();
+
+  return (
+    <article
+      className="border-border bg-card shadow-soft flex flex-col gap-4 rounded-xl border p-5"
+      data-media-report={item.id}
+    >
+      <div className="text-muted-foreground flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm">
+        <span className="bg-muted text-foreground rounded-full px-2.5 py-0.5 font-medium">
+          {t('admin.reports.reportCount', { count: item.reportCount })}
+        </span>
+        <span className="text-foreground font-medium">{t(`admin.media.kinds.${item.kind}`)}</span>
+        <span>{t('admin.reports.on', { name: item.memorialName })}</span>
+        <span>
+          {t('admin.media.by', { name: item.authorName ?? t('memorial.notes.someone') })}
+          {item.authorStatus && item.authorStatus !== 'active'
+            ? ` · ${t(`admin.reports.authorStatus.${item.authorStatus}`, { defaultValue: item.authorStatus })}`
+            : ''}
+        </span>
+        <time dateTime={item.createdAt}>{format.timestamp(item.createdAt)}</time>
+      </div>
+      <MediaPreview item={item} />
+      {item.caption ? <p className="font-display text-lg">{item.caption}</p> : null}
+      {item.status !== 'visible' ? (
+        <p className="text-sm">
+          {t(`admin.media.status.${item.status}`, { defaultValue: item.status })}
         </p>
-        <div className="flex justify-end">
-          <Button
-            type="submit"
-            variant={decision === 'dismiss' || decision === null ? 'default' : 'destructive'}
-            disabled={resolve.isPending}
-          >
-            {t('admin.reports.submit')}
-          </Button>
-        </div>
-      </form>
+      ) : null}
+      <Button asChild variant="secondary" size="small" className="self-start">
+        <Link to={`/m/${item.memorialSlug}`}>
+          {t('admin.reports.openGarden', { name: item.memorialName })}
+        </Link>
+      </Button>
+      <div className="flex flex-col gap-1 text-sm">
+        <p>
+          <span className="font-medium">{t('admin.reports.reasons')}</span>{' '}
+          {item.reasons
+            .map((value) => t(`memorial.report.reasons.${value}`, { defaultValue: value }))
+            .join(' · ')}
+        </p>
+        {item.details.map((detail, index) => (
+          <p key={index} className="text-muted-foreground [overflow-wrap:anywhere]">
+            “{detail}”
+          </p>
+        ))}
+      </div>
+      <DecisionForm
+        labels="admin.media.decisions"
+        pending={resolve.isPending}
+        onDecide={(decision, reason) =>
+          resolve.mutate(
+            { kind: item.kind, id: item.id, decision, reason },
+            {
+              onSuccess: () => toast(t(`admin.media.done.${decision}`)),
+              onError: () => toast.error(t('admin.reports.failed')),
+            },
+          )
+        }
+      />
     </article>
   );
 }

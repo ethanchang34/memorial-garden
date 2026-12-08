@@ -28,6 +28,38 @@ export function createSupabaseAdmin(client: AppSupabaseClient): AdminRepository 
       }));
     },
 
+    async mediaReportQueue() {
+      const { data, error } = await client.rpc('admin_media_report_queue');
+      if (error) throw toError(error);
+      return data.map((row) => ({
+        kind: row.target_type,
+        id: row.target_id,
+        status: row.status,
+        caption: row.caption,
+        durationMs: row.duration_ms,
+        createdAt: row.created_at,
+        authorName: row.author_name,
+        authorStatus: row.author_status,
+        memorialSlug: row.memorial_slug,
+        memorialName: row.memorial_name,
+        reportCount: row.report_count,
+        reasons: row.reasons,
+        details: row.details,
+        firstReportedAt: row.first_reported_at,
+      }));
+    },
+
+    async resolveMediaReports(kind, id, decision, reason) {
+      const { data, error } = await client.rpc('admin_resolve_media_reports', {
+        kind,
+        target: id,
+        decision,
+        reason,
+      });
+      if (error) throw toError(error);
+      return data;
+    },
+
     async storage() {
       const { data, error } = await client.rpc('admin_storage');
       if (error) throw toError(error);

@@ -198,14 +198,19 @@ test.describe('notes', () => {
     await expect(page.getByText('Thank you. We’ll take a look.')).toBeVisible();
     await expect(form).toBeHidden();
     expect(supabase.reports).toEqual([
-      { target_id: supabase.notes[0]!.id, reason: 'private', details: 'It has a phone number.' },
+      {
+        target_type: 'note',
+        target_id: supabase.notes[0]!.id,
+        reason: 'private',
+        details: 'It has a phone number.',
+      },
     ]);
     await expect(detail.getByText('Something unkind')).toBeVisible();
 
     await detail.getByRole('button', { name: 'Report' }).click();
     await form.getByText('Spam or advertising', { exact: true }).click();
     await form.getByRole('button', { name: 'Send report' }).click();
-    await expect(page.getByText('You’ve already reported this note.')).toBeVisible();
+    await expect(page.getByText('You’ve already reported this.')).toBeVisible();
   });
 
   test('your own notes have no Report button, and visitors are asked to sign in', async ({

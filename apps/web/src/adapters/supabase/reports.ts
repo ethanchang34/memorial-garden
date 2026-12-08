@@ -9,10 +9,10 @@ const HINTS: Record<string, ReportErrorCode> = {
 
 export function createSupabaseReports(client: AppSupabaseClient): ReportRepository {
   return {
-    async reportNote(noteId, reason, details) {
+    async report(target, targetId, reason, details) {
       const { error } = await client.rpc('report_content', {
-        target_type: 'note',
-        target_id: noteId,
+        target_type: target,
+        target_id: targetId,
         reason,
         ...(details ? { details } : {}),
       });

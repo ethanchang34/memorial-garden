@@ -18,6 +18,7 @@ import { useSession } from '@/features/auth/session';
 import { useAuthActions } from '@/features/auth/useAuthActions';
 import { cn } from '@/lib/utils';
 import { KeepsakeString, PaperSlip, type StringItem } from '../objects/KeepsakeString';
+import { ReportForm } from '../report/ReportForm';
 import { useMemoActions, useMemoUrl, useRecorder } from './useMemos';
 
 type MemosStringProps = {
@@ -126,6 +127,7 @@ function MemoSlip({
   const { t } = useTranslation();
   const format = useDateFormat();
   const { remove, hide } = useMemoActions(memorial.id);
+  const [reporting, setReporting] = useState(false);
   const canManage = mine || isOwner;
   const privateCopy = canManage && (memo.hidden || memorial.status !== 'published');
   const src = useMemoUrl(memo, privateCopy);
@@ -195,7 +197,21 @@ function MemoSlip({
             {t('memorial.memos.delete')}
           </Button>
         </span>
-      ) : null}
+      ) : (
+        <span className="mt-auto flex">
+          <Button size="small" variant="ghost" onClick={() => setReporting(true)}>
+            {t('memorial.report.button')}
+          </Button>
+        </span>
+      )}
+      <Dialog open={reporting} onOpenChange={setReporting}>
+        <DialogContent aria-describedby={undefined} data-keep-open="">
+          <DialogHeader>
+            <DialogTitle>{t('memorial.report.titles.voice_memo')}</DialogTitle>
+          </DialogHeader>
+          <ReportForm target="voice_memo" targetId={memo.id} onDone={() => setReporting(false)} />
+        </DialogContent>
+      </Dialog>
     </PaperSlip>
   );
 }
