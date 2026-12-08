@@ -56,7 +56,7 @@ Each milestone is shippable on its own. Check items off as you go.
 - [x] Owner hide/unhide
 - [x] Report button on notes (`reports`, `report_content()`; one per person per note, 20/day)
 - [x] Admin report queue `/admin/reports` (dismiss, remove, remove + suspend; append-only `admin_actions` audit)
-- [ ] Email alerts for new reports via Resend
+- [x] Email alerts for new reports, contact messages and storage via Resend (2026-12-10: runs in Supabase with pg_cron, key in Vault)
 - [x] Report memos and photos (2026-12-09; admin queue with preview, remove or remove-and-suspend; removed files are kept as evidence)
 - [ ] Report display names and whole memorials (for now, through the contact form)
 - [ ] Display name change limit (5/day per user) enforced in the database, with pgTAP tests

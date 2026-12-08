@@ -40,11 +40,17 @@ Sentry is wired into the website and the API and stays off until a DSN is set (S
 
 ## Email alerts
 
-Every 10 minutes, `.github/workflows/alerts.yml` emails `ALERT_EMAIL` (memorialgarden.app@gmail.com) one summary of new reports and contact messages, sent through Resend. It uses the GitHub environment `alerts` (secrets `SUPABASE_DB_URL` and `RESEND_API_KEY`, variable `ALERT_EMAIL`). If you reset the database password or the Resend key, update those secrets too. A send that fails is retried on the next run; GitHub emails the owner if the job keeps failing.
+Every 10 minutes, Supabase runs `private.send_alerts()` (scheduled with pg_cron, job `send-alerts`). It emails one summary of new reports (notes, photos and voice memos), contact messages and storage warnings through Resend. The Resend key and the address it sends to are Supabase Vault secrets `resend_api_key` and `alert_email` (optional: `site_url` for the links, once there's a domain). Until both are set it sends nothing.
+
+**Set up or change the secrets:** Supabase dashboard → Integrations → Vault → Secrets → Add new secret (or edit the existing one). Use the dashboard rather than the SQL editor, so the key doesn't end up in your saved queries.
+
+**Check it's working:** SQL editor → `select * from private.alert_sends order by id desc limit 10;`. Each row is one email; `status_code` 200 means Resend accepted it. A blank `settled_at` means it was sent in the last few minutes and the answer hasn't been checked yet. Integrations → Cron → `send-alerts` shows each run. To send right away instead of waiting: `select private.send_alerts();` (it returns the email's subject, "Nothing new", or what's missing).
+
+**When a send fails:** the next run sees Resend's error (or no answer after 30 minutes), puts those items back in the queue and tries again, and keeps the error in `alert_sends.error`. If you reset the Resend key, update the Vault secret.
 
 ## Photo storage
 
-Photos live in the private R2 bucket `memorial-garden-media` (bound to the site as `MEDIA`); previews use `memorial-garden-media-preview`. Uploads stop at the storage cap (default 9 GB, under R2's free 10 GB). The alerts job emails at 7 GB and when the cap is reached. To raise the cap, open `/admin/reports` → Photo and memo storage, enter a new limit in GB and a reason; it's logged in `admin_actions`. Past 10 GB, R2 charges about $0.015 per GB each month.
+Photos live in the private R2 bucket `memorial-garden-media` (bound to the site as `MEDIA`); previews use `memorial-garden-media-preview`. Uploads stop at the storage cap (default 9 GB, under R2's free 10 GB). The email alerts warn at 7 GB and when the cap is reached. To raise the cap, open `/admin/reports` → Photo and memo storage, enter a new limit in GB and a reason; it's logged in `admin_actions`. Past 10 GB, R2 charges about $0.015 per GB each month.
 
 ## Incident plan
 
