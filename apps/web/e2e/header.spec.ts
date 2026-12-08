@@ -61,6 +61,30 @@ test.describe('garden page header', () => {
     expect(onTop).toBe(true);
   });
 
+  test('on wide screens the bar reaches the same edges as the keepsakes', async ({ page }) => {
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await page.goto(`/m/${SLUG}`);
+    await expect(page.locator('[data-garden]')).toBeVisible();
+    const brand = (await page
+      .getByRole('banner')
+      .getByRole('link', { name: 'Memorial Garden' })
+      .boundingBox())!;
+    const signIn = (await page
+      .getByRole('banner')
+      .getByRole('button', { name: 'Sign in' })
+      .boundingBox())!;
+    const photos = (await page.locator('[data-object="photos"]').boundingBox())!;
+    const notes = (await page.locator('[data-object="notes"]').boundingBox())!;
+    expect(Math.abs(brand.x - photos.x)).toBeLessThan(32);
+    expect(Math.abs(signIn.x + signIn.width - (notes.x + notes.width))).toBeLessThan(32);
+    await page.goto('/');
+    const homeBrand = (await page
+      .getByRole('banner')
+      .getByRole('link', { name: 'Memorial Garden' })
+      .boundingBox())!;
+    expect(homeBrand.x).toBeGreaterThan(300);
+  });
+
   test('stays a normal bar on pages without a garden', async ({ page }) => {
     await page.goto('/');
     const header = page.getByRole('banner');
