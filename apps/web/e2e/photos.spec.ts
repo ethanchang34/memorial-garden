@@ -143,6 +143,31 @@ test.describe('photos', () => {
     ).toBeVisible();
   });
 
+  test('a tall photo scrolls inside the frame of the viewer', async ({ page, supabase }) => {
+    await page.setViewportSize({ width: 390, height: 664 });
+    const memorial = memorialRow({
+      slug: SLUG,
+      full_name: 'Rosa Martínez',
+      died_date: '2024-07-19',
+    });
+    supabase.memorials.push(memorial);
+    supabase.photos.push(photoRow(memorial.id, { width: 3, height: 4, caption: 'A tall one' }));
+    await page.goto(`/m/${SLUG}`);
+    const string = await openPhotos(page);
+    await string.getByRole('button', { name: 'Photo: A tall one' }).click();
+    const viewer = page.getByRole('dialog', { name: 'A tall one' });
+    await expect(viewer.getByRole('img')).toBeVisible();
+
+    const frame = (await viewer.boundingBox())!;
+    const body = (await viewer.locator('[data-sheet-body]').boundingBox())!;
+    const inset = 8;
+    expect(body.x).toBeGreaterThanOrEqual(frame.x + inset);
+    expect(body.x + body.width).toBeLessThanOrEqual(frame.x + frame.width - inset);
+    expect(body.y).toBeGreaterThanOrEqual(frame.y + inset);
+    expect(body.y + body.height).toBeLessThanOrEqual(frame.y + frame.height - inset);
+    expect(await viewer.evaluate((el) => getComputedStyle(el).overflowY)).toBe('hidden');
+  });
+
   test('the photo string fits on every screen', async ({ page, supabase }) => {
     test.slow();
     const memorial = memorialRow({
