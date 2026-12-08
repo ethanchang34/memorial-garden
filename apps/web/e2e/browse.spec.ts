@@ -55,6 +55,21 @@ test.describe('finding a garden', () => {
     );
   });
 
+  test('the home page shows gardens tended this week, first', async ({ page, supabase }) => {
+    supabase.tended = [supabase.memorials[1]!.id];
+    await page.goto('/');
+    const tended = page.getByRole('region', { name: 'Recently tended' });
+    await expect(tended.locator('[data-memorial-card]')).toHaveText([/Joe Grey/]);
+    const order = await page.locator('main h2').allTextContents();
+    expect(order.indexOf('Recently tended')).toBeLessThan(order.indexOf('New gardens'));
+  });
+
+  test('with nothing tended this week the row stays hidden', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.getByRole('region', { name: 'New gardens' })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Recently tended' })).toHaveCount(0);
+  });
+
   test('home and search fit on every screen', async ({ page }) => {
     test.slow();
     for (const viewport of TEST_VIEWPORTS) {

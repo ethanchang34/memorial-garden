@@ -4,7 +4,7 @@ import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { MemorialCard } from '@/features/browse/MemorialCard';
 import { SearchForm } from '@/features/browse/SearchForm';
-import { useRecentMemorials } from '@/features/browse/useBrowse';
+import { useRecentlyTended, useRecentMemorials } from '@/features/browse/useBrowse';
 
 const STEPS = ['create', 'visit', 'tend'] as const;
 
@@ -45,6 +45,7 @@ export function HomePage() {
           <span className="garden-flower flower-three">✿</span>
         </div>
       </section>
+      <RecentlyTended />
       <NewGardens />
       <section
         aria-labelledby="how-heading"
@@ -67,6 +68,31 @@ export function HomePage() {
         </ol>
       </section>
     </>
+  );
+}
+
+function RecentlyTended() {
+  const { t } = useTranslation();
+  const tended = useRecentlyTended(6);
+  if (!tended.data || tended.data.length === 0) return null;
+
+  return (
+    <section
+      aria-labelledby="tended-heading"
+      className="mx-auto flex w-[min(100%-2rem,1280px)] flex-col gap-5 py-10"
+    >
+      <div className="flex flex-col gap-1">
+        <h2 id="tended-heading">{t('home.tendedHeading')}</h2>
+        <p className="text-muted-foreground">{t('home.tendedIntro')}</p>
+      </div>
+      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {tended.data.map((memorial) => (
+          <li key={memorial.id}>
+            <MemorialCard memorial={memorial} />
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

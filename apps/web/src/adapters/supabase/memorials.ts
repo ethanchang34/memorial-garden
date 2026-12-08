@@ -130,6 +130,14 @@ export function createSupabaseMemorials(client: AppSupabaseClient): MemorialRepo
       return (data as MemorialRow[]).map(toMemorial);
     },
 
+    async listRecentlyTended(limit) {
+      const { data, error } = await client
+        .rpc('recently_tended', { max_items: limit })
+        .select(COLUMNS);
+      if (error) throw toError(error);
+      return (data as MemorialRow[]).map(toMemorial);
+    },
+
     async listRecent(limit) {
       const { data, error } = await client
         .from('memorials')

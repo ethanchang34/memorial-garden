@@ -32,6 +32,7 @@ export interface MemorialRepository {
   deleteDraft(id: string): Promise<void>;
   search(query: string): Promise<Memorial[]>;
   listRecent(limit: number): Promise<Memorial[]>;
+  listRecentlyTended(limit: number): Promise<Memorial[]>;
 }
 
 export const SEARCH_MIN_LENGTH = 2;
