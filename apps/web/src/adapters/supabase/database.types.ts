@@ -171,6 +171,10 @@ export type Database = {
         Args: { cap_gb: number; reason: string };
         Returns: undefined;
       };
+      recently_tended: {
+        Args: { max_items?: number };
+        Returns: Database['public']['Tables']['memorials']['Row'][];
+      };
       search_memorials: {
         Args: { query: string };
         Returns: Database['public']['Tables']['memorials']['Row'][];

@@ -40,7 +40,7 @@ Each milestone is shippable on its own. Check items off as you go.
 - [x] Browse + search by name (memorial cards linking to each garden)
 - [x] Edit a memorial (`/m/:slug/edit`) and write the life story (`memorials.life_story`); drafts' slugs follow the name
 - [x] Share screen after publishing + Share button (native share sheet on phones)
-- [ ] Home page: hero, Find someone, Recently tended, New gardens, How it works, Your gardens (done: hero, Find someone, New gardens, How it works)
+- [ ] Home page: hero, Find someone, Recently tended, New gardens, How it works, Your gardens (done: hero, Find someone, Recently tended, New gardens, How it works; left: Your gardens row)
 - [x] Time-of-day lighting: honeyed orchard keyframes (morning, day, golden hour, evening, night) blended by local time at page load
 - [ ] Setting to pin a time-of-day look
 - [ ] Slot and object system: scene slots, objects with attachment points, parts; code-drawn vase, flowers, and candle as the first objects
@@ -132,4 +132,5 @@ Model: [MONETIZATION.md](MONETIZATION.md) (no coins).
 - Evening (dark) theme, seasonal decorations
 - Email notifications ("Someone left flowers for Grandma")
 - Speech-to-text captions for voice memos
+- Look into the notes-string wheel turn-around stopping ~12 px short under heavy load (seen in the phone e2e run, `tactile.spec.ts` "turning the wheel around right after a step")
 - Explore compression that people can't notice, to cut storage costs (owner request 2026-12-08): modern photo formats (AVIF/WebP at tuned quality, compared side by side with the originals), Opus for voice memos at speech bitrates, and keeping only the sizes the site actually shows. Ship only what passes a blind side-by-side check.
