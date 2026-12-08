@@ -7,7 +7,7 @@ How the live site is backed up and watched, and what to do when something goes w
 **What runs:** `.github/workflows/backup.yml`, every day at 09:17 UTC and on demand (Actions → "Back up the database" → Run workflow). It:
 
 1. Dumps the production database with the Supabase CLI: roles, schema, and data (`roles.sql`, `schema.sql`, `data.sql`). This includes accounts (`auth.users`) and every public table.
-2. **Test-restores every backup.** It starts a fresh local Supabase database from the repo's migrations, loads `data.sql` into it, and checks that every table has the same number of rows as the dump (`supabase/backup/verify-restore.mjs`). A backup that can't be restored fails the run.
+2. **Test-restores every backup.** It starts a fresh local Supabase database from the repo's migrations, loads the site's own tables (the `public` schema) from `data.sql`, and checks each has the same number of rows as the dump (`supabase/backup/verify-restore.mjs`). Supabase's login tables (`auth.*`) are kept in the backup and counted, but not test-loaded, because the hosted login system is often a newer version than the local one and its tables don't match column for column. A backup that can't be restored fails the run.
 3. Encrypts the three files with [age](https://age-encryption.org) 1.4 (pinned with a checksum; the owner's key is a post-quantum `age1pq1…` key, which older age versions can't use) to the public key in the `BACKUP_AGE_RECIPIENT` variable, and keeps the encrypted file as a workflow artifact for 30 days.
 
 The repository is public, so anyone signed in to GitHub can download the artifact; only the private key can open it. The plain dump never leaves the temporary runner.

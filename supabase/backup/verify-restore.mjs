@@ -1,9 +1,25 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 
-const [dumpPath, databaseUrl] = process.argv.slice(2);
-if (!dumpPath || !databaseUrl) {
-  console.error('Usage: node verify-restore.mjs <data.sql> <database-url>');
+const RESTORED_SCHEMAS = new Set(['public']);
+const [command, dumpPath, databaseUrl] = process.argv.slice(2);
+if (command === 'filter' && dumpPath) {
+  let keep = true;
+  const out = [];
+  for (const line of readFileSync(dumpPath, 'utf8').split('\n')) {
+    const copy = /^COPY "?(\w+)"?\./.exec(line);
+    const setval = /^SELECT pg_catalog\.setval\('"?(\w+)"?\./.exec(line);
+    if (copy) keep = RESTORED_SCHEMAS.has(copy[1]);
+    if (keep && !(setval && !RESTORED_SCHEMAS.has(setval[1]))) out.push(line);
+    if (!keep && line === '\\.') keep = true;
+  }
+  process.stdout.write(out.join('\n'));
+  process.exit(0);
+}
+if (command !== 'verify' || !dumpPath || !databaseUrl) {
+  console.error(
+    'Usage: node verify-restore.mjs filter <data.sql> | verify <data.sql> <database-url>',
+  );
   process.exit(2);
 }
 
@@ -30,7 +46,10 @@ if (dumped.size === 0) {
   process.exit(1);
 }
 
-const query = [...dumped.keys()]
+const restoredTables = [...dumped.keys()].filter((name) =>
+  RESTORED_SCHEMAS.has(name.split('.')[0]),
+);
+const query = restoredTables
   .map((name) => {
     const [schema, relation] = name.split('.');
     return `select '${name}', count(*) from "${schema}"."${relation}"`;
@@ -49,6 +68,10 @@ const restored = new Map(
 
 let failed = false;
 for (const [name, expected] of [...dumped].sort()) {
+  if (!RESTORED_SCHEMAS.has(name.split('.')[0])) {
+    console.log(`kept ${name}: ${expected} rows in the backup`);
+    continue;
+  }
   const actual = restored.get(name);
   const ok = actual === expected;
   if (!ok) failed = true;
