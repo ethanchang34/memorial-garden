@@ -8,7 +8,7 @@ How the live site is backed up and watched, and what to do when something goes w
 
 1. Dumps the production database with the Supabase CLI: roles, schema, and data (`roles.sql`, `schema.sql`, `data.sql`). This includes accounts (`auth.users`) and every public table.
 2. **Test-restores every backup.** It starts a fresh local Supabase database from the repo's migrations, loads `data.sql` into it, and checks that every table has the same number of rows as the dump (`supabase/backup/verify-restore.mjs`). A backup that can't be restored fails the run.
-3. Encrypts the three files with [age](https://age-encryption.org) to the public key in the `BACKUP_AGE_RECIPIENT` variable, and keeps the encrypted file as a workflow artifact for 30 days.
+3. Encrypts the three files with [age](https://age-encryption.org) 1.4 (pinned with a checksum; the owner's key is a post-quantum `age1pq1…` key, which older age versions can't use) to the public key in the `BACKUP_AGE_RECIPIENT` variable, and keeps the encrypted file as a workflow artifact for 30 days.
 
 The repository is public, so anyone signed in to GitHub can download the artifact; only the private key can open it. The plain dump never leaves the temporary runner.
 

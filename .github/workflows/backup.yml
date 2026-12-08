@@ -58,7 +58,9 @@ jobs:
         env:
           BACKUP_AGE_RECIPIENT: ${{ vars.BACKUP_AGE_RECIPIENT }}
         run: |
-          sudo apt-get install -y -qq age
+          curl -fsSL -o age.tar.gz https://github.com/FiloSottile/age/releases/download/v1.4.0/age-v1.4.0-linux-amd64.tar.gz
+          echo '63d2f666efd5456eff86c956449ecb322f2b6eb6c5a5af4714ebb318650867cd  age.tar.gz' | sha256sum -c -
+          tar -xzf age.tar.gz && sudo install age/age /usr/local/bin/age && rm -rf age age.tar.gz
           name="memorial-garden-$(date -u +%Y-%m-%dT%H%MZ).tar.gz.age"
           tar -czf - -C backup . | age -r "$BACKUP_AGE_RECIPIENT" -o "$name"
           rm -rf backup
