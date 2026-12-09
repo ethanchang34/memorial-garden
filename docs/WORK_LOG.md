@@ -129,6 +129,7 @@ Build free, pay once to share ($20 to start, test $29); visitors never pay; no c
 43. [x] Old alerts setup removed (2026-12-09). The owner confirmed Supabase alert emails arrive, then deleted the GitHub `alerts` environment, Cloudflare's `RESEND_API_KEY` and `ALERT_EMAIL`, and the old Resend key. GitHub now has only the `backup` and `production` environments.
 44. [x] Home page trim (owner request 2026-12-09). Removed the Recently tended row and its database function (migration `20261212000000_drop_recently_tended`), dropped the "Gardens you keep close." line under Your favorites, and made the home section headings larger.
 45. [x] Photo by the stone (owner request 2026-12-09). The garden's owner opens a photo and taps Place by the stone; it appears in the garden as a small print with a rippled paper edge, leaning against the stone below the dates. Placing another photo swaps it. Anyone can tap it to open the photo; the owner also gets Take back from the stone. Hiding or deleting the photo takes it off the stone. Migration `20261213000000_stone_photo`.
+46. [x] Turnstile decision (owner 2026-12-09). No per-action Turnstile for now: Supabase already checks Turnstile for visitor accounts, notes, memos, reports and new gardens need Google sign-in, and each has a database limit. Revisit if spam shows up (DESIGN §8.1).
 
 ### Before building further: core-loop test
 

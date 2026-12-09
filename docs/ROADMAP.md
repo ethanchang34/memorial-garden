@@ -60,7 +60,7 @@ Each milestone is shippable on its own. Check items off as you go.
 - [x] Report memos and photos (2026-12-09; admin queue with preview, remove or remove-and-suspend; removed files are kept as evidence)
 - [ ] Report display names and whole memorials (for now, through the contact form)
 - [ ] Display name change limit (5/day per user) enforced in the database, with pgTAP tests
-- [ ] Turnstile on submit
+- [ ] Turnstile on submit (deferred 2026-12-09, owner decision: visitor accounts are already Turnstile-checked by Supabase and the rest need Google plus database limits; revisit if spam appears)
 - [x] New-account limits (first 24h): 5 notes (memorial and memo limits come with those features)
 - [ ] Owner notification bell (`notifications` table, triggers, Realtime or polling)
 - [ ] Memory prompts in the note composer (`memory_prompts`, ~30 seeded)
