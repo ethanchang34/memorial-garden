@@ -112,7 +112,8 @@
         "epitaph_too_long": "Use up to {{max}} characters.",
         "born_after_died": "The birth date must be before the date they passed away.",
         "died_in_future": "That date is in the future."
-      }
+      },
+      "epitaphGuide": "Ideas for writing one"
     },
     "page": {
       "draftNotice": "This is a draft. Only you can see it.",
@@ -758,12 +759,15 @@
         "q": "Can I get a copy of my data?",
         "a": "Yes. Use the contact form with “Privacy or my data” chosen, and we’ll reply within 30 days."
       }
-    }
+    },
+    "guidesPrompt": "Looking for ideas on remembering someone?",
+    "guidesLink": "Read the guides"
   },
   "footer": {
     "help": "Help",
     "contact": "Contact",
-    "label": "Site"
+    "label": "Site",
+    "guides": "Guides"
   },
   "browse": {
     "heading": "Find someone",
@@ -772,5 +776,153 @@
     "none": "No shared gardens match “{{query}}”. Check the spelling, or try just a first or last name.",
     "tooShort": "Type at least 2 letters of their name.",
     "failed": "Search isn’t working right now. Please try again."
+  },
+  "guides": {
+    "heading": "Guides",
+    "intro": "Short, gentle guides for remembering someone you love.",
+    "read": "Read the guide",
+    "back": "All guides",
+    "closing": "When you're ready, you can make a garden for them: a quiet place where family and friends can visit, light a candle and leave a note.",
+    "create": "Create a memorial",
+    "items": {
+      "eulogy": {
+        "title": "How to write a eulogy",
+        "summary": "A simple way to gather your memories and turn them into a few honest minutes about someone you love.",
+        "sections": {
+          "s1": {
+            "heading": "Start with what you remember",
+            "p1": "You don't need to tell their whole life. Write down small things as they come to you: a phrase they always used, how they laughed, a meal they made, the way they greeted you at the door. These details are what people will remember.",
+            "p2": "Ask family and friends for one story each. You'll hear moments you didn't know, and the eulogy will carry more than one voice."
+          },
+          "s2": {
+            "heading": "Pick a thread",
+            "p1": "Look over your notes and find what connects them. Maybe they were the one who always showed up, or the one who made everyone laugh at the wrong moment. One idea is enough to hold the eulogy together.",
+            "p2": "A simple shape works well: who they were, two or three stories that show it, and what they leave with you."
+          },
+          "s3": {
+            "heading": "Keep it short and spoken",
+            "p1": "Three to five minutes is plenty, about 400 to 700 words. Write the way you talk, read it aloud once or twice, and cut anything that feels like a list.",
+            "p2": "It's fine to pause, to laugh, or to cry while you read. Print it in a large font, and if you're worried, ask someone to stand ready to finish it for you."
+          },
+          "s4": {
+            "heading": "End with a goodbye",
+            "p1": "Close with something to them, a line they loved, or what you'll carry forward. Afterward, the garden's owner can add the eulogy to its life story so people who couldn't be there can read it."
+          }
+        }
+      },
+      "anniversaries": {
+        "title": "Remembering someone on birthdays and anniversaries",
+        "summary": "Ideas for the days that come back each year, from quiet rituals to small gatherings.",
+        "sections": {
+          "s1": {
+            "heading": "Expect the day to feel different",
+            "p1": "Birthdays, the anniversary of their death and holidays can feel heavy, sometimes for days before. It can help to decide ahead of time how you'd like to spend it, even if the plan is simply to rest."
+          },
+          "s2": {
+            "heading": "Small rituals",
+            "p1": "Cook their favorite meal, play the music they loved, or visit a place that meant something to them. Light a candle in their garden and leave a note about what you'd tell them today.",
+            "p2": "Some families write one memory each year and read them together. Over time it becomes a record of how they're still part of your life."
+          },
+          "s3": {
+            "heading": "Doing something for others",
+            "p1": "Give to a cause they cared about, plant something, or do a small kindness in their name. Many people find it easier to carry the day when it holds something good."
+          },
+          "s4": {
+            "heading": "Bringing people together",
+            "p1": "Share their garden's link with family and friends and invite everyone to light a candle or leave a note on the day. People who live far apart can still gather in the same place.",
+            "p2": "And if you'd rather spend the day alone, that's a good way to remember too."
+          }
+        }
+      },
+      "children": {
+        "title": "Talking to children about loss",
+        "summary": "Gentle, honest ways to explain a death to a child and to remember together.",
+        "sections": {
+          "s1": {
+            "heading": "Use clear, simple words",
+            "p1": "Children understand more than we expect, and gentle phrases like \"went to sleep\" or \"we lost them\" can confuse or frighten them. Saying \"died\" and explaining that their body stopped working is kind, even when it feels hard to say.",
+            "p2": "Short answers are fine. Let their questions guide how much you share, and it's okay to say \"I don't know.\""
+          },
+          "s2": {
+            "heading": "Expect questions again and again",
+            "p1": "Young children often ask the same question many times, or seem fine and then upset later. That's how they make sense of it. Answer patiently each time, in the same calm words."
+          },
+          "s3": {
+            "heading": "Share your own feelings",
+            "p1": "It's okay for a child to see you sad. Telling them \"I'm crying because I miss Grandpa\" shows them that feelings are safe to have and to talk about."
+          },
+          "s4": {
+            "heading": "Remember together",
+            "p1": "Let them help: draw a picture, choose a flower for the garden, or record a voice memo telling a favorite memory. Looking at photos and telling stories helps them keep the person close as they grow."
+          }
+        }
+      },
+      "pet": {
+        "title": "Remembering a pet",
+        "summary": "Ways to honor an animal who was part of the family, and why the grief is real.",
+        "sections": {
+          "s1": {
+            "heading": "The grief is real",
+            "p1": "A pet is there every day: at the door, on the bed, at your feet while you cook. Missing them can be as deep as missing a person, and the quiet in the house can be the hardest part. There's nothing silly about it."
+          },
+          "s2": {
+            "heading": "Keep the small things",
+            "p1": "Many people keep a collar, a tag or a favorite toy. A paw print in clay, a photo book, or a short list of their funny habits keeps the everyday memories from fading."
+          },
+          "s3": {
+            "heading": "Make a place to visit",
+            "p1": "Plant something in the yard, make a small shelf of their things, or create a garden here with their photo and a few words. Friends who knew them can light a candle and share what they remember."
+          },
+          "s4": {
+            "heading": "Helping the rest of the family",
+            "p1": "Children and other pets may feel the loss too. Talk about it simply, keep routines steady, and let everyone remember in their own way."
+          }
+        }
+      },
+      "notes": {
+        "title": "What to write in a memorial note",
+        "summary": "There are no right words. Here are some easy places to start.",
+        "sections": {
+          "s1": {
+            "heading": "Talk to them, or about them",
+            "p1": "Some people write to the person directly: \"I thought of you today when…\" Others write to the family: \"Your mom was the first person who…\" Both are welcome."
+          },
+          "s2": {
+            "heading": "Share one small memory",
+            "p1": "A single moment says more than a long tribute. A trip, a phone call, a joke they always told, the way they made you feel welcome. If you're not sure where to begin, the note box offers gentle ideas to start from."
+          },
+          "s3": {
+            "heading": "Simple words are enough",
+            "p1": "\"I miss you.\" \"Thank you for everything.\" \"Thinking of all of you today.\" Short notes matter, and families read every one."
+          },
+          "s4": {
+            "heading": "Come back when you're ready",
+            "p1": "You can write again on a birthday, a holiday, or any ordinary day you think of them. You can always edit or delete your own note."
+          }
+        }
+      },
+      "epitaph": {
+        "title": "How to write an epitaph",
+        "summary": "Finding a few words for the stone that sound like the person you're remembering.",
+        "sections": {
+          "s1": {
+            "heading": "What an epitaph is",
+            "p1": "An epitaph is the short line on a gravestone under the name and dates. It can be a phrase they said, a line from a song or poem, a few words about who they were, or a message from the family."
+          },
+          "s2": {
+            "heading": "Start with them",
+            "p1": "Think about what people always said about them, or what they always said. \"Always the first to laugh.\" \"Gone fishing.\" \"She made every garden feel like home.\" A line that sounds like them is better than one that sounds formal."
+          },
+          "s3": {
+            "heading": "Keep it short",
+            "p1": "One line usually reads best, under about ten words. Say it aloud; if it feels natural, it's probably right."
+          },
+          "s4": {
+            "heading": "You can change it",
+            "p1": "On this site you can add or change the epitaph any time from the garden's Edit page, so there's no pressure to get it perfect today."
+          }
+        }
+      }
+    }
   }
 }

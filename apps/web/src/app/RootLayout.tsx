@@ -67,6 +67,12 @@ export function RootLayout() {
           </Link>
           <Link
             className="min-h-touch can-hover:hover:underline inline-flex items-center px-2 underline-offset-4"
+            to="/guides"
+          >
+            {t('footer.guides')}
+          </Link>
+          <Link
+            className="min-h-touch can-hover:hover:underline inline-flex items-center px-2 underline-offset-4"
             to="/contact"
           >
             {t('footer.contact')}

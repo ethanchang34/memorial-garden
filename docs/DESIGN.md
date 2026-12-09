@@ -562,7 +562,7 @@ All public memorials are indexed (§2), and search is the main free source of ne
 - The memorial page has a Share button. Shared links show the stone preview image and name (§6.14).
 - After someone leaves a note, a small, dismissible "Invite others to leave a note" link. Never a pop-up and never repeated.
 
-**Guides (`/guides/*`):** a handful of static, genuinely helpful articles written in Markdown/MDX, built at compile time and indexed: "How to write a eulogy", "Ways to remember a loved one on their birthday", "How to talk to children about loss", "Remembering a pet". Each ends with a soft "Create a memorial" link.
+**Guides (`/guides/*`):** a handful of static, genuinely helpful articles written in Markdown/MDX, built at compile time and indexed: "How to write a eulogy", "Ways to remember a loved one on their birthday", "How to talk to children about loss", "Remembering a pet". Each ends with a soft "Create a memorial" link. **Built 2026-12-09:** six guides at `/guides` (eulogy, what to write in a note, epitaph, birthdays and anniversaries, talking to children, remembering a pet), linked from the footer, the Help page and the epitaph field. Text lives in the locale file (`guides.items`), structure in `core/guides.ts`. Owner decision: no "not medical advice" line or crisis number on the guides; the guides stay practical and personal, and the Terms carry one general "not professional advice" clause.
 
 **Support (contact form, `/contact`):**
 
