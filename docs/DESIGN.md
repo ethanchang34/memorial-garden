@@ -533,11 +533,12 @@ All public memorials are indexed (§2), and search is the main free source of ne
 
 ### 6.15 Home page (`/`)
 
-1. **Hero:** an illustrated garden scene using the current time-of-day lighting, a one-line welcome ("A quiet place to remember the people we love"), and two buttons: **Create a memorial** and **Find someone** (a search box that expands inline).
+1. **Hero:** an illustrated garden scene using the current time-of-day lighting (**built 2026-12-09:** the real `GardenScene` inside the arched card, stone reading "Forever Loved" with a vase of three flowers, one incense stick and three candles; decorative and hidden from screen readers), a one-line welcome ("A quiet place to remember the people we love"), and two buttons: **Create a memorial** and **Find someone** (a search box that expands inline).
 2. **Recently tended:** cards for memorials with recent visits, notes, or decorations. Only memorials with activity in the last 7 days are shown, ranked by activity with some randomness so the same few memorials don't always appear at the top.
 3. **These gardens would love a visit:** shared gardens nobody has tended in 30 days (replaced New gardens on 2026-12-10).
 4. **How it works:** three short illustrated steps (Create · Visit & write · Tend & decorate).
-5. Footer: About, Donate, Terms, Privacy, DMCA, Contact.
+5. **A gentle place (built 2026-12-09):** three short promises: always free to visit, no ads ever, a new garden stays private until you share it.
+6. Footer: About, Donate, Terms, Privacy, DMCA, Contact.
 
 - Signed-in users also get a **"Your favorites"** row at the top. **Changed 2026-12-09 (owner request):** the Recently tended row is removed (and `recently_tended()` dropped); Your favorites has no subtitle; home section headings ("Your favorites", "These gardens would love a visit", "How it works") are larger, 30px on phones and 36px from 640px.
 - **Built 2026-12-10 (owner request):** **Favorites:** a Favorite button (heart) beside Share on any shared garden; signed-in people only (visitors and signed-out people are asked to sign in). `public.favorites` (one row per person and garden, RLS: you see, add and remove only your own; only shared gardens; at most 500 per person). `my_favorites()` (security invoker) lists up to 50, newest first; gardens that are hidden or removed drop out. Favorites are private: nobody else, including the garden's owner, sees who favorited. **These gardens would love a visit:** `gardens_needing_love()` (security definer, like Recently tended) returns up to 10 shared gardens that were shared over 30 days ago and have had no candle, flower, incense, cleaning, visible note, memo or photo in 30 days, the longest-quiet first, in a side-scrolling row; hidden when there are none. It takes about 0.3 s with 20,000 gardens; past that, compute it hourly with pg_cron into a small table. **New gardens** is removed from the home page (owner request); search still finds every shared garden.

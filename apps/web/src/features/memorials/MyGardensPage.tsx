@@ -34,7 +34,21 @@ function GardenList() {
   const format = useDateFormat();
   const memorials = useMyMemorials();
 
-  if (memorials.isPending) return <p className="text-muted-foreground">{t('common.loading')}</p>;
+  if (memorials.isPending)
+    return (
+      <div className="flex flex-col gap-3" data-loading="">
+        {[0, 1].map((index) => (
+          <div
+            key={index}
+            aria-hidden="true"
+            className="border-border bg-card h-24 rounded-xl border motion-safe:animate-pulse"
+          />
+        ))}
+        <p role="status" className="sr-only">
+          {t('common.loading')}
+        </p>
+      </div>
+    );
   if (memorials.isError) return <p role="alert">{t('memorial.mine.loadFailed')}</p>;
   if (memorials.data.length === 0)
     return <p className="text-muted-foreground text-lg">{t('memorial.mine.empty')}</p>;

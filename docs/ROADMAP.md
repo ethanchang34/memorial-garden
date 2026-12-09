@@ -40,7 +40,7 @@ Each milestone is shippable on its own. Check items off as you go.
 - [x] Browse + search by name (memorial cards linking to each garden)
 - [x] Edit a memorial (`/m/:slug/edit`) and write the life story (`memorials.life_story`); drafts' slugs follow the name
 - [x] Share screen after publishing + Share button (native share sheet on phones)
-- [x] Home page: hero, Find someone, Your favorites, These gardens would love a visit, How it works (2026-12-10: favorites and quiet gardens added, New gardens and Recently tended removed)
+- [x] Home page: hero, Find someone, Your favorites, These gardens would love a visit, How it works, A gentle place (2026-12-10: favorites and quiet gardens added, New gardens and Recently tended removed; 2026-12-09: real garden scene in the hero; calm loading placeholders)
 - [x] Time-of-day lighting: honeyed orchard keyframes (morning, day, golden hour, evening, night) blended by local time at page load
 - [ ] Setting to pin a time-of-day look
 - [ ] Slot and object system: scene slots, objects with attachment points, parts; code-drawn vase, flowers, and candle as the first objects
@@ -120,7 +120,7 @@ Model: [MONETIZATION.md](MONETIZATION.md) (no coins).
 - [ ] Domain + Stripe live mode
 - [ ] Accessibility pass (keyboard, contrast, reduced motion) (automated axe WCAG 2.2 AA checks pass on every main page and dialog, `e2e/accessibility.spec.ts`; still to do: a screen-reader walk-through on iPhone VoiceOver)
 - [ ] Tradition review with people from each tradition (DESIGN §6.12)
-- [ ] Responsive pass on real devices (iOS Safari, Android Chrome) + all test viewports in DESIGN §7.1
+- [ ] Responsive pass on real devices (iOS Safari done by the owner 2026-12-09; Android Chrome left) + all test viewports in DESIGN §7.1
 
 ## Later
 

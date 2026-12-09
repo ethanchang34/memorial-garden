@@ -289,75 +289,12 @@ h1 {
   overflow: hidden;
   border: 1px solid rgb(142 138 130 / 18%);
   border-radius: 48% 48% 2rem 2rem;
-  background: #e6edeb;
+  background: var(--color-muted);
   box-shadow: 0 2rem 5rem rgb(47 46 43 / 10%);
 }
-.garden-sky {
+[data-hero-garden] > svg {
   position: absolute;
-  inset: 0 0 35%;
-  background:
-    radial-gradient(ellipse at 68% 28%, #fff8dc 0, transparent 26%),
-    linear-gradient(#dce6e8, #f3e8d7);
-}
-.garden-hill {
-  position: absolute;
-  inset: auto -10% -12% -10%;
-  height: 58%;
-  border-radius: 50% 50% 0 0;
-  background: linear-gradient(145deg, #b8c6a0, #82966e);
-}
-.garden-stone {
-  position: absolute;
-  bottom: 15%;
-  left: 50%;
-  display: flex;
-  width: min(42%, 12rem);
-  aspect-ratio: 0.76;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.75rem;
-  transform: translateX(-50%);
-  border: 2px solid #aaa69f;
-  border-radius: 48% 48% 0.6rem 0.6rem;
-  background: linear-gradient(100deg, #d9d6cf, #c5c1b8 50%, #e0ddd6);
-  box-shadow: 0 1rem 2rem rgb(47 46 43 / 15%);
-}
-.stone-flower {
-  color: #88977a;
-  font-size: clamp(1.5rem, 5vw, 2.5rem);
-}
-.stone-line {
-  width: 58%;
-  height: 3px;
-  border-radius: 99px;
-  background: #a39f96;
-}
-.stone-line-short {
-  width: 36%;
-}
-.garden-flower {
-  position: absolute;
-  z-index: 1;
-  color: #f3e4db;
-  text-shadow: 0 1px 2px rgb(47 46 43 / 12%);
-}
-.flower-one {
-  bottom: 16%;
-  left: 16%;
-  font-size: 2.5rem;
-}
-.flower-two {
-  right: 14%;
-  bottom: 24%;
-  color: #e8d8a8;
-  font-size: 2rem;
-}
-.flower-three {
-  right: 25%;
-  bottom: 10%;
-  color: #e0c5c0;
-  font-size: 1.5rem;
+  inset: 0;
 }
 .site-footer {
   padding-block: 1.5rem 2rem;
@@ -1331,19 +1268,19 @@ h1 {
   height: calc(80svh + var(--header-height));
 }
 
-:root:has([data-garden]) {
+:root:has([data-garden], [data-garden-loading]) {
   scroll-padding-top: var(--header-height);
 }
 
-body:has([data-garden]) [data-draft-notice] {
+body:has([data-garden], [data-garden-loading]) [data-draft-notice] {
   margin-top: calc(var(--header-height) + 1rem);
 }
 
-body:has([data-garden]) {
+body:has([data-garden], [data-garden-loading]) {
   background: color-mix(in srgb, var(--color-bg) 86%, var(--color-gold));
 }
 
-body:has([data-garden]) .site-header {
+body:has([data-garden], [data-garden-loading]) .site-header {
   position: fixed;
   inset: 0 0 auto;
   z-index: 40;

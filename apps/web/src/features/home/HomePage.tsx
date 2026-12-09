@@ -2,12 +2,16 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
+import type { FlowerType } from '@/core/flowers';
 import { MemorialCard } from '@/features/browse/MemorialCard';
 import { SearchForm } from '@/features/browse/SearchForm';
+import { GardenScene } from '@/features/garden/GardenScene';
 import type { Memorial } from '@/core/memorial';
 import { useFavorites, useGardensNeedingLove } from '@/features/browse/useBrowse';
 
 const STEPS = ['create', 'visit', 'tend'] as const;
+const PROMISES = ['free', 'quiet', 'private'] as const;
+const HERO_FLOWERS: readonly FlowerType[] = ['rose', 'daisy', 'tulip'];
 const SECTION_HEADING = 'font-display text-3xl sm:text-4xl';
 
 export function HomePage() {
@@ -34,17 +38,16 @@ export function HomePage() {
             )}
           </div>
         </div>
-        <div className="garden-card" aria-hidden="true">
-          <div className="garden-sky" />
-          <div className="garden-hill" />
-          <div className="garden-stone">
-            <span className="stone-flower">✿</span>
-            <span className="stone-line" />
-            <span className="stone-line stone-line-short" />
-          </div>
-          <span className="garden-flower flower-one">✿</span>
-          <span className="garden-flower flower-two">✿</span>
-          <span className="garden-flower flower-three">✿</span>
+        <div className="garden-card" aria-hidden="true" data-hero-garden="">
+          <GardenScene
+            name={t('home.heroStone')}
+            dates=""
+            label=""
+            seed="home"
+            candlesLit={3}
+            flowers={HERO_FLOWERS}
+            incenseLit={1}
+          />
         </div>
       </section>
       <Favorites />
@@ -70,6 +73,24 @@ export function HomePage() {
             </li>
           ))}
         </ol>
+      </section>
+      <section
+        aria-labelledby="promise-heading"
+        className="mx-auto flex w-[min(100%-2rem,1280px)] flex-col gap-5 py-10"
+      >
+        <h2 id="promise-heading" className={SECTION_HEADING}>
+          {t('home.promiseHeading')}
+        </h2>
+        <ul className="grid gap-4 sm:grid-cols-3">
+          {PROMISES.map((promise) => (
+            <li key={promise} className="flex flex-col gap-2">
+              <h3 className="text-xl">{t(`home.promise.${promise}.title`)}</h3>
+              <p className="text-muted-foreground leading-relaxed">
+                {t(`home.promise.${promise}.body`)}
+              </p>
+            </li>
+          ))}
+        </ul>
       </section>
     </>
   );
