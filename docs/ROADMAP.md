@@ -120,7 +120,7 @@ Model: [MONETIZATION.md](MONETIZATION.md) (no coins).
 - [ ] Domain + Stripe live mode
 - [ ] Accessibility pass (keyboard, contrast, reduced motion) (automated axe WCAG 2.2 AA checks pass on every main page and dialog, `e2e/accessibility.spec.ts`; still to do: a screen-reader walk-through on iPhone VoiceOver)
 - [ ] Tradition review with people from each tradition (DESIGN §6.12)
-- [ ] Responsive pass on real devices (iOS Safari, Android Chrome) + all test viewports in DESIGN §7.1
+- [ ] Responsive pass on real devices (iOS Safari done by the owner 2026-12-09; Android Chrome left) + all test viewports in DESIGN §7.1
 
 ## Later
 

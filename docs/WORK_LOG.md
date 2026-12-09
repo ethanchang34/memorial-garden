@@ -131,6 +131,7 @@ Build free, pay once to share ($20 to start, test $29); visitors never pay; no c
 45. [x] Photo by the stone (owner request 2026-12-09). The garden's owner opens a photo and taps Place by the stone; it appears in the garden as a small print with a rippled paper edge, leaning against the stone below the dates. Placing another photo swaps it. Anyone can tap it to open the photo; the owner also gets Take back from the stone. Hiding or deleting the photo takes it off the stone. Migration `20261213000000_stone_photo`.
 46. [x] Turnstile decision (owner 2026-12-09). No per-action Turnstile for now: Supabase already checks Turnstile for visitor accounts, notes, memos, reports and new gardens need Google sign-in, and each has a database limit. Revisit if spam shows up (DESIGN §8.1).
 47. [x] Home and loading polish (2026-12-09). The home page's top picture is now the real garden (a stone reading "Forever Loved", flowers, incense and candles, lit for the time of day) instead of the early placeholder drawing. A new "A gentle place" section says it's always free to visit, has no ads, and keeps new gardens private until shared. While a garden loads you see a softly pulsing outline of the garden instead of "Loading…"; Your gardens shows placeholder cards.
+48. [x] Footer placeholder removed (owner request 2026-12-09). The "Your garden is taking shape" line left over from the first build is gone; the footer now shows only Help and Contact. The owner also finished testing on his iPhone.
 
 ### Before building further: core-loop test
 
