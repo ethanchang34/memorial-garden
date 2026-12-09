@@ -54,17 +54,18 @@ test.describe('finding a garden', () => {
     await expect(page.locator('[data-memorial-card]')).toHaveCount(0);
   });
 
-  test('the home page shows gardens tended this week', async ({ page, supabase }) => {
-    supabase.tended = [supabase.memorials[1]!.id];
-    await page.goto('/');
-    const tended = page.getByRole('region', { name: 'Recently tended' });
-    await expect(tended.locator('[data-memorial-card]')).toHaveText([/Joe Grey/]);
-  });
-
-  test('with nothing tended this week the row stays hidden', async ({ page }) => {
+  test('the home page has no Recently tended row', async ({ page }) => {
     await page.goto('/');
     await expect(page.getByRole('region', { name: 'How it works' })).toBeVisible();
     await expect(page.getByRole('region', { name: 'Recently tended' })).toHaveCount(0);
+  });
+
+  test('home section headings are larger than body text', async ({ page }) => {
+    await page.goto('/');
+    const size = await page
+      .getByRole('heading', { name: 'How it works' })
+      .evaluate((element) => parseFloat(getComputedStyle(element).fontSize));
+    expect(size).toBeGreaterThanOrEqual(30);
   });
 
   test('quiet gardens show in a side-scrolling row, and the row hides when there are none', async ({

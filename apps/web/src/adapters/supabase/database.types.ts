@@ -185,10 +185,6 @@ export type Database = {
         Args: { cap_gb: number; reason: string };
         Returns: undefined;
       };
-      recently_tended: {
-        Args: { max_items?: number };
-        Returns: Database['public']['Tables']['memorials']['Row'][];
-      };
       gardens_needing_love: {
         Args: { max_items?: number };
         Returns: Database['public']['Tables']['memorials']['Row'][];

@@ -167,7 +167,6 @@ export type SupabaseMock = {
   memorialFailNext?: boolean;
   reports: { target_type?: string; target_id: string; reason: string; details: string | null }[];
   mediaReportQueue: Record<string, unknown>[];
-  tended: string[];
   needingLove: string[];
   favorites: string[];
   mediaDecisions: { kind: string; target: string; decision: string; reason: string }[];
@@ -265,7 +264,6 @@ async function installSupabaseMock(page: Page): Promise<SupabaseMock> {
     displayNames: {},
     reports: [],
     mediaReportQueue: [],
-    tended: [],
     needingLove: [],
     favorites: [],
     mediaDecisions: [],
@@ -460,12 +458,6 @@ async function installSupabaseMock(page: Page): Promise<SupabaseMock> {
         return route.fulfill({ status: 204, headers, body: '' });
       }
     }
-    if (url.pathname === '/rest/v1/rpc/recently_tended' && method === 'POST')
-      return json(
-        mock.tended
-          .map((id) => mock.memorials.find((row) => row.id === id))
-          .filter((row) => row?.status === 'published'),
-      );
     if (url.pathname === '/rest/v1/rpc/search_memorials' && method === 'POST') {
       const fold = (text: string) =>
         text
