@@ -37,6 +37,12 @@ export function HelpPage() {
         ))}
       </div>
       <div className="flex flex-wrap items-center gap-3">
+        <p>{t('help.guidesPrompt')}</p>
+        <Button asChild variant="secondary">
+          <Link to="/guides">{t('help.guidesLink')}</Link>
+        </Button>
+      </div>
+      <div className="flex flex-wrap items-center gap-3">
         <p>{t('help.contactPrompt')}</p>
         <Button asChild variant="secondary">
           <Link to="/contact">{t('help.contactLink')}</Link>

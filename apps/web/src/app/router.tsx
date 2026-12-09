@@ -2,6 +2,7 @@ import { createBrowserRouter, type RouteObject } from 'react-router';
 import { RootLayout } from '@/app/RootLayout';
 import { AdminReportsPage } from '@/features/admin/AdminReportsPage';
 import { BrowsePage } from '@/features/browse/BrowsePage';
+import { GuidePage, GuidesPage } from '@/features/guides/GuidesPage';
 import { HomePage } from '@/features/home/HomePage';
 import { CreateMemorialPage } from '@/features/memorials/CreateMemorialPage';
 import { EditMemorialPage } from '@/features/memorials/EditMemorialPage';
@@ -68,6 +69,8 @@ export const router = createBrowserRouter([
       { path: 'browse', element: <BrowsePage /> },
       { path: 'help', element: <HelpPage /> },
       { path: 'contact', element: <ContactPage /> },
+      { path: 'guides', element: <GuidesPage /> },
+      { path: 'guides/:slug', element: <GuidePage /> },
       ...uiPreviewRoutes,
       { path: '*', element: <NotFoundPage /> },
     ],

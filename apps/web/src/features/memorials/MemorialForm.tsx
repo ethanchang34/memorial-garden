@@ -6,6 +6,7 @@ import {
 } from '@memorial-garden/shared';
 import { useId, useState, type FormEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -130,6 +131,11 @@ export function MemorialForm({
         <p id={`${epitaphId}-help`} className="text-muted-foreground text-sm">
           {t('memorial.form.epitaphHelp')}
         </p>
+        <Button asChild variant="ghost" size="small" className="self-start">
+          <Link to="/guides/how-to-write-an-epitaph" target="_blank" rel="noopener">
+            {t('memorial.form.epitaphGuide')}
+          </Link>
+        </Button>
       </div>
       <div className="flex flex-wrap items-center gap-3">
         <Button type="submit" disabled={pending}>

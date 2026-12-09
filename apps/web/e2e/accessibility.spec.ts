@@ -34,6 +34,8 @@ test.describe('accessibility', () => {
     ['search', '/browse?q=rosa'],
     ['help', '/help'],
     ['contact', '/contact'],
+    ['guides', '/guides'],
+    ['guide', '/guides/how-to-write-a-eulogy'],
     ['a memorial', '/m/rosa-martinez-2024'],
     ['not found', '/nowhere'],
   ] as const) {
