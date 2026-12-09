@@ -153,7 +153,17 @@ export function NotesString({
       }
     >
       <Dialog open={writing} onOpenChange={setWriting}>
-        <DialogContent ref={composer} aria-describedby={undefined} onCloseAutoFocus={returnFocus}>
+        <DialogContent
+          ref={composer}
+          aria-describedby={undefined}
+          onCloseAutoFocus={returnFocus}
+          onOpenAutoFocus={(event) => {
+            const field = composer.current?.querySelector('textarea');
+            if (!field) return;
+            event.preventDefault();
+            field.focus();
+          }}
+        >
           <DialogHeader>
             <DialogTitle>{t('memorial.notes.write')}</DialogTitle>
           </DialogHeader>
@@ -162,6 +172,7 @@ export function NotesString({
           ) : (
             <NoteForm
               autoFocus
+              promptName={memorial.fullName}
               submitLabel={t('memorial.notes.post')}
               pending={create.isPending}
               onCancel={() => setWriting(false)}

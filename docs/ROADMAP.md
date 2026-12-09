@@ -63,7 +63,7 @@ Each milestone is shippable on its own. Check items off as you go.
 - [ ] Turnstile on submit (deferred 2026-12-09, owner decision: visitor accounts are already Turnstile-checked by Supabase and the rest need Google plus database limits; revisit if spam appears)
 - [x] New-account limits (first 24h): 5 notes (memorial and memo limits come with those features)
 - [ ] Owner notification bell (`notifications` table, triggers, Realtime or polling)
-- [ ] Memory prompts in the note composer (`memory_prompts`, ~30 seeded)
+- [x] Memory prompts in the note composer and voice memo recorder (2026-12-09; 30 prompts in the locale file for now)
 
 ## M3 — Weathering & cleaning
 

@@ -1,5 +1,5 @@
 import { NOTE_MAX_LENGTH, noteBodyProblem, normalizeNoteBody } from '@memorial-garden/shared';
-import { useId, useState, type FormEvent } from 'react';
+import { useId, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { useDateFormat } from '@/app/useDateFormat';
@@ -9,6 +9,8 @@ import { NoteError, type Note } from '@/core/notes';
 import { cn } from '@/lib/utils';
 import { useNoteActions } from './useNotes';
 import { ReportForm } from '../report/ReportForm';
+import { MemoryPrompt, ShowPromptsButton } from './MemoryPrompt';
+import { usePromptsHidden } from './usePromptsHidden';
 
 function noteErrorMessage(error: unknown, t: (key: string) => string): string {
   if (error instanceof NoteError && error.code === 'rate_limit')
@@ -25,6 +27,7 @@ type NoteFormProps = {
   onSubmit: (body: string) => Promise<unknown>;
   onCancel?: () => void;
   autoFocus?: boolean;
+  promptName?: string;
 };
 
 export function NoteForm({
@@ -34,11 +37,15 @@ export function NoteForm({
   onSubmit,
   onCancel,
   autoFocus,
+  promptName,
 }: NoteFormProps) {
   const { t } = useTranslation();
   const id = useId();
   const [body, setBody] = useState(initial);
   const [touched, setTouched] = useState(false);
+  const [promptsOff, setPromptsOff] = usePromptsHidden();
+  const field = useRef<HTMLTextAreaElement>(null);
+  const showPrompt = promptName !== undefined && !promptsOff && body.trim() === '';
   const problem = noteBodyProblem(body);
   const length = [...normalizeNoteBody(body)].length;
   const showProblem = touched && problem !== null;
@@ -57,10 +64,29 @@ export function NoteForm({
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-2" noValidate>
+      {showPrompt ? (
+        <MemoryPrompt
+          name={promptName}
+          onHide={() => {
+            setPromptsOff(true);
+            field.current?.focus();
+          }}
+          onUse={(opener) => {
+            setBody(opener);
+            requestAnimationFrame(() => {
+              const node = field.current;
+              if (!node) return;
+              node.focus();
+              node.setSelectionRange(opener.length, opener.length);
+            });
+          }}
+        />
+      ) : null}
       <label htmlFor={id} className="sr-only">
         {t('memorial.notes.fieldLabel')}
       </label>
       <Textarea
+        ref={field}
         id={id}
         value={body}
         rows={5}
@@ -82,7 +108,10 @@ export function NoteForm({
             ? t(`memorial.notes.problem.${problem}`, { max: NOTE_MAX_LENGTH })
             : t('memorial.notes.counter', { count: length, max: NOTE_MAX_LENGTH })}
         </p>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          {promptName !== undefined && promptsOff ? (
+            <ShowPromptsButton onShow={() => setPromptsOff(false)} />
+          ) : null}
           {onCancel ? (
             <Button type="button" variant="ghost" size="small" onClick={onCancel}>
               {t('common.cancel')}
