@@ -8,7 +8,7 @@ import {
 import type { AppSupabaseClient } from './client';
 
 const COLUMNS =
-  'id, slug, owner_id, full_name, born_date, born_precision, died_date, died_precision, epitaph, life_story, status';
+  'id, slug, owner_id, full_name, born_date, born_precision, died_date, died_precision, epitaph, life_story, status, stone_photo_id';
 
 type MemorialRow = {
   id: string;
@@ -22,6 +22,7 @@ type MemorialRow = {
   epitaph: string | null;
   life_story: string | null;
   status: MemorialStatus;
+  stone_photo_id: string | null;
 };
 
 function toMemorial(row: MemorialRow): Memorial {
@@ -38,6 +39,7 @@ function toMemorial(row: MemorialRow): Memorial {
     epitaph: row.epitaph,
     lifeStory: row.life_story,
     status: row.status,
+    stonePhotoId: row.stone_photo_id,
   };
 }
 
@@ -152,6 +154,14 @@ export function createSupabaseMemorials(client: AppSupabaseClient): MemorialRepo
         .limit(1);
       if (error) throw toError(error);
       return data.length > 0;
+    },
+
+    async setStonePhoto(memorialId, photoId) {
+      const { error } = await client.rpc('set_stone_photo', {
+        target_memorial: memorialId,
+        photo: photoId,
+      });
+      if (error) throw toError(error);
     },
 
     async setFavorite(userId, memorialId, favorite) {

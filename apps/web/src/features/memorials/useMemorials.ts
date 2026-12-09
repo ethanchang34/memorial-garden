@@ -109,3 +109,28 @@ export function useUpdateLifeStory(slug: string) {
     },
   });
 }
+
+export function useSetStonePhoto(memorial: Memorial) {
+  const services = useServices();
+  const queryClient = useQueryClient();
+  const key = memorialKey(memorial.slug);
+  const setPlaced = (stonePhotoId: string | null) =>
+    queryClient.setQueriesData<Memorial | null>({ queryKey: key }, (current) =>
+      current ? { ...current, stonePhotoId } : current,
+    );
+  return useMutation({
+    mutationFn: (photoId: string | null) => {
+      if (!services) throw new Error('Unavailable');
+      return services.memorials.setStonePhoto(memorial.id, photoId);
+    },
+    onMutate: (photoId) => {
+      const previous = memorial.stonePhotoId;
+      setPlaced(photoId);
+      return { previous };
+    },
+    onError: (_error, _photoId, context) => {
+      if (context) setPlaced(context.previous);
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: key }),
+  });
+}

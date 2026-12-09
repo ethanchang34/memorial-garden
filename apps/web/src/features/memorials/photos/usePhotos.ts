@@ -52,27 +52,30 @@ export function useSetPhotoHidden(memorialId: string) {
   });
 }
 
-export function usePhotoUrl(photo: Photo, privateCopy: boolean) {
+export function usePhotoUrl(photo: Photo | null, privateCopy: boolean) {
   const services = useServices();
-  const [url, setUrl] = useState<string | null>(privateCopy ? null : `/api/photos/${photo.id}`);
+  const photoId = photo?.id ?? null;
+  const [made, setMade] = useState<{ id: string; url: string } | null>(null);
 
   useEffect(() => {
-    if (!privateCopy || !services) return undefined;
-    let made: string | null = null;
+    if (!privateCopy || !services || !photoId) return undefined;
+    let created: string | null = null;
     let cancelled = false;
-    services.photos.imageUrl(photo.id, true).then(
+    services.photos.imageUrl(photoId, true).then(
       (value) => {
-        made = value;
+        created = value;
         if (cancelled) URL.revokeObjectURL(value);
-        else setUrl(value);
+        else setMade({ id: photoId, url: value });
       },
       () => undefined,
     );
     return () => {
       cancelled = true;
-      if (made) URL.revokeObjectURL(made);
+      if (created) URL.revokeObjectURL(created);
     };
-  }, [photo.id, privateCopy, services]);
+  }, [photoId, privateCopy, services]);
 
-  return privateCopy ? url : `/api/photos/${photo.id}`;
+  if (!photoId) return null;
+  if (!privateCopy) return `/api/photos/${photoId}`;
+  return made?.id === photoId ? made.url : null;
 }

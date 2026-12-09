@@ -39,6 +39,7 @@ export type Database = {
           updated_at: string;
           published_at: string | null;
           last_cleaned_at: string | null;
+          stone_photo_id: string | null;
         };
         Insert: {
           owner_id: string;
@@ -140,6 +141,10 @@ export type Database = {
       };
       set_memo_hidden: {
         Args: { memo: string; hidden: boolean };
+        Returns: undefined;
+      };
+      set_stone_photo: {
+        Args: { target_memorial: string; photo: string | null };
         Returns: undefined;
       };
       set_photo_hidden: {

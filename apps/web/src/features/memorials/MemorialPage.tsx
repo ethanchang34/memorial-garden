@@ -18,6 +18,7 @@ import { nextVase } from '@/features/garden/flowers';
 import { INCENSE_AREA } from '@/features/garden/incense';
 import { GardenScene, type SceneOverlay } from '@/features/garden/GardenScene';
 import { STONE } from '@/features/garden/moss';
+import { cardBounds, cardSize } from '@/features/garden/stonePhoto';
 import { NotFoundPage } from '@/features/not-found/NotFoundPage';
 import { useGardenSound } from '@/features/sound/sound';
 import { LightCandle } from './candles/LightCandle';
@@ -28,7 +29,9 @@ import { LightIncense } from './incense/LightIncense';
 import { useIncense, useLightIncense } from './incense/useIncense';
 import { useNotes } from './notes/useNotes';
 import { useMemos } from './memos/useMemos';
-import { usePhotos } from './photos/usePhotos';
+import { PhotoViewer } from './photos/PhotosString';
+import { StonePhotoButton } from './photos/StonePhotoButton';
+import { usePhotos, usePhotoUrl } from './photos/usePhotos';
 import { FavoriteButton } from './FavoriteButton';
 import { ShareMemorial } from './ShareMemorial';
 import { CleanStone } from './stone/CleanStone';
@@ -73,6 +76,10 @@ function MemorialView({ memorial }: { memorial: Memorial }) {
   const photoList = photos.data ?? [];
   const memos = useMemos(memorial.id);
   const memoList = memos.data ?? [];
+  const stonePhoto =
+    photoList.find((photo) => photo.id === memorial.stonePhotoId && !photo.hidden) ?? null;
+  const stonePhotoUrl = usePhotoUrl(stonePhoto, isOwner && memorial.status !== 'published');
+  const [viewingStonePhoto, setViewingStonePhoto] = useState(false);
   const canLight =
     memorial.status === 'published' && session.status !== 'unavailable' && candles.isSuccess;
   const flowers = useFlowers(memorial.id);
@@ -128,6 +135,14 @@ function MemorialView({ memorial }: { memorial: Memorial }) {
             });
           }}
         />
+      ),
+    });
+  if (stonePhoto && stonePhotoUrl)
+    overlays.push({
+      key: 'photo',
+      ...cardBounds(cardSize(stonePhoto.width, stonePhoto.height)),
+      children: (
+        <StonePhotoButton caption={stonePhoto.caption} onOpen={() => setViewingStonePhoto(true)} />
       ),
     });
   if (canPlaceFlower)
@@ -223,6 +238,11 @@ function MemorialView({ memorial }: { memorial: Memorial }) {
           justLitIncense={lightIncense.isPending || lightIncense.isSuccess}
           grime={wipeFrom ?? grime}
           wiping={wipeFrom !== null}
+          stonePhoto={
+            stonePhoto && stonePhotoUrl
+              ? { href: stonePhotoUrl, width: stonePhoto.width, height: stonePhoto.height }
+              : null
+          }
           stoneCatching={stoneHold !== 'idle'}
           seed={memorial.id}
           overlays={overlays}
@@ -240,6 +260,13 @@ function MemorialView({ memorial }: { memorial: Memorial }) {
           photosLoading={photos.isPending && photos.fetchStatus !== 'idle'}
           memos={memoList}
           memosLoading={memos.isPending && memos.fetchStatus !== 'idle'}
+        />
+        <PhotoViewer
+          memorial={memorial}
+          photo={viewingStonePhoto ? stonePhoto : null}
+          isOwner={isOwner}
+          privateCopy={isOwner && memorial.status !== 'published'}
+          onClose={() => setViewingStonePhoto(false)}
         />
       </figure>
       <header
