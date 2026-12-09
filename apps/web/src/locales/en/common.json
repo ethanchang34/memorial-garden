@@ -347,7 +347,14 @@
         "invalid": "That file couldn’t be read as a photo. Try a JPEG, PNG or HEIC photo.",
         "unknown": "The photo wasn’t added. Please try again."
       },
-      "failed": "That didn’t work. Please try again."
+      "failed": "That didn’t work. Please try again.",
+      "place": "Place by the stone",
+      "takeBack": "Take back from the stone",
+      "placed": "The photo is by the stone.",
+      "takenBack": "The photo is back in Photos.",
+      "byStoneLabel": "Photo by the stone: {{caption}}",
+      "byStoneUntitled": "Photo by the stone",
+      "byStoneHint": "See the photo"
     },
     "memos": {
       "record": "Record a memo",

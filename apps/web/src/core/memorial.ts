@@ -12,6 +12,7 @@ export type Memorial = {
   epitaph: string | null;
   lifeStory: string | null;
   status: MemorialStatus;
+  stonePhotoId: string | null;
 };
 
 export type MemorialErrorCode = 'draft_limit' | 'sharing_closed' | 'not_a_draft' | 'unknown';
@@ -35,6 +36,7 @@ export interface MemorialRepository {
   listFavorites(): Promise<Memorial[]>;
   isFavorite(memorialId: string): Promise<boolean>;
   setFavorite(userId: string, memorialId: string, favorite: boolean): Promise<void>;
+  setStonePhoto(memorialId: string, photoId: string | null): Promise<void>;
 }
 
 export const SEARCH_MIN_LENGTH = 2;

@@ -251,3 +251,10 @@ export const INCENSE_COLORS = {
 export function sceneLit(hex: string, p: GardenPalette): string {
   return mixHex(mixHex(hex, p.sun, 0.15 * p.sunGlow), p.shadow, p.dusk);
 }
+
+export const PHOTO_CARD_COLORS = {
+  paper: '#f6efe0',
+  paperLight: '#fffaf0',
+  paperShade: '#ddd2bc',
+  edge: '#b9ad95',
+};

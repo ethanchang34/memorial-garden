@@ -19,6 +19,7 @@ import { useSession } from '@/features/auth/session';
 import { cn } from '@/lib/utils';
 import { KeepsakeString, PaperSlip, type StringItem } from '../objects/KeepsakeString';
 import { ReportForm } from '../report/ReportForm';
+import { useSetStonePhoto } from '../useMemorials';
 import { useDeletePhoto, usePhotoUrl, useSetPhotoHidden, useUploadPhoto } from './usePhotos';
 
 const slipFocus =
@@ -265,7 +266,7 @@ function AddPhotoDialog({
   );
 }
 
-function PhotoViewer({
+export function PhotoViewer({
   memorial,
   photo,
   isOwner,
@@ -281,6 +282,7 @@ function PhotoViewer({
   const { t } = useTranslation();
   const remove = useDeletePhoto(memorial.id);
   const hide = useSetPhotoHidden(memorial.id);
+  const place = useSetStonePhoto(memorial);
   const [confirming, setConfirming] = useState(false);
   const [reporting, setReporting] = useState(false);
 
@@ -346,6 +348,27 @@ function PhotoViewer({
                 </>
               ) : (
                 <>
+                  {!photo.hidden ? (
+                    <Button
+                      variant="secondary"
+                      disabled={place.isPending}
+                      data-place-photo=""
+                      onClick={() => {
+                        const placed = memorial.stonePhotoId === photo.id;
+                        place.mutate(placed ? null : photo.id, {
+                          onSuccess: () =>
+                            toast(
+                              t(placed ? 'memorial.photos.takenBack' : 'memorial.photos.placed'),
+                            ),
+                          onError: () => toast.error(t('memorial.photos.failed')),
+                        });
+                      }}
+                    >
+                      {memorial.stonePhotoId === photo.id
+                        ? t('memorial.photos.takeBack')
+                        : t('memorial.photos.place')}
+                    </Button>
+                  ) : null}
                   <Button
                     variant="secondary"
                     disabled={hide.isPending}

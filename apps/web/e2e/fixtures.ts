@@ -19,6 +19,7 @@ export type MemorialRow = {
   epitaph: string | null;
   life_story: string | null;
   status: 'draft' | 'published' | 'hidden' | 'removed';
+  stone_photo_id: string | null;
 };
 
 export type FlowerCreditRow = {
@@ -87,6 +88,7 @@ export function memorialRow(
     epitaph: null,
     life_story: null,
     status: 'published',
+    stone_photo_id: null,
     ...overrides,
   };
 }
@@ -431,6 +433,14 @@ async function installSupabaseMock(page: Page): Promise<SupabaseMock> {
       const limit = Number(url.searchParams.get('limit') ?? 'NaN');
       if (Number.isFinite(limit)) rows = rows.slice(0, limit);
       return json(rows);
+    }
+    if (url.pathname === '/rest/v1/rpc/set_stone_photo' && method === 'POST') {
+      const { target_memorial, photo } = body as { target_memorial: string; photo: string | null };
+      const row = mock.memorials.find((memorial) => memorial.id === target_memorial);
+      if (!row || !mock.signedIn || row.owner_id !== TEST_USER_ID)
+        return json({ code: 'P0002', message: 'Memorial not found' }, 400);
+      row.stone_photo_id = photo;
+      return json(null);
     }
     if (url.pathname === '/rest/v1/rpc/gardens_needing_love' && method === 'POST')
       return json(

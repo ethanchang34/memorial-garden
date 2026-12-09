@@ -6,6 +6,7 @@ import { CandleCluster } from './CandleCluster';
 import { FlowerVases } from './FlowerVases';
 import { IncenseBurner } from './IncenseBurner';
 import { Headstone } from './Headstone';
+import { StonePhotoCard, type StonePhotoImage } from './StonePhotoCard';
 import { buildHedgeRow, type HedgeLobe } from './hedges';
 import { FallingLeaves } from './FallingLeaves';
 import { Fireflies } from './Fireflies';
@@ -29,6 +30,7 @@ type GardenSceneProps = {
   seed?: string;
   wiping?: boolean;
   stoneCatching?: boolean;
+  stonePhoto?: StonePhotoImage | null;
   overlays?: readonly SceneOverlay[];
 };
 
@@ -175,6 +177,7 @@ export function GardenScene({
   seed = name,
   wiping = false,
   stoneCatching = false,
+  stonePhoto = null,
   overlays = [],
 }: GardenSceneProps) {
   const [loadedAt] = useState(() => now ?? new Date());
@@ -309,6 +312,8 @@ export function GardenScene({
             id={id}
           />
         </g>
+
+        {stonePhoto ? <StonePhotoCard image={stonePhoto} p={p} id={id} /> : null}
 
         <FlowerVases types={flowers} justPlaced={justPlaced} p={p} id={id} />
 

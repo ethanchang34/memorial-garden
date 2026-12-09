@@ -997,7 +997,8 @@ h1 {
 
 [data-slot='candle'],
 [data-slot='vase'],
-[data-slot='incense'] {
+[data-slot='incense'],
+[data-slot='photo'] {
   transform-box: fill-box;
   transform-origin: 50% 100%;
   transition:
@@ -1007,14 +1008,16 @@ h1 {
 
 [data-slot='candle'],
 [data-slot='vase'],
-[data-slot='incense'] {
+[data-slot='incense'],
+[data-slot='photo'] {
   --lift-scale: 1.025;
 }
 
 @media (hover: hover) and (pointer: fine) {
   [data-garden]:has([data-overlay='candle'] button:hover) [data-slot='candle'],
   [data-garden]:has([data-overlay='flower'] button:hover) [data-slot='vase'],
-  [data-garden]:has([data-overlay='incense'] button:hover) [data-slot='incense'] {
+  [data-garden]:has([data-overlay='incense'] button:hover) [data-slot='incense'],
+  [data-garden]:has([data-overlay='photo'] button:hover) [data-slot='photo'] {
     transform: translateY(-1px) scale(var(--lift-scale));
     filter: drop-shadow(0 3px 3px color-mix(in srgb, var(--color-ink) 22%, transparent));
   }
@@ -1022,7 +1025,8 @@ h1 {
 
 [data-garden]:has([data-overlay='candle'] button:focus-visible) [data-slot='candle'],
 [data-garden]:has([data-overlay='flower'] button:focus-visible) [data-slot='vase'],
-[data-garden]:has([data-overlay='incense'] button:focus-visible) [data-slot='incense'] {
+[data-garden]:has([data-overlay='incense'] button:focus-visible) [data-slot='incense'],
+[data-garden]:has([data-overlay='photo'] button:focus-visible) [data-slot='photo'] {
   transform: translateY(-1px) scale(var(--lift-scale));
   filter: drop-shadow(0 3px 3px color-mix(in srgb, var(--color-ink) 22%, transparent));
 }
@@ -1060,6 +1064,7 @@ h1 {
 [data-garden]:has([data-overlay='flower'] button:active) [data-slot='vase'],
 [data-garden]:has([data-overlay='candle'] button:active) [data-slot='candle'],
 [data-garden]:has([data-overlay='incense'] button:active) [data-slot='incense'],
+[data-garden]:has([data-overlay='photo'] button:active) [data-slot='photo'],
 [data-garden]:has([data-overlay='candle'] [data-holding]) [data-slot='candle'],
 [data-garden]:has([data-overlay='incense'] [data-holding]) [data-slot='incense'] {
   transform: translateY(0.5px) scale(calc(2 - var(--lift-scale)));
