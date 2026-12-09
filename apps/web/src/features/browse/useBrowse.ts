@@ -1,5 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { useServices } from '@/app/services';
+import { useSession } from '@/features/auth/session';
+
+export const favoritesKey = (userId: string) => ['memorials', 'favorites', userId] as const;
 
 export function useMemorialSearch(query: string | null) {
   const services = useServices();
@@ -21,12 +24,23 @@ export function useRecentlyTended(limit: number) {
   });
 }
 
-export function useRecentMemorials(limit: number) {
+export function useGardensNeedingLove(limit: number) {
   const services = useServices();
   return useQuery({
-    queryKey: ['memorials', 'recent', limit],
-    queryFn: () => (services ? services.memorials.listRecent(limit) : []),
+    queryKey: ['memorials', 'love', limit],
+    queryFn: () => (services ? services.memorials.listNeedingLove(limit) : []),
     enabled: Boolean(services),
-    staleTime: 60_000,
+    staleTime: 10 * 60_000,
+  });
+}
+
+export function useFavorites() {
+  const services = useServices();
+  const session = useSession();
+  const userId = session.status === 'signed-in' ? session.user.id : null;
+  return useQuery({
+    queryKey: favoritesKey(userId ?? 'none'),
+    queryFn: () => (services ? services.memorials.listFavorites() : []),
+    enabled: Boolean(services && userId),
   });
 }

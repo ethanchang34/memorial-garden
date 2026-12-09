@@ -138,15 +138,36 @@ export function createSupabaseMemorials(client: AppSupabaseClient): MemorialRepo
       return (data as MemorialRow[]).map(toMemorial);
     },
 
-    async listRecent(limit) {
+    async listNeedingLove(limit) {
       const { data, error } = await client
-        .from('memorials')
-        .select(COLUMNS)
-        .eq('status', 'published')
-        .order('published_at', { ascending: false })
-        .limit(limit);
+        .rpc('gardens_needing_love', { max_items: limit })
+        .select(COLUMNS);
       if (error) throw toError(error);
-      return data.map(toMemorial);
+      return (data as MemorialRow[]).map(toMemorial);
+    },
+
+    async listFavorites() {
+      const { data, error } = await client.rpc('my_favorites').select(COLUMNS);
+      if (error) throw toError(error);
+      return (data as MemorialRow[]).map(toMemorial);
+    },
+
+    async isFavorite(memorialId) {
+      const { data, error } = await client
+        .from('favorites')
+        .select('memorial_id')
+        .eq('memorial_id', memorialId)
+        .limit(1);
+      if (error) throw toError(error);
+      return data.length > 0;
+    },
+
+    async setFavorite(userId, memorialId, favorite) {
+      const { error } = favorite
+        ? await client.from('favorites').insert({ user_id: userId, memorial_id: memorialId })
+        : await client.from('favorites').delete().eq('memorial_id', memorialId);
+      if (error && error.code === '23505') return;
+      if (error) throw toError(error);
     },
   };
 }

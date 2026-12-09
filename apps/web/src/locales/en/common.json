@@ -391,6 +391,13 @@
       "failed": "That didn’t work. Please try again.",
       "play": "Play the memo from {{name}}",
       "pause": "Pause the memo from {{name}}"
+    },
+    "favorite": {
+      "button": "Favorite",
+      "added": "Added to your favorites. You’ll find it on the home page.",
+      "removed": "Removed from your favorites.",
+      "failed": "We couldn’t update your favorites. Please try again.",
+      "signInPrompt": "Sign in to keep your favorite gardens on the home page."
     }
   },
   "home": {
@@ -403,9 +410,6 @@
     "findPlaceholder": "Their name",
     "findLabel": "Search for a garden by name",
     "findSubmit": "Search",
-    "newHeading": "New gardens",
-    "newEmpty": "The first gardens are being planted.",
-    "newFailed": "We couldn’t load the newest gardens.",
     "howHeading": "How it works",
     "how": {
       "create": {
@@ -422,7 +426,11 @@
       }
     },
     "tendedHeading": "Recently tended",
-    "tendedIntro": "Gardens where someone lit a candle, left flowers or a note this week."
+    "tendedIntro": "Gardens where someone lit a candle, left flowers or a note this week.",
+    "favoritesHeading": "Your favorites",
+    "favoritesIntro": "Gardens you keep close.",
+    "loveHeading": "These gardens would love a visit",
+    "loveIntro": "No one has tended them in over a month. A candle or a few words goes a long way."
   },
   "notFound": {
     "heading": "This path leads nowhere",

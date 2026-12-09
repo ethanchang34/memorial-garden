@@ -168,6 +168,8 @@ export type SupabaseMock = {
   reports: { target_type?: string; target_id: string; reason: string; details: string | null }[];
   mediaReportQueue: Record<string, unknown>[];
   tended: string[];
+  needingLove: string[];
+  favorites: string[];
   mediaDecisions: { kind: string; target: string; decision: string; reason: string }[];
   reportFailNext?: 'report_rate_limit';
   reportQueue: AdminQueueRow[];
@@ -264,6 +266,8 @@ async function installSupabaseMock(page: Page): Promise<SupabaseMock> {
     reports: [],
     mediaReportQueue: [],
     tended: [],
+    needingLove: [],
+    favorites: [],
     mediaDecisions: [],
     reportQueue: [],
     adminActions: [],
@@ -429,6 +433,32 @@ async function installSupabaseMock(page: Page): Promise<SupabaseMock> {
       const limit = Number(url.searchParams.get('limit') ?? 'NaN');
       if (Number.isFinite(limit)) rows = rows.slice(0, limit);
       return json(rows);
+    }
+    if (url.pathname === '/rest/v1/rpc/gardens_needing_love' && method === 'POST')
+      return json(
+        mock.needingLove
+          .map((id) => mock.memorials.find((row) => row.id === id))
+          .filter((row) => row?.status === 'published'),
+      );
+    if (url.pathname === '/rest/v1/rpc/my_favorites' && method === 'POST')
+      return json(
+        mock.favorites
+          .map((id) => mock.memorials.find((row) => row.id === id))
+          .filter((row) => row?.status === 'published'),
+      );
+    if (url.pathname === '/rest/v1/favorites') {
+      const target = (url.searchParams.get('memorial_id') ?? '').replace(/^eq\./, '');
+      if (method === 'GET')
+        return json(mock.favorites.includes(target) ? [{ memorial_id: target }] : []);
+      if (method === 'POST') {
+        const { memorial_id } = body as { memorial_id: string };
+        mock.favorites = [memorial_id, ...mock.favorites.filter((id) => id !== memorial_id)];
+        return route.fulfill({ status: 201, headers, body: '' });
+      }
+      if (method === 'DELETE') {
+        mock.favorites = mock.favorites.filter((id) => id !== target);
+        return route.fulfill({ status: 204, headers, body: '' });
+      }
     }
     if (url.pathname === '/rest/v1/rpc/recently_tended' && method === 'POST')
       return json(
