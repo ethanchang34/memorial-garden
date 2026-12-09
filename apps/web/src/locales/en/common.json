@@ -249,7 +249,136 @@
       "saveFailed": "The note didn’t save. Please try again.",
       "from": "A note from {{name}}",
       "fromYou": "A note from you",
-      "emptyInvite": "No notes yet. Be the first."
+      "emptyInvite": "No notes yet. Be the first.",
+      "prompts": {
+        "label": "Need a place to start?",
+        "use": "Use this",
+        "another": "Another idea",
+        "hide": "Hide writing ideas",
+        "items": {
+          "p01": {
+            "question": "What would you tell {{name}} today?",
+            "opener": "{{name}}, today I wanted to tell you "
+          },
+          "p02": {
+            "question": "Share a favorite meal you had together.",
+            "opener": "I still think about the time we ate "
+          },
+          "p03": {
+            "question": "What small habit of theirs do you still notice?",
+            "opener": "I still smile when I remember how you "
+          },
+          "p04": {
+            "question": "What did {{name}} teach you?",
+            "opener": "You taught me "
+          },
+          "p05": {
+            "question": "Describe a place that reminds you of them.",
+            "opener": "Whenever I'm at "
+          },
+          "p06": {
+            "question": "What made {{name}} laugh?",
+            "opener": "You always laughed when "
+          },
+          "p07": {
+            "question": "Is there a song that brings them back?",
+            "opener": "Every time I hear "
+          },
+          "p08": {
+            "question": "Which day with them would you live again?",
+            "opener": "If I could have one day back, it would be "
+          },
+          "p09": {
+            "question": "What did they always say?",
+            "opener": "I can still hear you saying "
+          },
+          "p10": {
+            "question": "How did you first meet?",
+            "opener": "I remember the first time we met, "
+          },
+          "p11": {
+            "question": "What would they want everyone to know?",
+            "opener": "You'd want everyone to know "
+          },
+          "p12": {
+            "question": "Is there something they made or fixed for you?",
+            "opener": "I still have "
+          },
+          "p13": {
+            "question": "What are you grateful for?",
+            "opener": "Thank you for "
+          },
+          "p14": {
+            "question": "Is there a tradition you keep for them?",
+            "opener": "Every year, I still "
+          },
+          "p15": {
+            "question": "What would you show them if they were here?",
+            "opener": "I wish I could show you "
+          },
+          "p16": {
+            "question": "When were they brave?",
+            "opener": "I'll never forget how brave you were when "
+          },
+          "p17": {
+            "question": "What did they love most?",
+            "opener": "You loved "
+          },
+          "p18": {
+            "question": "Is there a smell or sound that brings them back?",
+            "opener": "Whenever I smell "
+          },
+          "p19": {
+            "question": "What advice of theirs do you still follow?",
+            "opener": "I still follow your advice to "
+          },
+          "p20": {
+            "question": "What has happened since they've been gone?",
+            "opener": "So much has happened. "
+          },
+          "p21": {
+            "question": "How would you describe them in a few words?",
+            "opener": "To me, you were "
+          },
+          "p22": {
+            "question": "Is there a moment you picture, even without a photo?",
+            "opener": "I keep picturing "
+          },
+          "p23": {
+            "question": "What do you miss most?",
+            "opener": "What I miss most is "
+          },
+          "p24": {
+            "question": "When did they look after you?",
+            "opener": "I remember when you looked after me "
+          },
+          "p25": {
+            "question": "What would you ask them?",
+            "opener": "I've been wanting to ask you "
+          },
+          "p26": {
+            "question": "What did only the two of you know?",
+            "opener": "Only we knew "
+          },
+          "p27": {
+            "question": "How do you carry them with you?",
+            "opener": "I carry you with me when "
+          },
+          "p28": {
+            "question": "Do you have a birthday or holiday memory?",
+            "opener": "I remember the holiday when "
+          },
+          "p29": {
+            "question": "What would make them proud?",
+            "opener": "I hope you'd be proud that "
+          },
+          "p30": {
+            "question": "Or just say hello.",
+            "opener": "Hi {{name}}, "
+          }
+        },
+        "show": "Writing ideas"
+      }
     },
     "report": {
       "button": "Report",
