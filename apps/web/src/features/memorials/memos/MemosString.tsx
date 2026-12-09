@@ -21,6 +21,8 @@ import { KeepsakeString, PaperSlip, type StringItem } from '../objects/KeepsakeS
 import { MemoPlayer } from './MemoPlayer';
 import { ReportForm } from '../report/ReportForm';
 import { useMemoActions, useMemoUrl, useRecorder } from './useMemos';
+import { MemoryPrompt, ShowPromptsButton } from '../notes/MemoryPrompt';
+import { usePromptsHidden } from '../notes/usePromptsHidden';
 
 type MemosStringProps = {
   memorial: Memorial;
@@ -220,6 +222,8 @@ function Recorder({
   const { t } = useTranslation();
   const { state, start, stop, reset } = useRecorder();
   const { upload } = useMemoActions(memorial.id);
+  const [promptsOff, setPromptsOff] = usePromptsHidden();
+  const speaking = state.status === 'idle' || state.status === 'recording';
 
   if (left === 0) return <p>{t('memorial.memos.noneLeft')}</p>;
 
@@ -251,6 +255,9 @@ function Recorder({
         <p role="alert">{t('memorial.memos.unsupported')}</p>
       ) : null}
       {state.status === 'denied' ? <p role="alert">{t('memorial.memos.denied')}</p> : null}
+      {speaking && !promptsOff ? (
+        <MemoryPrompt name={memorial.fullName} onHide={() => setPromptsOff(true)} />
+      ) : null}
       {state.status === 'recording' ? (
         <div className="flex flex-col gap-2">
           <p role="status" className="font-bold">
@@ -288,10 +295,15 @@ function Recorder({
             </Button>
           </>
         ) : (
-          <Button onClick={() => void start()}>
-            <Mic className="size-4" aria-hidden="true" />
-            {t('memorial.memos.start')}
-          </Button>
+          <>
+            {promptsOff && state.status === 'idle' ? (
+              <ShowPromptsButton onShow={() => setPromptsOff(false)} />
+            ) : null}
+            <Button onClick={() => void start()}>
+              <Mic className="size-4" aria-hidden="true" />
+              {t('memorial.memos.start')}
+            </Button>
+          </>
         )}
       </DialogFooter>
     </div>
