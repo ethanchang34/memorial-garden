@@ -46,38 +46,106 @@ test.describe('finding a garden', () => {
     await expect(page.getByText('No shared gardens match “draft”.')).toBeVisible();
   });
 
-  test('the home page shows the newest shared gardens', async ({ page }) => {
+  test('the home page no longer lists the newest gardens', async ({ page }) => {
     await page.goto('/');
-    const section = page.getByRole('region', { name: 'New gardens' });
-    await expect(section.locator('[data-memorial-card]')).toHaveText([/Joe Grey/, /Rosa Martínez/]);
     await expect(page.getByRole('region', { name: 'How it works' })).toContainText(
       'Visit and write',
     );
+    await expect(page.locator('[data-memorial-card]')).toHaveCount(0);
   });
 
-  test('the home page shows gardens tended this week, first', async ({ page, supabase }) => {
+  test('the home page shows gardens tended this week', async ({ page, supabase }) => {
     supabase.tended = [supabase.memorials[1]!.id];
     await page.goto('/');
     const tended = page.getByRole('region', { name: 'Recently tended' });
     await expect(tended.locator('[data-memorial-card]')).toHaveText([/Joe Grey/]);
-    const order = await page.locator('main h2').allTextContents();
-    expect(order.indexOf('Recently tended')).toBeLessThan(order.indexOf('New gardens'));
   });
 
   test('with nothing tended this week the row stays hidden', async ({ page }) => {
     await page.goto('/');
-    await expect(page.getByRole('region', { name: 'New gardens' })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'How it works' })).toBeVisible();
     await expect(page.getByRole('region', { name: 'Recently tended' })).toHaveCount(0);
   });
 
-  test('home and search fit on every screen', async ({ page }) => {
+  test('quiet gardens show in a side-scrolling row, and the row hides when there are none', async ({
+    page,
+    supabase,
+  }) => {
+    await page.goto('/');
+    await expect(page.getByRole('region', { name: 'How it works' })).toBeVisible();
+    await expect(
+      page.getByRole('region', { name: 'These gardens would love a visit' }),
+    ).toHaveCount(0);
+
+    const extra = Array.from({ length: 8 }, (_, index) =>
+      memorialRow({
+        slug: `quiet-${index}-2010`,
+        full_name: `Quiet Person ${index}`,
+        died_date: '2010-01-01',
+      }),
+    );
+    supabase.memorials.push(...extra);
+    supabase.needingLove = [supabase.memorials[1]!.id, ...extra.map((row) => row.id)];
+    await page.goto('/');
+    const love = page.getByRole('region', { name: 'These gardens would love a visit' });
+    await expect(love.locator('[data-memorial-card]')).toHaveCount(9);
+    await expect(love.locator('[data-memorial-card]').first()).toContainText('Joe Grey');
+    const row = love.locator('[data-scroll-row]');
+    const scrolls = await row.evaluate((element) => element.scrollWidth > element.clientWidth);
+    expect(scrolls).toBe(true);
+    const order = await page.locator('main h2').allTextContents();
+    expect(order.indexOf('These gardens would love a visit')).toBeLessThan(
+      order.indexOf('How it works'),
+    );
+  });
+
+  test('favorite a garden and it shows on the home page', async ({ page, supabase }) => {
+    await supabase.signIn();
+    await page.goto('/m/joe-grey-2019');
+    const heart = page.getByRole('button', { name: 'Favorite' });
+    await expect(heart).toHaveAttribute('aria-pressed', 'false');
+    await heart.click();
+    await expect(heart).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByText('Added to your favorites.', { exact: false })).toBeVisible();
+
+    await page.goto('/');
+    const favorites = page.getByRole('region', { name: 'Your favorites' });
+    await expect(favorites.locator('[data-memorial-card]')).toHaveText([/Joe Grey/]);
+    const order = await page.locator('main h2').allTextContents();
+    expect(order[0]).toBe('Your favorites');
+
+    await page.goto('/m/joe-grey-2019');
+    await page.getByRole('button', { name: 'Favorite' }).click();
+    await expect(page.getByRole('button', { name: 'Favorite' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
+    await page.goto('/');
+    await expect(page.getByRole('region', { name: 'How it works' })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Your favorites' })).toHaveCount(0);
+  });
+
+  test('signed out, Favorite asks you to sign in', async ({ page, supabase }) => {
+    await page.goto('/m/joe-grey-2019');
+    await page.getByRole('button', { name: 'Favorite' }).click();
+    await expect(
+      page.getByText('Sign in to keep your favorite gardens on the home page.'),
+    ).toBeVisible();
+    expect(supabase.favorites).toEqual([]);
+  });
+
+  test('home and search fit on every screen', async ({ page, supabase }) => {
     test.slow();
     for (const viewport of TEST_VIEWPORTS) {
       await page.setViewportSize(viewport);
       await page.goto('/browse?q=rosa');
       await expect(page.locator('[data-memorial-card]')).toHaveCount(1);
       await expectResponsiveLayout(page);
+      supabase.needingLove = [supabase.memorials[0]!.id, supabase.memorials[1]!.id];
       await page.goto('/');
+      await expect(
+        page.getByRole('region', { name: 'These gardens would love a visit' }),
+      ).toBeVisible();
       await page.getByRole('button', { name: 'Find someone' }).click();
       const create = (await page.getByRole('link', { name: 'Create a memorial' }).boundingBox())!;
       const search = (await page.getByRole('search').boundingBox())!;

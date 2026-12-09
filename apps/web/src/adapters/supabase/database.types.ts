@@ -96,6 +96,19 @@ export type Database = {
         Update: never;
         Relationships: [];
       };
+      favorites: {
+        Row: {
+          user_id: string;
+          memorial_id: string;
+          created_at: string;
+        };
+        Insert: {
+          user_id: string;
+          memorial_id: string;
+        };
+        Update: never;
+        Relationships: [];
+      };
       memorial_photos: {
         Row: {
           id: string;
@@ -174,6 +187,14 @@ export type Database = {
       };
       recently_tended: {
         Args: { max_items?: number };
+        Returns: Database['public']['Tables']['memorials']['Row'][];
+      };
+      gardens_needing_love: {
+        Args: { max_items?: number };
+        Returns: Database['public']['Tables']['memorials']['Row'][];
+      };
+      my_favorites: {
+        Args: Record<PropertyKey, never>;
         Returns: Database['public']['Tables']['memorials']['Row'][];
       };
       search_memorials: {

@@ -29,6 +29,7 @@ import { useIncense, useLightIncense } from './incense/useIncense';
 import { useNotes } from './notes/useNotes';
 import { useMemos } from './memos/useMemos';
 import { usePhotos } from './photos/usePhotos';
+import { FavoriteButton } from './FavoriteButton';
 import { ShareMemorial } from './ShareMemorial';
 import { CleanStone } from './stone/CleanStone';
 import { useCleanStone, useStone } from './stone/useStone';
@@ -265,6 +266,7 @@ function MemorialView({ memorial }: { memorial: Memorial }) {
                 }}
               />
             ) : null}
+            {memorial.status === 'published' ? <FavoriteButton memorial={memorial} /> : null}
             {isOwner ? (
               <Button asChild variant="ghost" size="small">
                 <Link to={`/m/${memorial.slug}/edit`}>{t('memorial.edit.link')}</Link>
