@@ -287,7 +287,7 @@ export function Headstone({ name, dates, level, seed, wiping, catching, p, id }:
           </tspan>
         ))}
       </text>
-      {name || dates ? (
+      {name && dates ? (
         <path
           d={`M388 ${last + 9} L412 ${last + 9}`}
           stroke={ink}
