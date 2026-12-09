@@ -413,7 +413,6 @@
     "description": "Create a lasting place to remember someone you love. Visit, share a story, or simply sit for a moment.",
     "createAction": "Create a memorial",
     "findAction": "Find someone",
-    "comingSoon": "Your garden is taking shape",
     "findPlaceholder": "Their name",
     "findLabel": "Search for a garden by name",
     "findSubmit": "Search",
@@ -434,7 +433,23 @@
     },
     "favoritesHeading": "Your favorites",
     "loveHeading": "These gardens would love a visit",
-    "loveIntro": "No one has tended them in over a month. A candle or a few words goes a long way."
+    "loveIntro": "No one has tended them in over a month. A candle or a few words goes a long way.",
+    "heroStone": "Forever Loved",
+    "promiseHeading": "A gentle place",
+    "promise": {
+      "free": {
+        "title": "Always free to visit",
+        "body": "Visiting, writing notes and tending a garden never cost anything."
+      },
+      "quiet": {
+        "title": "No ads, ever",
+        "body": "No ads and no pressure. Just the garden and the people who remember."
+      },
+      "private": {
+        "title": "Shared when you’re ready",
+        "body": "A new garden stays private while you build it, until you choose to share it."
+      }
+    }
   },
   "notFound": {
     "heading": "This path leads nowhere",

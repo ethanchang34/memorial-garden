@@ -44,12 +44,7 @@ export function MemorialPage() {
   const { t } = useTranslation();
   const memorial = useMemorial(slug);
 
-  if (memorial.isPending)
-    return (
-      <p className="text-muted-foreground mx-auto w-[min(100%-2rem,40rem)] py-10">
-        {t('common.loading')}
-      </p>
-    );
+  if (memorial.isPending) return <GardenSkeleton label={t('common.loading')} />;
   if (memorial.isError)
     return (
       <p role="alert" className="mx-auto w-[min(100%-2rem,40rem)] py-10">
@@ -303,5 +298,26 @@ function MemorialView({ memorial }: { memorial: Memorial }) {
         ) : null}
       </header>
     </article>
+  );
+}
+
+function GardenSkeleton({ label }: { label: string }) {
+  return (
+    <div className="flex flex-col" data-garden-loading="">
+      <div
+        aria-hidden="true"
+        className="garden-frame from-accent to-muted relative w-full overflow-hidden bg-gradient-to-b"
+      >
+        <div className="bg-muted absolute inset-x-0 bottom-0 h-[30%]" />
+        <div className="bg-card/70 absolute bottom-[24%] left-1/2 aspect-[0.68] w-[min(34%,11rem)] -translate-x-1/2 rounded-t-full motion-safe:animate-pulse" />
+      </div>
+      <div className="mx-auto flex w-[min(100%-2rem,48rem)] flex-col items-center gap-3 py-8">
+        <div className="bg-muted h-9 w-2/3 max-w-80 rounded-full motion-safe:animate-pulse" />
+        <div className="bg-muted h-5 w-1/3 max-w-40 rounded-full motion-safe:animate-pulse" />
+      </div>
+      <p role="status" className="sr-only">
+        {label}
+      </p>
+    </div>
   );
 }
