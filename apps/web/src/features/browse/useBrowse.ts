@@ -14,16 +14,6 @@ export function useMemorialSearch(query: string | null) {
   });
 }
 
-export function useRecentlyTended(limit: number) {
-  const services = useServices();
-  return useQuery({
-    queryKey: ['memorials', 'tended', limit],
-    queryFn: () => (services ? services.memorials.listRecentlyTended(limit) : []),
-    enabled: Boolean(services),
-    staleTime: 5 * 60_000,
-  });
-}
-
 export function useGardensNeedingLove(limit: number) {
   const services = useServices();
   return useQuery({

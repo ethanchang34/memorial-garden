@@ -40,7 +40,7 @@ Each milestone is shippable on its own. Check items off as you go.
 - [x] Browse + search by name (memorial cards linking to each garden)
 - [x] Edit a memorial (`/m/:slug/edit`) and write the life story (`memorials.life_story`); drafts' slugs follow the name
 - [x] Share screen after publishing + Share button (native share sheet on phones)
-- [x] Home page: hero, Find someone, Your favorites, Recently tended, These gardens would love a visit, How it works (2026-12-10: favorites and quiet gardens added, New gardens removed)
+- [x] Home page: hero, Find someone, Your favorites, These gardens would love a visit, How it works (2026-12-10: favorites and quiet gardens added, New gardens and Recently tended removed)
 - [x] Time-of-day lighting: honeyed orchard keyframes (morning, day, golden hour, evening, night) blended by local time at page load
 - [ ] Setting to pin a time-of-day look
 - [ ] Slot and object system: scene slots, objects with attachment points, parts; code-drawn vase, flowers, and candle as the first objects

@@ -31,7 +31,6 @@ export interface MemorialRepository {
   publish(id: string): Promise<string>;
   deleteDraft(id: string): Promise<void>;
   search(query: string): Promise<Memorial[]>;
-  listRecentlyTended(limit: number): Promise<Memorial[]>;
   listNeedingLove(limit: number): Promise<Memorial[]>;
   listFavorites(): Promise<Memorial[]>;
   isFavorite(memorialId: string): Promise<boolean>;

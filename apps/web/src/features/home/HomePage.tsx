@@ -5,13 +5,10 @@ import { Button } from '@/components/ui/button';
 import { MemorialCard } from '@/features/browse/MemorialCard';
 import { SearchForm } from '@/features/browse/SearchForm';
 import type { Memorial } from '@/core/memorial';
-import {
-  useFavorites,
-  useGardensNeedingLove,
-  useRecentlyTended,
-} from '@/features/browse/useBrowse';
+import { useFavorites, useGardensNeedingLove } from '@/features/browse/useBrowse';
 
 const STEPS = ['create', 'visit', 'tend'] as const;
+const SECTION_HEADING = 'font-display text-3xl sm:text-4xl';
 
 export function HomePage() {
   const { t } = useTranslation();
@@ -51,13 +48,14 @@ export function HomePage() {
         </div>
       </section>
       <Favorites />
-      <RecentlyTended />
       <NeedsLove />
       <section
         aria-labelledby="how-heading"
         className="mx-auto flex w-[min(100%-2rem,1280px)] flex-col gap-5 py-10"
       >
-        <h2 id="how-heading">{t('home.howHeading')}</h2>
+        <h2 id="how-heading" className={SECTION_HEADING}>
+          {t('home.howHeading')}
+        </h2>
         <ol className="grid gap-4 sm:grid-cols-3">
           {STEPS.map((step, index) => (
             <li
@@ -86,7 +84,7 @@ function MemorialRow({
 }: {
   id: string;
   heading: string;
-  intro: string;
+  intro?: string;
   memorials: Memorial[];
   scroll?: boolean;
 }) {
@@ -96,8 +94,10 @@ function MemorialRow({
       className="mx-auto flex w-[min(100%-2rem,1280px)] flex-col gap-5 py-10"
     >
       <div className="flex flex-col gap-1">
-        <h2 id={id}>{heading}</h2>
-        <p className="text-muted-foreground">{intro}</p>
+        <h2 id={id} className={SECTION_HEADING}>
+          {heading}
+        </h2>
+        {intro ? <p className="text-muted-foreground">{intro}</p> : null}
       </div>
       <ul
         className={
@@ -128,22 +128,7 @@ function Favorites() {
     <MemorialRow
       id="favorites-heading"
       heading={t('home.favoritesHeading')}
-      intro={t('home.favoritesIntro')}
       memorials={favorites.data}
-    />
-  );
-}
-
-function RecentlyTended() {
-  const { t } = useTranslation();
-  const tended = useRecentlyTended(6);
-  if (!tended.data || tended.data.length === 0) return null;
-  return (
-    <MemorialRow
-      id="tended-heading"
-      heading={t('home.tendedHeading')}
-      intro={t('home.tendedIntro')}
-      memorials={tended.data}
     />
   );
 }

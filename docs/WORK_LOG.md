@@ -127,6 +127,7 @@ Build free, pay once to share ($20 to start, test $29); visitors never pay; no c
 41. [x] Email alerts moved into Supabase (2026-12-10). GitHub ran the 10-minute alerts job about once in 12 hours, so contact messages and reports weren't emailed. Supabase now runs `private.send_alerts()` every 10 minutes with pg_cron and sends through Resend with `pg_net`; the key lives in Supabase Vault. A failed send is retried on the next run, and every send is logged in `private.alert_sends`. Photo and memo reports now show what was reported. The GitHub job and script are removed (migration `20261210000000_alerts_in_database`).
 42. [x] Favorites and quiet gardens (owner request 2026-12-10). A Favorite button (heart) beside Share saves a shared garden to a private Your favorites row at the top of the home page. A new side-scrolling row, These gardens would love a visit, shows up to 10 shared gardens nobody has tended in 30 days, the longest-quiet first, and is hidden when there are none. New gardens is gone from the home page. Migration `20261211000000_favorites_and_love`.
 43. [x] Old alerts setup removed (2026-12-09). The owner confirmed Supabase alert emails arrive, then deleted the GitHub `alerts` environment, Cloudflare's `RESEND_API_KEY` and `ALERT_EMAIL`, and the old Resend key. GitHub now has only the `backup` and `production` environments.
+44. [x] Home page trim (owner request 2026-12-09). Removed the Recently tended row and its database function (migration `20261212000000_drop_recently_tended`), dropped the "Gardens you keep close." line under Your favorites, and made the home section headings larger.
 
 ### Before building further: core-loop test
 
@@ -179,9 +180,8 @@ Test on https://memorial-garden-2ub.pages.dev whenever it suits you; building ca
 - [ ] Plaque look: on a memorial the top bar is see-through over the trees and turns solid when you scroll down; the name sits on a paper card below the garden (overlapping it on a computer). Sign in and the speaker stay readable.
 - [ ] Phone canopy: the top corners show leaves with no bare branches poking toward the middle.
 - [ ] Sounds: on a memorial, tap anywhere and quiet piano fades in. Light a candle, light incense, clean the stone and place a flower; each plays its sound as it completes. Open and close Photos or Notes and hear the page flip.
-- [ ] Recently tended: light a candle on a shared garden, then open the home page; the garden shows under Recently tended.
 - [ ] Reporting photos and memos: from a second account, report a photo and a memo on your garden. They show on `/admin/reports` under Reported photos and voice memos, with a preview; remove one and it's gone from the garden.
-- [ ] Favorites: signed in, open a shared garden and tap Favorite (the heart fills). The home page now starts with Your favorites. Tap it again and the row goes away. Signed out, Favorite asks you to sign in.
+- [x] Favorites: signed in, open a shared garden and tap Favorite (the heart fills). The home page now starts with Your favorites. Tap it again and the row goes away. Signed out, Favorite asks you to sign in.
 - [ ] Quiet gardens: "These gardens would love a visit" shows only once a shared garden has gone 30 days with nothing lit, placed, cleaned or written. It scrolls sideways on a phone.
 - [ ] Memo waveform: record a new memo; it shows sound-wave bars that fill in as it plays, and tapping the bars jumps around.
 - [ ] Voice memos: on a shared garden open Voice memos → Record a memo, allow the microphone, say a few words, Stop, listen, Add memo. It plays on the string for you and in a private window. On your own garden, Hide and Delete work. Try it on iPhone too (Safari records MP4).
