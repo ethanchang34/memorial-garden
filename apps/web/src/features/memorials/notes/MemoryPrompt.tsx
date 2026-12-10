@@ -15,13 +15,11 @@ export function GiveIdeaButton({ onOpen }: { onOpen: () => void }) {
 export function MemoryPrompt({
   promptId,
   question,
-  canSwap,
   onAnother,
   onClose,
 }: {
   promptId: string;
   question: string;
-  canSwap: boolean;
   onAnother: () => void;
   onClose: () => void;
 }) {
@@ -35,14 +33,12 @@ export function MemoryPrompt({
         <p className="font-display text-lg leading-snug" aria-live="polite">
           {question}
         </p>
-        {canSwap ? (
-          <div className="-ml-3 flex flex-wrap gap-1">
-            <Button type="button" variant="ghost" size="small" onClick={onAnother}>
-              <RefreshCw aria-hidden="true" />
-              {t('memorial.notes.prompts.another')}
-            </Button>
-          </div>
-        ) : null}
+        <div className="-ml-3 flex flex-wrap gap-1">
+          <Button type="button" variant="ghost" size="small" onClick={onAnother}>
+            <RefreshCw aria-hidden="true" />
+            {t('memorial.notes.prompts.another')}
+          </Button>
+        </div>
       </div>
       <Button
         type="button"
