@@ -10,6 +10,7 @@ import type { IncenseRepository } from '@/core/incense';
 import type { MemorialRepository } from '@/core/memorial';
 import type { MemoRepository } from '@/core/memos';
 import type { NoteRepository } from '@/core/notes';
+import type { NotificationRepository } from '@/core/notifications';
 import type { PhotoRepository } from '@/core/photos';
 import type { ProfileRepository } from '@/core/profile';
 import type { ReportRepository } from '@/core/reports';
@@ -26,6 +27,7 @@ export type AppServices = {
   flowers: FlowerRepository;
   incense: IncenseRepository;
   notes: NoteRepository;
+  notifications: NotificationRepository;
   memos: MemoRepository;
   photos: PhotoRepository;
   stone: StoneRepository;

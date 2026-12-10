@@ -12,11 +12,19 @@ export type Database = {
           is_admin: boolean;
           status: 'active' | 'suspended' | 'banned';
           created_at: string;
+          notify_notes: boolean;
+          notify_voice_memos: boolean;
+          notify_flower_messages: boolean;
+          notify_daily_summary: boolean;
         };
         Insert: never;
         Update: {
           display_name?: string;
           locale?: string;
+          notify_notes?: boolean;
+          notify_voice_memos?: boolean;
+          notify_flower_messages?: boolean;
+          notify_daily_summary?: boolean;
         };
         Relationships: [];
       };
@@ -197,6 +205,23 @@ export type Database = {
       my_favorites: {
         Args: Record<PropertyKey, never>;
         Returns: Database['public']['Tables']['memorials']['Row'][];
+      };
+      my_notifications: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          id: string;
+          kind: 'note' | 'voice_memo' | 'flower_message' | 'daily_summary';
+          memorial_slug: string;
+          memorial_name: string;
+          actor_name: string | null;
+          counts: { candles: number; flowers: number; incense: number; cleanings: number } | null;
+          created_at: string;
+          read_at: string | null;
+        }[];
+      };
+      mark_notifications_read: {
+        Args: Record<PropertyKey, never>;
+        Returns: undefined;
       };
       search_memorials: {
         Args: { query: string };

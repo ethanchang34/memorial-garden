@@ -1,4 +1,4 @@
-import { ChevronDown, Flag, Flower2, LogOut, UserRound } from 'lucide-react';
+import { Bell, ChevronDown, Flag, Flower2, LogOut, UserRound } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
@@ -10,6 +10,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { unreadCount } from '@/core/notifications';
+import { useNotifications } from '@/features/notifications/useNotifications';
 import { useMyProfile } from '@/features/profile/useMyProfile';
 import { useSession } from './session';
 import { useAuthActions } from './useAuthActions';
@@ -19,6 +21,8 @@ export function AccountMenu() {
   const session = useSession();
   const { signIn, signOut, pending } = useAuthActions();
   const profile = useMyProfile();
+  const notifications = useNotifications();
+  const unread = notifications.data ? unreadCount(notifications.data) : 0;
 
   if (session.status === 'unavailable' || session.status === 'loading') return null;
 
@@ -35,9 +39,21 @@ export function AccountMenu() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="small" className="min-w-0 shrink sm:max-w-[16rem]">
+        <Button
+          variant="ghost"
+          size="small"
+          className="relative min-w-0 shrink sm:max-w-[16rem]"
+          aria-description={unread > 0 ? t('notifications.unread', { count: unread }) : undefined}
+        >
           <span className="min-w-0 truncate">{displayName ?? t('auth.account')}</span>
           <ChevronDown aria-hidden="true" />
+          {unread > 0 ? (
+            <span
+              aria-hidden="true"
+              data-unread-dot=""
+              className="bg-primary ring-background absolute top-1.5 right-1.5 size-2.5 rounded-full ring-2"
+            />
+          ) : null}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent>
@@ -48,6 +64,17 @@ export function AccountMenu() {
           <Link to="/memorials">
             <Flower2 aria-hidden="true" />
             {t('memorial.mine.heading')}
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link to="/notifications">
+            <Bell aria-hidden="true" />
+            {t('notifications.heading')}
+            {unread > 0 ? (
+              <span className="bg-primary text-primary-foreground ml-auto rounded-full px-2 text-xs font-bold">
+                {unread}
+              </span>
+            ) : null}
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>

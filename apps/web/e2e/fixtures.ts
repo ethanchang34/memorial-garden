@@ -5,7 +5,27 @@ const STORAGE_KEY = 'sb-test-project-auth-token';
 export const TEST_USER_ID = '00000000-0000-4000-8000-000000000001';
 export const TEST_VISITOR_ID = '00000000-0000-4000-8000-000000000002';
 
-type ProfileRow = { id: string; display_name: string; time_zone: string; locale: string };
+type ProfileRow = {
+  id: string;
+  display_name: string;
+  time_zone: string;
+  locale: string;
+  notify_notes: boolean;
+  notify_voice_memos: boolean;
+  notify_flower_messages: boolean;
+  notify_daily_summary: boolean;
+};
+
+export type NotificationRow = {
+  id: string;
+  kind: 'note' | 'voice_memo' | 'flower_message' | 'daily_summary';
+  memorial_slug: string;
+  memorial_name: string;
+  actor_name: string | null;
+  counts: { candles: number; flowers: number; incense: number; cleanings: number } | null;
+  created_at: string;
+  read_at: string | null;
+};
 
 export type MemorialRow = {
   id: string;
@@ -129,6 +149,7 @@ export type MemoRow = {
 export type SupabaseMock = {
   signIn(profile?: Partial<Omit<ProfileRow, 'id'>>): Promise<void>;
   profile: ProfileRow;
+  notifications: NotificationRow[];
   memorials: MemorialRow[];
   isAdmin: boolean;
   signedIn: boolean;
@@ -238,7 +259,17 @@ function corsHeaders(request: Request): Record<string, string> {
 
 async function installSupabaseMock(page: Page): Promise<SupabaseMock> {
   const mock: SupabaseMock = {
-    profile: { id: TEST_USER_ID, display_name: 'Alex C.', time_zone: 'UTC', locale: 'en' },
+    profile: {
+      id: TEST_USER_ID,
+      display_name: 'Alex C.',
+      time_zone: 'UTC',
+      locale: 'en',
+      notify_notes: true,
+      notify_voice_memos: true,
+      notify_flower_messages: true,
+      notify_daily_summary: false,
+    },
+    notifications: [],
     memorials: [],
     isAdmin: false,
     calls: [],
@@ -433,6 +464,13 @@ async function installSupabaseMock(page: Page): Promise<SupabaseMock> {
       const limit = Number(url.searchParams.get('limit') ?? 'NaN');
       if (Number.isFinite(limit)) rows = rows.slice(0, limit);
       return json(rows);
+    }
+    if (url.pathname === '/rest/v1/rpc/my_notifications' && method === 'POST')
+      return json(mock.signedIn ? mock.notifications : []);
+    if (url.pathname === '/rest/v1/rpc/mark_notifications_read' && method === 'POST') {
+      const now = new Date().toISOString();
+      for (const row of mock.notifications) row.read_at ??= now;
+      return json(null);
     }
     if (url.pathname === '/rest/v1/rpc/set_stone_photo' && method === 'POST') {
       const { target_memorial, photo } = body as { target_memorial: string; photo: string | null };

@@ -922,5 +922,53 @@
         }
       }
     }
+  },
+  "notifications": {
+    "heading": "Notifications",
+    "settingsLink": "Notification settings",
+    "signInPrompt": "Sign in to see what's new in your gardens.",
+    "loadFailed": "We couldn't load your notifications. Please refresh the page.",
+    "empty": "Nothing new yet. When someone leaves a note, a voice memo or a flower with a message in one of your gardens, it shows here.",
+    "someone": "Someone",
+    "new": "New:",
+    "unread_one": "{{count}} new notification",
+    "unread_other": "{{count}} new notifications",
+    "kinds": {
+      "note": "{{actor}} left a note in {{name}}’s garden",
+      "voice_memo": "{{actor}} left a voice memo in {{name}}’s garden",
+      "flower_message": "{{actor}} placed a flower with a message for {{name}}"
+    },
+    "summary": "Today in {{name}}’s garden: {{parts}}",
+    "parts": {
+      "candles_one": "{{count}} candle",
+      "candles_other": "{{count}} candles",
+      "flowers_one": "{{count}} flower",
+      "flowers_other": "{{count}} flowers",
+      "incense_one": "{{count}} stick of incense",
+      "incense_other": "{{count}} sticks of incense",
+      "cleanings_one": "the stone was cleaned",
+      "cleanings_other": "the stone was cleaned {{count}} times"
+    },
+    "settings": {
+      "heading": "Notifications",
+      "intro": "Choose what shows in Notifications for the gardens you made.",
+      "saveFailed": "We couldn't save that. Please try again.",
+      "notes": {
+        "label": "New notes",
+        "help": "When someone leaves a note."
+      },
+      "voiceMemos": {
+        "label": "New voice memos",
+        "help": "When someone leaves a voice memo."
+      },
+      "flowerMessages": {
+        "label": "Flowers with a message",
+        "help": "When someone writes a message with a flower."
+      },
+      "dailySummary": {
+        "label": "Daily summary",
+        "help": "One evening note with that day’s candles, flowers, incense and cleaning."
+      }
+    }
   }
 }
