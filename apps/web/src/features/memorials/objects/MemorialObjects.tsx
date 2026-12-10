@@ -106,7 +106,7 @@ export function MemorialObjects({
 
       <nav
         aria-label={t('memorial.objects.toolbar')}
-        className="bg-card/75 border-border/60 absolute inset-x-0 bottom-0 grid grid-cols-4 border-t pb-[env(safe-area-inset-bottom)] backdrop-blur-sm md:hidden"
+        className="bg-card/75 border-border/60 absolute inset-x-0 bottom-0 grid grid-cols-4 border-t backdrop-blur-sm md:hidden"
       >
         {TOOLBAR_ORDER.map((key) => (
           <button
