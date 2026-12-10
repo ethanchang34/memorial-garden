@@ -45,7 +45,7 @@ export function NoteForm({
   const [touched, setTouched] = useState(false);
   const [promptsOff, setPromptsOff] = usePromptsHidden();
   const field = useRef<HTMLTextAreaElement>(null);
-  const showPrompt = promptName !== undefined && !promptsOff && body.trim() === '';
+  const showPrompt = promptName !== undefined && !promptsOff;
   const problem = noteBodyProblem(body);
   const length = [...normalizeNoteBody(body)].length;
   const showProblem = touched && problem !== null;
@@ -70,15 +70,6 @@ export function NoteForm({
           onHide={() => {
             setPromptsOff(true);
             field.current?.focus();
-          }}
-          onUse={(opener) => {
-            setBody(opener);
-            requestAnimationFrame(() => {
-              const node = field.current;
-              if (!node) return;
-              node.focus();
-              node.setSelectionRange(opener.length, opener.length);
-            });
           }}
         />
       ) : null}

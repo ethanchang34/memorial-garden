@@ -10,15 +10,11 @@ describe('memory prompts', () => {
     expect(promptKey(-1)).toBe('p30');
   });
 
-  it('has a question and an opening line for every prompt', () => {
-    const prompts = en.memorial.notes.prompts.items as Record<
-      string,
-      { question: string; opener: string }
-    >;
+  it('has a question for every prompt', () => {
+    const prompts = en.memorial.notes.prompts.items as Record<string, { question: string }>;
     for (let index = 0; index < MEMORY_PROMPT_COUNT; index += 1) {
       const prompt = prompts[promptKey(index)];
       expect(prompt?.question.length).toBeGreaterThan(5);
-      expect(prompt?.opener.length).toBeGreaterThan(2);
     }
     expect(Object.keys(prompts)).toHaveLength(MEMORY_PROMPT_COUNT);
   });

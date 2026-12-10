@@ -80,9 +80,9 @@ Model: [MONETIZATION.md](MONETIZATION.md) (no coins).
 - [x] Incense: up to 3 sticks, shared 24-hour timer, 1 per visitor per memorial per day enforced in the database (`incense_sticks`, `light_incense()`, `incense_state()`)
 - [x] Flowers: up to 3 vases of 5 (next vase appears when one is full), visitor picks rose, tulip, daisy or poppy; shared 14-day bloom timer; 1 per visitor per memorial per day enforced in the database (`flowers`, `place_flower()`, `flower_state()`)
 - [x] Press-and-hold candles: cluster to 15, shared 3-day timer, 1 per visitor per memorial per day enforced in the database (`candles`, `gesture_timers`, `light_candle()`)
-- [ ] Anonymous gestures: Supabase anonymous sign-in behind Turnstile, per-network caps, conversion to a real account keeps credit
+- [x] Anonymous gestures: Supabase anonymous sign-in behind Turnstile, conversion to a real account keeps credit (built in M1–M3)
 - [ ] Cat bed: calico default, coat patterns chosen by the owner
-- [ ] Drafts: `memorials.status = draft` (owner-only), draft caps
+- [x] Drafts: `memorials.status = draft` (owner-only), draft caps (built 2026-11)
 - [ ] Share checkout: Stripe Checkout per memorial + verified, idempotent webhook (`memorial_purchases`, `payments.kind = memorial_share`); publish on payment; 14-day refund unpublishes only on request or chargeback
 - [ ] Hardship codes (hashed, admin-issued, single use)
 - [ ] Price shown before building ("Building is free; sharing is a one-time $20")

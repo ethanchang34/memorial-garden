@@ -14,15 +14,7 @@ export function ShowPromptsButton({ onShow }: { onShow: () => void }) {
   );
 }
 
-export function MemoryPrompt({
-  name,
-  onUse,
-  onHide,
-}: {
-  name: string;
-  onUse?: (opener: string) => void;
-  onHide: () => void;
-}) {
+export function MemoryPrompt({ name, onHide }: { name: string; onHide: () => void }) {
   const { t } = useTranslation();
   const [index, setIndex] = useState(() => Math.floor(Math.random() * MEMORY_PROMPT_COUNT));
   const key = promptKey(index);
@@ -39,16 +31,6 @@ export function MemoryPrompt({
           {t(`memorial.notes.prompts.items.${key}.question`, values)}
         </p>
         <div className="-ml-3 flex flex-wrap gap-1">
-          {onUse ? (
-            <Button
-              type="button"
-              variant="ghost"
-              size="small"
-              onClick={() => onUse(t(`memorial.notes.prompts.items.${key}.opener`, values))}
-            >
-              {t('memorial.notes.prompts.use')}
-            </Button>
-          ) : null}
           <Button
             type="button"
             variant="ghost"

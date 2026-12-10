@@ -31,7 +31,9 @@ test.describe('memory prompts', () => {
     await supabase.signIn();
   });
 
-  test('a gentle idea helps start a note, using their first name', async ({ page }) => {
+  test('a gentle idea stays beside the note while you write, using their first name', async ({
+    page,
+  }) => {
     await page.goto(`/m/${SLUG}`);
     const composer = await openComposer(page);
     const prompt = composer.locator('[data-memory-prompt]');
@@ -42,22 +44,12 @@ test.describe('memory prompts', () => {
     await expect(prompt).toContainText('Share a favorite meal you had together.');
     await expect(prompt).toHaveAttribute('data-memory-prompt', 'p02');
 
-    await prompt.getByRole('button', { name: 'Use this' }).click();
-    const field = composer.getByLabel('Your note');
-    await expect(field).toHaveValue('I still think about the time we ate ');
-    await expect(field).toBeFocused();
-    await expect(prompt).toHaveCount(0);
+    await composer.getByLabel('Your note').fill('We ate tamales every Christmas.');
+    await expect(prompt).toHaveAttribute('data-memory-prompt', 'p02');
+    await composer.getByLabel('Your note').fill('');
+    await expect(prompt).toHaveAttribute('data-memory-prompt', 'p02');
+    await expect(prompt.getByRole('button', { name: 'Use this' })).toHaveCount(0);
     await expectResponsiveLayout(page);
-  });
-
-  test('the idea goes away once you type, and comes back if you clear it', async ({ page }) => {
-    await page.goto(`/m/${SLUG}`);
-    const composer = await openComposer(page);
-    const field = composer.getByLabel('Your note');
-    await field.fill('Hello');
-    await expect(composer.locator('[data-memory-prompt]')).toHaveCount(0);
-    await field.fill('');
-    await expect(composer.locator('[data-memory-prompt]')).toBeVisible();
   });
 
   test('hiding the ideas is remembered, and they can be turned back on', async ({ page }) => {
@@ -89,7 +81,6 @@ test.describe('memory prompts', () => {
     const recorder = page.getByRole('dialog', { name: 'Record a memo' });
     const prompt = recorder.locator('[data-memory-prompt]');
     await expect(prompt).toContainText('What would you tell Rosa today?');
-    await expect(prompt.getByRole('button', { name: 'Use this' })).toHaveCount(0);
     await prompt.getByRole('button', { name: 'Hide writing ideas' }).click();
     await expect(prompt).toHaveCount(0);
     await expect(recorder.getByRole('button', { name: 'Writing ideas' })).toBeVisible();
