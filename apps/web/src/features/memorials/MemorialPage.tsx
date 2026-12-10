@@ -19,6 +19,8 @@ import { INCENSE_AREA } from '@/features/garden/incense';
 import { GardenScene, type SceneOverlay } from '@/features/garden/GardenScene';
 import { STONE } from '@/features/garden/moss';
 import { cardBounds, cardSize } from '@/features/garden/stonePhoto';
+import { companionBox } from '@/features/garden/companion';
+import { PetCompanion } from './companion/PetCompanion';
 import { NotFoundPage } from '@/features/not-found/NotFoundPage';
 import { useGardenSound } from '@/features/sound/sound';
 import { LightCandle } from './candles/LightCandle';
@@ -75,6 +77,8 @@ function MemorialView({ memorial }: { memorial: Memorial }) {
     photoList.find((photo) => photo.id === memorial.stonePhotoId && !photo.hidden) ?? null;
   const stonePhotoUrl = usePhotoUrl(stonePhoto, isOwner && memorial.status !== 'published');
   const [viewingStonePhoto, setViewingStonePhoto] = useState(false);
+  const [petting, setPetting] = useState(0);
+  const hasCompanion = memorial.companion !== 'none';
   const canLight =
     memorial.status === 'published' && session.status !== 'unavailable' && candles.isSuccess;
   const flowers = useFlowers(memorial.id);
@@ -100,6 +104,12 @@ function MemorialView({ memorial }: { memorial: Memorial }) {
   const [stoneHold, setStoneHold] = useState<HoldState>('idle');
   const canClean =
     memorial.status === 'published' && session.status !== 'unavailable' && stone.isSuccess;
+
+  useEffect(() => {
+    if (petting === 0) return undefined;
+    const timer = window.setTimeout(() => setPetting(0), 1600);
+    return () => window.clearTimeout(timer);
+  }, [petting]);
 
   useEffect(() => {
     if (wipeFrom === null) return undefined;
@@ -139,6 +149,14 @@ function MemorialView({ memorial }: { memorial: Memorial }) {
       children: (
         <StonePhotoButton caption={stonePhoto.caption} onOpen={() => setViewingStonePhoto(true)} />
       ),
+    });
+  if (hasCompanion)
+    overlays.push({
+      key: 'companion',
+      x: 0,
+      y: 0,
+      at: companionBox,
+      children: <PetCompanion onPet={() => setPetting((count) => count + 1)} />,
     });
   if (canPlaceFlower)
     overlays.push({
@@ -233,6 +251,8 @@ function MemorialView({ memorial }: { memorial: Memorial }) {
           justLitIncense={lightIncense.isPending || lightIncense.isSuccess}
           grime={wipeFrom ?? grime}
           wiping={wipeFrom !== null}
+          companion={hasCompanion}
+          petting={petting > 0}
           stonePhoto={
             stonePhoto && stonePhotoUrl
               ? { href: stonePhotoUrl, width: stonePhoto.width, height: stonePhoto.height }

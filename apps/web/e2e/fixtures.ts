@@ -40,6 +40,7 @@ export type MemorialRow = {
   life_story: string | null;
   status: 'draft' | 'published' | 'hidden' | 'removed';
   stone_photo_id: string | null;
+  companion: 'cat_calico' | 'none';
 };
 
 export type FlowerCreditRow = {
@@ -109,6 +110,7 @@ export function memorialRow(
     life_story: null,
     status: 'published',
     stone_photo_id: null,
+    companion: 'cat_calico',
     ...overrides,
   };
 }
@@ -855,8 +857,8 @@ async function installSupabaseMock(page: Page): Promise<SupabaseMock> {
       }
       const chosen = String(input.chosen_type);
       const credits = flowerCredits();
-      if (mock.flowers.types.length < 15) {
-        mock.flowers.types = [...mock.flowers.types, chosen];
+      {
+        mock.flowers.types = [...mock.flowers.types, chosen].slice(-15);
         credits.push({
           stem: credits.length + 1,
           flower_id: `flower-${credits.length + 1}`,
@@ -991,7 +993,7 @@ async function installSupabaseMock(page: Page): Promise<SupabaseMock> {
           400,
         );
       }
-      mock.candles.lit = Math.min(15, mock.candles.lit + 1);
+      mock.candles.lit = Math.min(9, mock.candles.lit + 1);
       mock.candles.litToday = true;
       return json(candleRows());
     }

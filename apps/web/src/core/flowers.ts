@@ -4,8 +4,8 @@ import { ensureVisitor, type VisitorDeps } from './visitor';
 export const FLOWER_TYPES = ['rose', 'tulip', 'daisy', 'poppy'] as const;
 export type FlowerType = (typeof FLOWER_TYPES)[number];
 
-export const STEMS_PER_VASE = 5;
-export const VASE_COUNT = 3;
+export const STEMS_PER_VASE = 15;
+export const VASE_COUNT = 1;
 export const FLOWER_MAX = STEMS_PER_VASE * VASE_COUNT;
 export const FLOWER_BLOOM_MS = 14 * 86_400_000;
 
@@ -25,7 +25,7 @@ export function withNewFlower(state: FlowerState, type: FlowerType, now: Date): 
   const blooming = state.bloomUntil !== null && Date.parse(state.bloomUntil) > now.getTime();
   const current = blooming ? state.types : [];
   return {
-    types: current.length >= FLOWER_MAX ? current : [...current, type],
+    types: [...current, type].slice(-FLOWER_MAX),
     bloomUntil: new Date(now.getTime() + FLOWER_BLOOM_MS).toISOString(),
     placedToday: true,
   };

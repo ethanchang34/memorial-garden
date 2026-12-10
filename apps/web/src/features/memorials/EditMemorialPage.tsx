@@ -18,6 +18,7 @@ import { useSession } from '@/features/auth/session';
 import { SignInPrompt } from '@/features/auth/SignInPrompt';
 import { NotFoundPage } from '@/features/not-found/NotFoundPage';
 import { MemorialForm } from './MemorialForm';
+import { CompanionPicker } from './companion/CompanionPicker';
 import { useDeleteDraft, useMemorial, useUpdateMemorial } from './useMemorials';
 
 export function EditMemorialPage() {
@@ -85,6 +86,7 @@ function EditForm({ memorial }: { memorial: Memorial }) {
           </Button>
         }
       />
+      <CompanionPicker memorial={memorial} />
       {memorial.status === 'draft' ? <DeleteDraft memorial={memorial} /> : null}
     </section>
   );

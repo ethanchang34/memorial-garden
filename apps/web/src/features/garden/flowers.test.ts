@@ -4,9 +4,9 @@ import { bouquet, nextVase, shownVases, VASE_SLOTS } from './flowers';
 import { fitView } from './view';
 
 describe('bouquet', () => {
-  it('fills the first vase before the next and keeps each chosen type', () => {
+  it('puts every flower in the one vase and keeps each chosen type', () => {
     const stems = bouquet(['rose', 'tulip', 'daisy', 'poppy', 'rose', 'daisy']);
-    expect(stems.map((stem) => stem.vase)).toEqual([0, 0, 0, 0, 0, 1]);
+    expect(stems.map((stem) => stem.vase)).toEqual([0, 0, 0, 0, 0, 0]);
     expect(stems.map((stem) => stem.type)).toEqual([
       'rose',
       'tulip',
@@ -37,13 +37,17 @@ describe('bouquet', () => {
 });
 
 describe('vases', () => {
-  it('shows one vase until it is full, back to front', () => {
+  it('shows a single vase however many flowers there are', () => {
     expect(shownVases(0).map((slot) => slot.index)).toEqual([0]);
-    expect(shownVases(5).map((slot) => slot.index)).toEqual([1, 0]);
-    expect(shownVases(10).map((slot) => slot.index)).toEqual([1, 0, 2]);
+    expect(shownVases(15).map((slot) => slot.index)).toEqual([0]);
+    expect([0, 7, 15].map((count) => nextVase(count).index)).toEqual([0, 0, 0]);
   });
 
-  it('points the next flower at the vase with room', () => {
-    expect([0, 4, 5, 10, 15].map((count) => nextVase(count).index)).toEqual([0, 0, 1, 2, 2]);
+  it('keeps the bouquet clear of the name on the stone', () => {
+    const slot = VASE_SLOTS[0]!;
+    for (const stem of bouquet(Array.from({ length: FLOWER_MAX }, () => 'rose' as const))) {
+      const x = slot.x + (stem.head[0] - 300) * slot.scale + stem.size * slot.scale;
+      expect(x).toBeLessThan(350);
+    }
   });
 });

@@ -2,6 +2,9 @@ import type { MemorialDate, MemorialInput } from '@memorial-garden/shared';
 
 export type MemorialStatus = 'draft' | 'published' | 'hidden' | 'removed';
 
+export const COMPANIONS = ['cat_calico', 'none'] as const;
+export type Companion = (typeof COMPANIONS)[number];
+
 export type Memorial = {
   id: string;
   slug: string;
@@ -13,6 +16,7 @@ export type Memorial = {
   lifeStory: string | null;
   status: MemorialStatus;
   stonePhotoId: string | null;
+  companion: Companion;
 };
 
 export type MemorialErrorCode = 'draft_limit' | 'sharing_closed' | 'not_a_draft' | 'unknown';
@@ -37,6 +41,7 @@ export interface MemorialRepository {
   isFavorite(memorialId: string): Promise<boolean>;
   setFavorite(userId: string, memorialId: string, favorite: boolean): Promise<void>;
   setStonePhoto(memorialId: string, photoId: string | null): Promise<void>;
+  setCompanion(memorialId: string, companion: Companion): Promise<Memorial>;
 }
 
 export const SEARCH_MIN_LENGTH = 2;
