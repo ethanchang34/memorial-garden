@@ -1,7 +1,11 @@
+import type { Companion as CompanionKind } from '@/core/memorial';
+import { BranchPerch } from './Bird';
+import { Sparrow } from './Sparrow';
 import { COMPANION_SPOTS, type CompanionSpot } from './companion';
 import { COMPANION_COLORS as C, sceneLit, type GardenPalette } from './palette';
 
 type CompanionProps = {
+  kind: Exclude<CompanionKind, 'none'>;
   spot: CompanionSpot;
   petting: boolean;
   p: GardenPalette;
@@ -77,18 +81,29 @@ function SleepingCat({ p, id }: { p: GardenPalette; id: (key: string) => string 
   );
 }
 
-export function Companion({ spot, petting, p, id }: CompanionProps) {
+export function Companion({ kind, spot, petting, p, id }: CompanionProps) {
   const tone = (hex: string) => sceneLit(hex, p);
   const { x, base } = COMPANION_SPOTS[spot];
   return (
     <g
       aria-hidden="true"
       data-slot="companion"
+      data-companion={kind}
       data-spot={spot}
       data-petting={petting || undefined}
     >
       <g transform={`translate(${x} ${base})`}>
-        {spot === 'stone' ? (
+        {kind === 'bird_sparrow' ? (
+          spot === 'stone' ? (
+            <g transform="translate(-6 -2) scale(1.1)">
+              <Sparrow tucked p={p} id={id} />
+            </g>
+          ) : (
+            <BranchPerch p={p}>
+              <Sparrow tucked={false} p={p} id={id} />
+            </BranchPerch>
+          )
+        ) : spot === 'stone' ? (
           <SleepingCat p={p} id={id} />
         ) : (
           <>

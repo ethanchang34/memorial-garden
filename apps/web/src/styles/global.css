@@ -1416,10 +1416,84 @@ body:has([data-garden]) .site-header[data-over-garden] {
   animation: garden-cat-breath 1500ms var(--ease-soft);
 }
 
+.garden-bird-body,
+.garden-bird-tail,
+.garden-bird-wing {
+  transform-box: fill-box;
+}
+.garden-bird-body {
+  transform-origin: 50% 100%;
+}
+.garden-bird-tail {
+  transform-origin: 0% 0%;
+}
+.garden-bird-wing {
+  transform-origin: 15% 30%;
+}
+
+@keyframes garden-bird-hop {
+  0%,
+  44%,
+  100% {
+    translate: 0 0;
+  }
+  14%,
+  58% {
+    translate: 0 -12%;
+  }
+  28%,
+  72% {
+    translate: 0 0;
+  }
+}
+@keyframes garden-bird-tail {
+  0%,
+  100% {
+    rotate: 0deg;
+  }
+  20% {
+    rotate: -16deg;
+  }
+  45% {
+    rotate: 6deg;
+  }
+  70% {
+    rotate: -8deg;
+  }
+}
+@keyframes garden-bird-wing {
+  0%,
+  100% {
+    rotate: 0deg;
+  }
+  12%,
+  36%,
+  60% {
+    rotate: -14deg;
+  }
+  24%,
+  48% {
+    rotate: 0deg;
+  }
+}
+
+[data-slot='companion'][data-petting] .garden-bird-body {
+  animation: garden-bird-hop 1100ms var(--ease-soft);
+}
+[data-slot='companion'][data-petting] .garden-bird-tail {
+  animation: garden-bird-tail 1000ms var(--ease-soft) 150ms;
+}
+[data-slot='companion'][data-petting] .garden-bird-wing {
+  animation: garden-bird-wing 900ms var(--ease-soft);
+}
+
 @media (prefers-reduced-motion: reduce) {
   [data-slot='companion'][data-petting] .garden-cat-ear,
   [data-slot='companion'][data-petting] .garden-cat-tail,
-  [data-slot='companion'][data-petting] .garden-cat-body {
+  [data-slot='companion'][data-petting] .garden-cat-body,
+  [data-slot='companion'][data-petting] .garden-bird-body,
+  [data-slot='companion'][data-petting] .garden-bird-tail,
+  [data-slot='companion'][data-petting] .garden-bird-wing {
     animation: none;
   }
   [data-slot='companion'][data-petting] {

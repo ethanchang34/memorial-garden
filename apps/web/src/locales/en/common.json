@@ -535,15 +535,20 @@
       "signInPrompt": "Sign in to keep your favorite gardens on the home page."
     },
     "companion": {
-      "pet": "Pet the cat",
       "heading": "Companion",
-      "intro": "A small companion keeps the garden company. Visitors can pet it.",
+      "intro": "A small companion keeps the garden company. Visitors can tap it to say hello.",
       "saved": "Companion saved.",
       "failed": "We couldn’t save that. Please try again.",
       "options": {
         "cat_calico": {
           "label": "Calico cat",
-          "help": "Sleeps in a woven basket beside the candles."
+          "help": "Sleeps in a woven basket beside the candles.",
+          "pet": "Pet the cat"
+        },
+        "bird_sparrow": {
+          "label": "Sparrow",
+          "help": "Perches on a little branch beside the candles.",
+          "pet": "Say hello to the sparrow"
         },
         "none": {
           "label": "No companion",

@@ -33,18 +33,47 @@ test.describe('companion', () => {
     await expect(page.getByRole('button', { name: 'Pet the cat' })).toHaveCount(0);
   });
 
-  test('the cat fits every screen without covering the name', async ({ page }) => {
+  test('the owner can choose the sparrow, which hops when greeted', async ({
+    page,
+    supabase,
+  }, testInfo) => {
+    supabase.memorials[0]!.owner_id = TEST_USER_ID;
+    await supabase.signIn();
+    await page.goto(`/m/${SLUG}/edit`);
+    await page.locator('[data-companion-picker]').getByText('Sparrow', { exact: true }).click();
+    await expect(page.getByText('Companion saved.')).toBeVisible();
+    expect(supabase.memorials[0]!.companion).toBe('bird_sparrow');
+    await page.goto(`/m/${SLUG}`);
+    const bird = page.locator('[data-slot="companion"]');
+    await expect(bird).toHaveAttribute('data-companion', 'bird_sparrow');
+    const mobile = testInfo.project.name === 'mobile';
+    await expect(bird).toHaveAttribute('data-spot', mobile ? 'stone' : 'basket');
+    const sparrow = bird.locator('[data-bird="sparrow"]');
+    if (mobile) await expect(sparrow).toHaveAttribute('data-tucked', 'true');
+    else await expect(sparrow).not.toHaveAttribute('data-tucked', /.*/);
+    await expect(page.getByRole('button', { name: 'Pet the cat' })).toHaveCount(0);
+    await page.getByRole('button', { name: 'Say hello to the sparrow' }).click();
+    await expect(bird).toHaveAttribute('data-petting', 'true');
+  });
+
+  test('every companion fits every screen without covering the name', async ({
+    page,
+    supabase,
+  }) => {
     test.slow();
-    for (const viewport of TEST_VIEWPORTS) {
-      await page.setViewportSize(viewport);
-      await page.goto(`/m/${SLUG}`);
-      const cat = (await page.locator('[data-slot="companion"]').boundingBox())!;
-      const name = (await page.locator('[data-stone-name]').boundingBox())!;
-      const frame = (await page.locator('[data-garden]').boundingBox())!;
-      expect(cat.y + cat.height <= name.y || cat.y >= name.y + name.height).toBe(true);
-      expect(cat.x).toBeGreaterThanOrEqual(frame.x);
-      expect(cat.x + cat.width).toBeLessThanOrEqual(frame.x + frame.width + 1);
-      await expectResponsiveLayout(page);
+    for (const companion of ['cat_calico', 'bird_sparrow'] as const) {
+      supabase.memorials[0]!.companion = companion;
+      for (const viewport of TEST_VIEWPORTS) {
+        await page.setViewportSize(viewport);
+        await page.goto(`/m/${SLUG}`);
+        const pet = (await page.locator('[data-slot="companion"]').boundingBox())!;
+        const name = (await page.locator('[data-stone-name]').boundingBox())!;
+        const frame = (await page.locator('[data-garden]').boundingBox())!;
+        expect(pet.y + pet.height <= name.y || pet.y >= name.y + name.height).toBe(true);
+        expect(pet.x).toBeGreaterThanOrEqual(frame.x);
+        expect(pet.x + pet.width).toBeLessThanOrEqual(frame.x + frame.width + 1);
+        await expectResponsiveLayout(page);
+      }
     }
   });
 });

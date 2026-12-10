@@ -1,6 +1,6 @@
 # Implementation work log
 
-Updated: 2026-12-03
+Updated: 2026-12-10
 
 ## Current stopping point
 
@@ -140,6 +140,7 @@ Build free, pay once to share ($20 to start, test $29); visitors never pay; no c
 54. [x] Phone keepsake bar no longer grows on scroll (owner report 2026-12-10). On iPhone, the Photos / Notes / Life story / Voice memos bar got a little taller as soon as you scrolled, because it reserved room for the home-bar area, which Safari only reports once its own toolbar hides. The bar sits at the bottom of the garden, not the screen, so that space isn't needed; it's removed.
 55. [x] One vase, nine candles and the cat (owner picks 2026-12-10). Flowers all go in one vase that holds 15; the next one replaces the oldest in the vase, but the flower list still shows every flower and its message until it fades. The candle cluster stops at 9. Every garden has a sleeping calico: in a woven basket beside the candles on computers, curled on the stone on phones. Tap it and it stirs. Owners can turn it off on the Edit page. Migration `20261215000000_one_vase_nine_candles_companion`.
 56. [x] Even candle cluster (owner feedback 2026-12-10). On phones the 9-candle cluster looked uneven, with two back candles almost on top of each other. The candles now stack in tidy rows (4 in front, 3 behind, 2 at the back), each row set in the gaps of the one in front, filling from the middle outward.
+57. [x] Sparrow companion (owner picks 2026-12-10). Owners can now choose a sparrow on the Edit page instead of the cat. It perches on a little branch beside the candles on computers and sits tucked on top of the stone on phones, legs hidden. It has a feathered, notched tail, a rust crown, an eye stripe and a streaked wing. Tapping it ("Say hello to the sparrow") makes it hop twice, flutter its wing and flick its tail; reduced motion brightens it instead. Migration `20261216000000_sparrow_companion`.
 
 ### Before building further: core-loop test
 
@@ -200,6 +201,7 @@ Test on https://memorial-garden-2ub.pages.dev whenever it suits you; building ca
 - [ ] Guides: footer → Guides; read each one and tell me anything you'd reword. Creating a garden, "Ideas for writing one" under the epitaph opens the epitaph guide in a new tab.
 - [ ] Notifications: from a second account, leave a note on your garden. Within a minute your account menu shows a dot; Notifications lists it and tapping opens the garden. Profile settings → Notifications: turn New notes off and the next note doesn't notify. Turn on Daily summary and that evening you get one line with the day's candles and flowers.
 - [ ] The cat: on a computer it sleeps in a basket right of the candles; on your iPhone it's on top of the stone. Tap it and it twitches an ear and flicks its tail. Edit page → Companion → No companion removes it.
+- [ ] The sparrow: Edit page → Companion → Sparrow. On a computer it sits on a branch perch right of the candles; on your iPhone it's tucked on top of the stone. Tap it and it hops and flicks its tail.
 - [ ] One vase: place flowers until there are 15; the next one replaces the oldest, and tapping the vase still lists every flower.
 - [ ] Quiet gardens: "These gardens would love a visit" shows only once a shared garden has gone 30 days with nothing lit, placed, cleaned or written. It scrolls sideways on a phone.
 - [ ] Memo waveform: record a new memo; it shows sound-wave bars that fill in as it plays, and tapping the bars jumps around.
