@@ -135,6 +135,7 @@ Build free, pay once to share ($20 to start, test $29); visitors never pay; no c
 49. [x] Memory prompts (owner request 2026-12-09). Writing a note shows a gentle idea such as "What would you tell Rosa today?" with Use this (starts the note with a matching opening line) and Another idea; 30 ideas in all. It disappears once you type. Recording a voice memo shows the same ideas to talk about. × hides them everywhere, and a small Writing ideas button brings them back.
 50. [x] Guides (owner request 2026-12-09). Six short guides at /guides: how to write a eulogy, what to write in a memorial note, how to write an epitaph, remembering on birthdays and anniversaries, talking to children about loss, and remembering a pet. Each ends with a gentle Create a memorial. Linked from the footer, the Help page, and "Ideas for writing one" under the epitaph field.
 51. [x] Writing ideas on request (owner feedback 2026-12-09). The note box starts plain with a Give me an idea button. Tapping it shows a question and starts the note with a matching opening line; Another idea swaps both while you haven't written your own words yet; × closes it and keeps your text. Posted notes don't show the question. Voice memos no longer show ideas. The flower picker now says each flower stays in bloom for 14 days.
+52. [x] Another idea always available (owner feedback 2026-12-09). Another idea stays while you write. Before you add your own words it swaps the question and the opening line; after, it changes only the question and leaves your text alone.
 
 ### Before building further: core-loop test
 
@@ -191,7 +192,7 @@ Test on https://memorial-garden-2ub.pages.dev whenever it suits you; building ca
 - [x] Favorites: signed in, open a shared garden and tap Favorite (the heart fills). The home page now starts with Your favorites. Tap it again and the row goes away. Signed out, Favorite asks you to sign in.
 - [ ] Photo by the stone: on your garden open Photos, tap a photo, then Place by the stone. Close it; the photo leans against the stone below the dates. Hover lifts it a little; tap it and it opens, with Take back from the stone. Placing a different photo swaps it. In a private window it opens with Report instead.
 - [ ] Home page: the top picture is the real garden, lit for your time of day, and "A gentle place" sits under How it works. Open a garden on a slow connection and a soft outline of the garden shows while it loads.
-- [ ] Writing ideas: write a note, tap Give me an idea; a question shows and your note starts with an opening line. Another idea swaps them until you write your own words; × closes it and keeps your text.
+- [ ] Writing ideas: write a note, tap Give me an idea; a question shows and your note starts with an opening line. Another idea swaps them (after you've written your own words it changes only the question); × closes it and keeps your text.
 - [ ] Guides: footer → Guides; read each one and tell me anything you'd reword. Creating a garden, "Ideas for writing one" under the epitaph opens the epitaph guide in a new tab.
 - [ ] Quiet gardens: "These gardens would love a visit" shows only once a shared garden has gone 30 days with nothing lit, placed, cleaned or written. It scrolls sideways on a phone.
 - [ ] Memo waveform: record a new memo; it shows sound-wave bars that fill in as it plays, and tapping the bars jumps around.

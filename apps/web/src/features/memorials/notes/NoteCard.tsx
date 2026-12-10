@@ -54,7 +54,9 @@ export function NoteForm({
   function showPrompt(index: number) {
     if (promptName === undefined) return;
     const next = promptText(t, index, promptName);
+    const untouched = body.trim() === '' || body === prompt?.opener;
     setPromptIndex(index);
+    if (!untouched) return;
     setBody(next.opener);
     requestAnimationFrame(() => {
       const node = field.current;
@@ -86,7 +88,6 @@ export function NoteForm({
         <MemoryPrompt
           promptId={prompt.key}
           question={prompt.question}
-          canSwap={body === prompt.opener || body.trim() === ''}
           onAnother={() => showPrompt((promptIndex ?? 0) + 1)}
           onClose={() => {
             setPromptIndex(null);

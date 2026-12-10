@@ -51,7 +51,7 @@ test.describe('memory prompts', () => {
     await expectResponsiveLayout(page);
   });
 
-  test('once you write your own words, Another idea goes away so nothing is lost', async ({
+  test('after you write your own words, Another idea changes only the question', async ({
     page,
   }) => {
     await page.goto(`/m/${SLUG}`);
@@ -61,7 +61,9 @@ test.describe('memory prompts', () => {
     await field.pressSequentially('nothing but kindness.');
     const prompt = composer.locator('[data-memory-prompt]');
     await expect(prompt).toContainText('What would you tell Rosa today?');
-    await expect(prompt.getByRole('button', { name: 'Another idea' })).toHaveCount(0);
+    await prompt.getByRole('button', { name: 'Another idea' }).click();
+    await expect(prompt).toContainText('Share a favorite meal you had together.');
+    await expect(field).toHaveValue('Rosa, today I wanted to tell you nothing but kindness.');
 
     await prompt.getByRole('button', { name: 'Close the idea' }).click();
     await expect(prompt).toHaveCount(0);
