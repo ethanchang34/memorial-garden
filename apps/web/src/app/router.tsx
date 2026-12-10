@@ -4,6 +4,7 @@ import { AdminReportsPage } from '@/features/admin/AdminReportsPage';
 import { BrowsePage } from '@/features/browse/BrowsePage';
 import { GuidePage, GuidesPage } from '@/features/guides/GuidesPage';
 import { HomePage } from '@/features/home/HomePage';
+import { NotificationsPage } from '@/features/notifications/NotificationsPage';
 import { CreateMemorialPage } from '@/features/memorials/CreateMemorialPage';
 import { EditMemorialPage } from '@/features/memorials/EditMemorialPage';
 import { MemorialPage } from '@/features/memorials/MemorialPage';
@@ -62,6 +63,7 @@ export const router = createBrowserRouter([
       { index: true, element: <HomePage /> },
       { path: 'settings/profile', element: <ProfileSettingsPage /> },
       { path: 'memorials', element: <MyGardensPage /> },
+      { path: 'notifications', element: <NotificationsPage /> },
       { path: 'memorials/new', element: <CreateMemorialPage /> },
       { path: 'm/:slug', element: <MemorialPage /> },
       { path: 'm/:slug/edit', element: <EditMemorialPage /> },

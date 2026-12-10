@@ -24,6 +24,7 @@ import { Label } from '@/components/ui/label';
 import { ProfileError } from '@/core/profile';
 import { useSession } from '@/features/auth/session';
 import { SignInPrompt } from '@/features/auth/SignInPrompt';
+import { NotificationSettingsForm } from '@/features/notifications/NotificationSettingsForm';
 import { useDeleteMyAccount, useMyProfile, useUpdateDisplayName } from './useMyProfile';
 
 export function ProfileSettingsPage() {
@@ -36,6 +37,7 @@ export function ProfileSettingsPage() {
       {session.status === 'signed-in' ? (
         <>
           <DisplayNameForm />
+          <NotificationSettingsForm />
           <DeleteAccount />
         </>
       ) : session.status === 'loading' ? null : (
