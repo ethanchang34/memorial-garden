@@ -6,16 +6,15 @@ import { CandleCluster } from './CandleCluster';
 import { FlowerVases } from './FlowerVases';
 import { IncenseBurner } from './IncenseBurner';
 import { Headstone } from './Headstone';
-import { Companion, type Habitat } from './Companion';
-
-export type CompanionSpot = 'side' | 'front' | 'stone';
+import { Companion } from './Companion';
+import { companionSpot } from './companion';
 import { StonePhotoCard, type StonePhotoImage } from './StonePhotoCard';
 import { buildHedgeRow, type HedgeLobe } from './hedges';
 import { FallingLeaves } from './FallingLeaves';
 import { Fireflies } from './Fireflies';
 import { seededRandom, smoothPath, type Point } from './geometry';
 import { ORCHARD, type GardenPalette } from './palette';
-import { fitView, GROUND_Y, SCENE_SPAN, viewBox } from './view';
+import { fitView, GROUND_Y, SCENE_SPAN, viewBox, type View } from './view';
 
 type GardenSceneProps = {
   name: string;
@@ -34,8 +33,8 @@ type GardenSceneProps = {
   wiping?: boolean;
   stoneCatching?: boolean;
   stonePhoto?: StonePhotoImage | null;
-  companion?: Habitat | null;
-  companionSpot?: CompanionSpot;
+  companion?: boolean;
+  petting?: boolean;
   overlays?: readonly SceneOverlay[];
 };
 
@@ -45,6 +44,7 @@ export type SceneOverlay = {
   y: number;
   width?: number;
   height?: number;
+  at?: (view: View) => { x: number; y: number; width: number; height: number };
   children: ReactNode;
 };
 
@@ -183,8 +183,8 @@ export function GardenScene({
   wiping = false,
   stoneCatching = false,
   stonePhoto = null,
-  companion = null,
-  companionSpot = 'side',
+  companion = false,
+  petting = false,
   overlays = [],
 }: GardenSceneProps) {
   const [loadedAt] = useState(() => now ?? new Date());
@@ -220,12 +220,15 @@ export function GardenScene({
     return () => observer.disconnect();
   }, []);
 
-  const place = (overlay: SceneOverlay) => ({
-    left: `${((overlay.x - view.x) / view.width) * 100}%`,
-    top: `${((overlay.y - view.y) / view.height) * 100}%`,
-    width: `${((overlay.width ?? 0) / view.width) * 100}%`,
-    height: `${((overlay.height ?? 0) / view.height) * 100}%`,
-  });
+  const place = (given: SceneOverlay) => {
+    const overlay = given.at ? { ...given, ...given.at(view) } : given;
+    return {
+      left: `${((overlay.x - view.x) / view.width) * 100}%`,
+      top: `${((overlay.y - view.y) / view.height) * 100}%`,
+      width: `${((overlay.width ?? 0) / view.width) * 100}%`,
+      height: `${((overlay.height ?? 0) / view.height) * 100}%`,
+    };
+  };
 
   return (
     <>
@@ -334,28 +337,7 @@ export function GardenScene({
         />
         <IncenseBurner lit={incenseLit} justLit={justLitIncense} p={p} id={id} />
         {companion ? (
-          <Companion
-            x={
-              companionSpot === 'stone'
-                ? 404
-                : companionSpot === 'front'
-                  ? 528
-                  : Math.min(right - 44, 640)
-            }
-            base={
-              companionSpot === 'stone'
-                ? 194
-                : companionSpot === 'front'
-                  ? 452
-                  : companion === 'tree'
-                    ? 438
-                    : 446
-            }
-            scale={companionSpot === 'front' ? 0.72 : 1}
-            habitat={companionSpot === 'stone' ? 'none' : companion}
-            p={p}
-            id={id}
-          />
+          <Companion spot={companionSpot(view)} petting={petting} p={p} id={id} />
         ) : null}
 
         <g aria-hidden="true" data-canopy="">

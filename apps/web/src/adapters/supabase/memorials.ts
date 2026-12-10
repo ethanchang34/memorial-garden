@@ -1,6 +1,7 @@
 import type { DatePrecision, MemorialInput } from '@memorial-garden/shared';
 import {
   MemorialError,
+  type Companion,
   type Memorial,
   type MemorialRepository,
   type MemorialStatus,
@@ -8,7 +9,7 @@ import {
 import type { AppSupabaseClient } from './client';
 
 const COLUMNS =
-  'id, slug, owner_id, full_name, born_date, born_precision, died_date, died_precision, epitaph, life_story, status, stone_photo_id';
+  'id, slug, owner_id, full_name, born_date, born_precision, died_date, died_precision, epitaph, life_story, status, stone_photo_id, companion';
 
 type MemorialRow = {
   id: string;
@@ -23,6 +24,7 @@ type MemorialRow = {
   life_story: string | null;
   status: MemorialStatus;
   stone_photo_id: string | null;
+  companion: Companion;
 };
 
 function toMemorial(row: MemorialRow): Memorial {
@@ -40,6 +42,7 @@ function toMemorial(row: MemorialRow): Memorial {
     lifeStory: row.life_story,
     status: row.status,
     stonePhotoId: row.stone_photo_id,
+    companion: row.companion,
   };
 }
 
@@ -154,6 +157,17 @@ export function createSupabaseMemorials(client: AppSupabaseClient): MemorialRepo
         .limit(1);
       if (error) throw toError(error);
       return data.length > 0;
+    },
+
+    async setCompanion(id, companion) {
+      const { data, error } = await client
+        .from('memorials')
+        .update({ companion })
+        .eq('id', id)
+        .select(COLUMNS)
+        .single();
+      if (error) throw toError(error);
+      return toMemorial(data);
     },
 
     async setStonePhoto(memorialId, photoId) {

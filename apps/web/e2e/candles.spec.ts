@@ -104,9 +104,9 @@ test.describe('lighting a candle', () => {
     page,
     supabase,
   }, testInfo) => {
-    supabase.candles = { lit: 15, litToday: true };
+    supabase.candles = { lit: 9, litToday: true };
     await page.goto(`/m/${SLUG}`);
-    await expect(page.locator('[data-flame]')).toHaveCount(15);
+    await expect(page.locator('[data-flame]')).toHaveCount(9);
     await expect(page.getByText('Your candle is lit')).toBeVisible();
     if (process.env['GARDEN_SHOTS']) {
       await page.screenshot({ path: testInfo.outputPath('candle-cluster.png') });

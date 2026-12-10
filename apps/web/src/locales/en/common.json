@@ -163,7 +163,7 @@
       "placedToday": "You placed a flower today",
       "title": "Place a flower",
       "body": "Choose a flower for {{name}}. Each flower stays in bloom for 14 days.",
-      "full": "The vases are full. Your flower keeps every bloom fresh for another 14 days.",
+      "full": "The vase is full. Your flower joins the bouquet, and the oldest bloom makes room.",
       "typeLabel": "Flower",
       "types": {
         "rose": "Rose",
@@ -533,6 +533,23 @@
       "removed": "Removed from your favorites.",
       "failed": "We couldn’t update your favorites. Please try again.",
       "signInPrompt": "Sign in to keep your favorite gardens on the home page."
+    },
+    "companion": {
+      "pet": "Pet the cat",
+      "heading": "Companion",
+      "intro": "A small companion keeps the garden company. Visitors can pet it.",
+      "saved": "Companion saved.",
+      "failed": "We couldn’t save that. Please try again.",
+      "options": {
+        "cat_calico": {
+          "label": "Calico cat",
+          "help": "Sleeps in a woven basket beside the candles."
+        },
+        "none": {
+          "label": "No companion",
+          "help": "The garden stays as it is."
+        }
+      }
     }
   },
   "home": {

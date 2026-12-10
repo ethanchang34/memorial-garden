@@ -1,7 +1,7 @@
 import type { AuthUser } from './auth';
 import { ensureVisitor, type VisitorDeps } from './visitor';
 
-export const CANDLE_CLUSTER_MAX = 15;
+export const CANDLE_CLUSTER_MAX = 9;
 
 export type CandleState = {
   lit: number;

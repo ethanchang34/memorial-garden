@@ -1,5 +1,5 @@
 import type { MemorialInput } from '@memorial-garden/shared';
-import type { Memorial } from '@/core/memorial';
+import type { Companion, Memorial } from '@/core/memorial';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useServices } from '@/app/services';
 import { useSession } from '@/features/auth/session';
@@ -132,5 +132,19 @@ export function useSetStonePhoto(memorial: Memorial) {
       if (context) setPlaced(context.previous);
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey: key }),
+  });
+}
+
+export function useSetCompanion(slug: string) {
+  const services = useServices();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, companion }: { id: string; companion: Companion }) => {
+      if (!services) throw new Error('Unavailable');
+      return services.memorials.setCompanion(id, companion);
+    },
+    onSuccess: (memorial: Memorial) => {
+      queryClient.setQueriesData({ queryKey: memorialKey(slug) }, memorial);
+    },
   });
 }
