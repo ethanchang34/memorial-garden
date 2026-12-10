@@ -162,7 +162,7 @@
       "place": "Place a flower",
       "placedToday": "You placed a flower today",
       "title": "Place a flower",
-      "body": "Choose a flower for {{name}}. Flowers stay in bloom for 14 days, and each new one keeps the whole bouquet fresh.",
+      "body": "Choose a flower for {{name}}. Each flower stays in bloom for 14 days.",
       "full": "The vases are full. Your flower keeps every bloom fresh for another 14 days.",
       "typeLabel": "Flower",
       "types": {
@@ -252,10 +252,7 @@
       "fromYou": "A note from you",
       "emptyInvite": "No notes yet. Be the first.",
       "prompts": {
-        "label": "Need a place to start?",
-        "use": "Use this",
         "another": "Another idea",
-        "hide": "Hide writing ideas",
         "items": {
           "p01": {
             "question": "What would you tell {{name}} today?",
@@ -378,7 +375,8 @@
             "opener": "Hi {{name}}, "
           }
         },
-        "show": "Writing ideas"
+        "open": "Give me an idea",
+        "close": "Close the idea"
       }
     },
     "report": {

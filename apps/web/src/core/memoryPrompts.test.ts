@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { firstName, MEMORY_PROMPT_COUNT, promptKey, promptsHidden } from './memoryPrompts';
+import { firstName, MEMORY_PROMPT_COUNT, promptKey } from './memoryPrompts';
 import en from '@/locales/en/common.json';
 
 describe('memory prompts', () => {
@@ -23,9 +23,7 @@ describe('memory prompts', () => {
     expect(Object.keys(prompts)).toHaveLength(MEMORY_PROMPT_COUNT);
   });
 
-  it('uses the first name and remembers when hidden', () => {
+  it('uses the first name', () => {
     expect(firstName('  Rosa María Martínez ')).toBe('Rosa');
-    expect(promptsHidden('off')).toBe(true);
-    expect(promptsHidden(null)).toBe(false);
   });
 });
