@@ -7,6 +7,8 @@ import { FlowerVases } from './FlowerVases';
 import { IncenseBurner } from './IncenseBurner';
 import { Headstone } from './Headstone';
 import { Companion, type Habitat } from './Companion';
+
+export type CompanionSpot = 'side' | 'front' | 'stone';
 import { StonePhotoCard, type StonePhotoImage } from './StonePhotoCard';
 import { buildHedgeRow, type HedgeLobe } from './hedges';
 import { FallingLeaves } from './FallingLeaves';
@@ -33,6 +35,7 @@ type GardenSceneProps = {
   stoneCatching?: boolean;
   stonePhoto?: StonePhotoImage | null;
   companion?: Habitat | null;
+  companionSpot?: CompanionSpot;
   overlays?: readonly SceneOverlay[];
 };
 
@@ -181,6 +184,7 @@ export function GardenScene({
   stoneCatching = false,
   stonePhoto = null,
   companion = null,
+  companionSpot = 'side',
   overlays = [],
 }: GardenSceneProps) {
   const [loadedAt] = useState(() => now ?? new Date());
@@ -331,9 +335,24 @@ export function GardenScene({
         <IncenseBurner lit={incenseLit} justLit={justLitIncense} p={p} id={id} />
         {companion ? (
           <Companion
-            x={Math.min(right - 44, 640)}
-            base={companion === 'tree' ? 438 : 446}
-            habitat={companion}
+            x={
+              companionSpot === 'stone'
+                ? 404
+                : companionSpot === 'front'
+                  ? 528
+                  : Math.min(right - 44, 640)
+            }
+            base={
+              companionSpot === 'stone'
+                ? 194
+                : companionSpot === 'front'
+                  ? 452
+                  : companion === 'tree'
+                    ? 438
+                    : 446
+            }
+            scale={companionSpot === 'front' ? 0.72 : 1}
+            habitat={companionSpot === 'stone' ? 'none' : companion}
             p={p}
             id={id}
           />

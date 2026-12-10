@@ -1,10 +1,11 @@
 import { useSearchParams } from 'react-router';
 import type { Habitat } from '@/features/garden/Companion';
-import { GardenScene } from '@/features/garden/GardenScene';
+import { GardenScene, type CompanionSpot } from '@/features/garden/GardenScene';
 
 export function CompanionsPage() {
   const [params] = useSearchParams();
   const habitat = (params.get('habitat') ?? 'bed') as Habitat;
+  const spot = (params.get('spot') ?? 'side') as CompanionSpot;
   const hour = Number(params.get('hour') ?? '16');
   const now = new Date();
   now.setHours(hour, 0, 0, 0);
@@ -19,6 +20,7 @@ export function CompanionsPage() {
         flowers={['rose', 'tulip', 'daisy', 'poppy', 'rose', 'daisy']}
         incenseLit={2}
         companion={habitat}
+        companionSpot={spot}
       />
     </div>
   );

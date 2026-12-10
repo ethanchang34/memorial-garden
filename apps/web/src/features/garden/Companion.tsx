@@ -1,10 +1,11 @@
 import { COMPANION_COLORS as C, sceneLit, type GardenPalette } from './palette';
 
-export type Habitat = 'bed' | 'tree' | 'basket';
+export type Habitat = 'bed' | 'tree' | 'basket' | 'none';
 
 type CompanionProps = {
   x: number;
   base: number;
+  scale?: number;
   habitat: Habitat;
   p: GardenPalette;
   id: (key: string) => string;
@@ -67,12 +68,16 @@ function SleepingCat({ p, id }: { p: GardenPalette; id: (key: string) => string 
   );
 }
 
-export function Companion({ x, base, habitat, p, id }: CompanionProps) {
+export function Companion({ x, base, scale = 1, habitat, p, id }: CompanionProps) {
   const tone = (hex: string) => sceneLit(hex, p);
   return (
     <g aria-hidden="true" data-slot="companion" data-habitat={habitat}>
-      <g transform={`translate(${x} ${base})`}>
-        <ellipse cx="-4" cy="1" rx="36" ry="4" fill={p.shadow} opacity="0.22" />
+      <g transform={`translate(${x} ${base}) scale(${scale})`}>
+        {habitat === 'none' ? (
+          <SleepingCat p={p} id={id} />
+        ) : (
+          <ellipse cx="-4" cy="1" rx="36" ry="4" fill={p.shadow} opacity="0.22" />
+        )}
         {habitat === 'bed' ? (
           <>
             <defs>
