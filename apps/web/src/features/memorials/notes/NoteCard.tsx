@@ -9,8 +9,9 @@ import { NoteError, type Note } from '@/core/notes';
 import { cn } from '@/lib/utils';
 import { useNoteActions } from './useNotes';
 import { ReportForm } from '../report/ReportForm';
-import { MemoryPrompt, ShowPromptsButton } from './MemoryPrompt';
-import { usePromptsHidden } from './usePromptsHidden';
+import { MEMORY_PROMPT_COUNT } from '@/core/memoryPrompts';
+import { GiveIdeaButton, MemoryPrompt } from './MemoryPrompt';
+import { promptText } from './promptText';
 
 function noteErrorMessage(error: unknown, t: (key: string) => string): string {
   if (error instanceof NoteError && error.code === 'rate_limit')
@@ -43,9 +44,25 @@ export function NoteForm({
   const id = useId();
   const [body, setBody] = useState(initial);
   const [touched, setTouched] = useState(false);
-  const [promptsOff, setPromptsOff] = usePromptsHidden();
+  const [promptIndex, setPromptIndex] = useState<number | null>(null);
   const field = useRef<HTMLTextAreaElement>(null);
-  const showPrompt = promptName !== undefined && !promptsOff;
+  const prompt =
+    promptName !== undefined && promptIndex !== null
+      ? promptText(t, promptIndex, promptName)
+      : null;
+
+  function showPrompt(index: number) {
+    if (promptName === undefined) return;
+    const next = promptText(t, index, promptName);
+    setPromptIndex(index);
+    setBody(next.opener);
+    requestAnimationFrame(() => {
+      const node = field.current;
+      if (!node) return;
+      node.focus();
+      node.setSelectionRange(next.opener.length, next.opener.length);
+    });
+  }
   const problem = noteBodyProblem(body);
   const length = [...normalizeNoteBody(body)].length;
   const showProblem = touched && problem !== null;
@@ -58,17 +75,21 @@ export function NoteForm({
       .then(() => {
         setBody('');
         setTouched(false);
+        setPromptIndex(null);
       })
       .catch((error: unknown) => toast.error(noteErrorMessage(error, t)));
   }
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-2" noValidate>
-      {showPrompt ? (
+      {prompt ? (
         <MemoryPrompt
-          name={promptName}
-          onHide={() => {
-            setPromptsOff(true);
+          promptId={prompt.key}
+          question={prompt.question}
+          canSwap={body === prompt.opener || body.trim() === ''}
+          onAnother={() => showPrompt((promptIndex ?? 0) + 1)}
+          onClose={() => {
+            setPromptIndex(null);
             field.current?.focus();
           }}
         />
@@ -100,8 +121,10 @@ export function NoteForm({
             : t('memorial.notes.counter', { count: length, max: NOTE_MAX_LENGTH })}
         </p>
         <div className="flex flex-wrap gap-2">
-          {promptName !== undefined && promptsOff ? (
-            <ShowPromptsButton onShow={() => setPromptsOff(false)} />
+          {promptName !== undefined && !prompt ? (
+            <GiveIdeaButton
+              onOpen={() => showPrompt(Math.floor(Math.random() * MEMORY_PROMPT_COUNT))}
+            />
           ) : null}
           {onCancel ? (
             <Button type="button" variant="ghost" size="small" onClick={onCancel}>

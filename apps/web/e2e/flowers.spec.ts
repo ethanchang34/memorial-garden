@@ -45,7 +45,7 @@ test.describe('placing flowers', () => {
 
     await page.getByRole('button', { name: 'Place a flower' }).click();
     const sheet = page.getByRole('dialog', { name: 'Place a flower' });
-    await expect(sheet).toContainText('Flowers stay in bloom for 14 days');
+    await expect(sheet).toContainText('Each flower stays in bloom for 14 days');
     await expect(sheet.getByRole('radio')).toHaveCount(4);
     await expect(sheet.getByRole('radio', { name: 'Rose' })).toBeChecked();
     await sheet.getByText('Tulip').click();
