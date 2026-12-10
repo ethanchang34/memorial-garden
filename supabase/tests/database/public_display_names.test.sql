@@ -60,7 +60,7 @@ select throws_ok(
 select columns_are(
   'public',
   'profiles',
-  array['id', 'display_name', 'avatar_url', 'time_zone', 'time_zone_changed_at', 'locale', 'is_admin', 'status', 'created_at'],
+  array['id', 'display_name', 'avatar_url', 'time_zone', 'time_zone_changed_at', 'locale', 'is_admin', 'status', 'created_at', 'notify_notes', 'notify_voice_memos', 'notify_flower_messages', 'notify_daily_summary', 'summary_sent_on'],
   'profiles columns are unchanged'
 );
 
