@@ -1,10 +1,15 @@
 import { useSearchParams } from 'react-router';
+import { COMPANIONS, type Companion } from '@/core/memorial';
 import { GardenScene } from '@/features/garden/GardenScene';
 
 const FLOWERS = Array.from(
   { length: 15 },
   (_, index) => (['rose', 'tulip', 'daisy', 'poppy'] as const)[(index * 3) % 4]!,
 );
+
+function companionParam(value: string | null): Companion {
+  return COMPANIONS.find((companion) => companion === value) ?? 'cat_calico';
+}
 
 export function CompanionsPage() {
   const [params] = useSearchParams();
@@ -21,7 +26,7 @@ export function CompanionsPage() {
         candlesLit={Number(params.get('candles') ?? '6')}
         flowers={FLOWERS.slice(0, Number(params.get('flowers') ?? '6'))}
         incenseLit={2}
-        companion={params.get('companion') !== 'none'}
+        companion={companionParam(params.get('companion'))}
         petting={params.get('petting') === '1'}
       />
     </div>

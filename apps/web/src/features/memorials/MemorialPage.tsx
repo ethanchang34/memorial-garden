@@ -78,7 +78,7 @@ function MemorialView({ memorial }: { memorial: Memorial }) {
   const stonePhotoUrl = usePhotoUrl(stonePhoto, isOwner && memorial.status !== 'published');
   const [viewingStonePhoto, setViewingStonePhoto] = useState(false);
   const [petting, setPetting] = useState(0);
-  const hasCompanion = memorial.companion !== 'none';
+  const companion = memorial.companion;
   const canLight =
     memorial.status === 'published' && session.status !== 'unavailable' && candles.isSuccess;
   const flowers = useFlowers(memorial.id);
@@ -150,13 +150,15 @@ function MemorialView({ memorial }: { memorial: Memorial }) {
         <StonePhotoButton caption={stonePhoto.caption} onOpen={() => setViewingStonePhoto(true)} />
       ),
     });
-  if (hasCompanion)
+  if (companion !== 'none')
     overlays.push({
       key: 'companion',
       x: 0,
       y: 0,
-      at: companionBox,
-      children: <PetCompanion onPet={() => setPetting((count) => count + 1)} />,
+      at: (view) => companionBox(view, companion),
+      children: (
+        <PetCompanion companion={companion} onPet={() => setPetting((count) => count + 1)} />
+      ),
     });
   if (canPlaceFlower)
     overlays.push({
@@ -251,7 +253,7 @@ function MemorialView({ memorial }: { memorial: Memorial }) {
           justLitIncense={lightIncense.isPending || lightIncense.isSuccess}
           grime={wipeFrom ?? grime}
           wiping={wipeFrom !== null}
-          companion={hasCompanion}
+          companion={companion}
           petting={petting > 0}
           stonePhoto={
             stonePhoto && stonePhotoUrl

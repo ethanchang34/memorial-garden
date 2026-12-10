@@ -277,3 +277,27 @@ export const COMPANION_COLORS = {
   wickerShade: '#8f6c3d',
   wickerLine: '#a17d4a',
 };
+
+export const BIRD_COLORS = {
+  sparrow: {
+    body: '#a08566',
+    breast: '#e4d6bf',
+    wing: '#7d6247',
+  },
+  sparrowDetail: {
+    crown: '#8a5a36',
+    cheek: '#c9c1b2',
+    stripe: '#4e3b2c',
+    streak: '#5c4532',
+    wingBar: '#efe5d3',
+    feather: '#5e4835',
+    beak: '#8b7a62',
+    glint: '#ffffff',
+  },
+  eye: '#2b2420',
+  leg: '#7b5a3c',
+  perch: '#9a7650',
+  perchShade: '#6c5036',
+  leaf: '#7e9461',
+  leafLight: '#a3b57f',
+};

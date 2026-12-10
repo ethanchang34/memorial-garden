@@ -6,6 +6,7 @@ import { CandleCluster } from './CandleCluster';
 import { FlowerVases } from './FlowerVases';
 import { IncenseBurner } from './IncenseBurner';
 import { Headstone } from './Headstone';
+import type { Companion as CompanionKind } from '@/core/memorial';
 import { Companion } from './Companion';
 import { companionSpot } from './companion';
 import { StonePhotoCard, type StonePhotoImage } from './StonePhotoCard';
@@ -33,7 +34,7 @@ type GardenSceneProps = {
   wiping?: boolean;
   stoneCatching?: boolean;
   stonePhoto?: StonePhotoImage | null;
-  companion?: boolean;
+  companion?: CompanionKind;
   petting?: boolean;
   overlays?: readonly SceneOverlay[];
 };
@@ -183,7 +184,7 @@ export function GardenScene({
   wiping = false,
   stoneCatching = false,
   stonePhoto = null,
-  companion = false,
+  companion = 'none',
   petting = false,
   overlays = [],
 }: GardenSceneProps) {
@@ -336,8 +337,8 @@ export function GardenScene({
           id={id}
         />
         <IncenseBurner lit={incenseLit} justLit={justLitIncense} p={p} id={id} />
-        {companion ? (
-          <Companion spot={companionSpot(view)} petting={petting} p={p} id={id} />
+        {companion !== 'none' ? (
+          <Companion kind={companion} spot={companionSpot(view)} petting={petting} p={p} id={id} />
         ) : null}
 
         <g aria-hidden="true" data-canopy="">
