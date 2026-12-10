@@ -17,7 +17,17 @@ describe('candle cluster', () => {
   });
 
   it('starts with the candle beside the stone', () => {
-    expect(clusterSlots(1)[0]).toMatchObject({ x: 506, base: 418 });
+    expect(clusterSlots(1)[0]).toMatchObject({ x: 496, base: 418 });
+  });
+
+  it('never stacks two candles nearly on top of each other', () => {
+    for (const a of CANDLE_SLOTS)
+      for (const b of CANDLE_SLOTS) {
+        if (a === b) continue;
+        const rows = Math.abs(a.base - b.base);
+        if (rows === 0) expect(Math.abs(a.x - b.x)).toBeGreaterThanOrEqual(18);
+        else if (rows < 12) expect(Math.abs(a.x - b.x)).toBeGreaterThanOrEqual(9);
+      }
   });
 
   it('draws back tiers first', () => {
