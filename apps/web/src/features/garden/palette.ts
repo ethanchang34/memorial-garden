@@ -258,3 +258,22 @@ export const PHOTO_CARD_COLORS = {
   paperShade: '#ddd2bc',
   edge: '#b9ad95',
 };
+
+export const COMPANION_COLORS = {
+  coatLight: '#f4ede1',
+  coatShade: '#d9cdb9',
+  patchOrange: '#d4843c',
+  patchBlack: '#3b332d',
+  nose: '#c98a82',
+  closedEye: '#4a3c33',
+  bed: '#a9b495',
+  bedShade: '#7c8a6b',
+  bedInner: '#c9b89b',
+  post: '#b08f68',
+  postShade: '#86684a',
+  carpet: '#c7b79c',
+  carpetShade: '#9e8e74',
+  wicker: '#c29a62',
+  wickerShade: '#8f6c3d',
+  wickerLine: '#a17d4a',
+};

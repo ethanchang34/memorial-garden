@@ -6,6 +6,7 @@ import { CandleCluster } from './CandleCluster';
 import { FlowerVases } from './FlowerVases';
 import { IncenseBurner } from './IncenseBurner';
 import { Headstone } from './Headstone';
+import { Companion, type Habitat } from './Companion';
 import { StonePhotoCard, type StonePhotoImage } from './StonePhotoCard';
 import { buildHedgeRow, type HedgeLobe } from './hedges';
 import { FallingLeaves } from './FallingLeaves';
@@ -31,6 +32,7 @@ type GardenSceneProps = {
   wiping?: boolean;
   stoneCatching?: boolean;
   stonePhoto?: StonePhotoImage | null;
+  companion?: Habitat | null;
   overlays?: readonly SceneOverlay[];
 };
 
@@ -178,6 +180,7 @@ export function GardenScene({
   wiping = false,
   stoneCatching = false,
   stonePhoto = null,
+  companion = null,
   overlays = [],
 }: GardenSceneProps) {
   const [loadedAt] = useState(() => now ?? new Date());
@@ -326,6 +329,15 @@ export function GardenScene({
           id={id}
         />
         <IncenseBurner lit={incenseLit} justLit={justLitIncense} p={p} id={id} />
+        {companion ? (
+          <Companion
+            x={Math.min(right - 44, 640)}
+            base={companion === 'tree' ? 438 : 446}
+            habitat={companion}
+            p={p}
+            id={id}
+          />
+        ) : null}
 
         <g aria-hidden="true" data-canopy="">
           <Leaves leaves={canopy.leaves.filter((leaf) => leaf.layer === 0)} p={p} />
