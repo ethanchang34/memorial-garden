@@ -46,7 +46,7 @@ export class MemorialError extends Error {
 
 export interface MemorialRepository {
   create(ownerId: string, input: MemorialInput): Promise<Memorial>;
-  update(id: string, input: MemorialInput): Promise<Memorial>;
+  update(id: string, input: MemorialInput, companion?: Companion): Promise<Memorial>;
   updateLifeStory(id: string, story: string | null): Promise<Memorial>;
   getBySlug(slug: string): Promise<Memorial | null>;
   listMine(ownerId: string): Promise<Memorial[]>;
@@ -58,7 +58,6 @@ export interface MemorialRepository {
   isFavorite(memorialId: string): Promise<boolean>;
   setFavorite(userId: string, memorialId: string, favorite: boolean): Promise<void>;
   setStonePhoto(memorialId: string, photoId: string | null): Promise<void>;
-  setCompanion(memorialId: string, companion: Companion): Promise<Memorial>;
 }
 
 export const SEARCH_MIN_LENGTH = 2;

@@ -76,10 +76,10 @@ export function createSupabaseMemorials(client: AppSupabaseClient): MemorialRepo
       return toMemorial(data);
     },
 
-    async update(id, input) {
+    async update(id, input, companion) {
       const { data, error } = await client
         .from('memorials')
-        .update(toColumns(input))
+        .update(companion ? { ...toColumns(input), companion } : toColumns(input))
         .eq('id', id)
         .select(COLUMNS)
         .single();
@@ -157,17 +157,6 @@ export function createSupabaseMemorials(client: AppSupabaseClient): MemorialRepo
         .limit(1);
       if (error) throw toError(error);
       return data.length > 0;
-    },
-
-    async setCompanion(id, companion) {
-      const { data, error } = await client
-        .from('memorials')
-        .update({ companion })
-        .eq('id', id)
-        .select(COLUMNS)
-        .single();
-      if (error) throw toError(error);
-      return toMemorial(data);
     },
 
     async setStonePhoto(memorialId, photoId) {
