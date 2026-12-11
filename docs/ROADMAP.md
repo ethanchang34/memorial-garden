@@ -84,7 +84,8 @@ Model: [MONETIZATION.md](MONETIZATION.md) (no coins).
 - [x] Anonymous gestures: Supabase anonymous sign-in behind Turnstile, conversion to a real account keeps credit (built in M1–M3)
 - [x] Cat bed: calico in a woven basket by default (on the stone on phones), petting animation, No companion option (2026-12-10)
 - [x] Sparrow companion on a branch perch (tucked on the stone on phones), hop-and-flick greeting (2026-12-10)
-- [ ] More companions, each with its own habitat (dog bed, rabbit hay nest, a generic pet bed), then coat patterns, a purr sound and richer animations
+- [x] Corgi companion in a round bed (on the stone on phones), ear-perk and rump-wiggle petting (2026-12-10)
+- [ ] More companions, each with its own habitat (rabbit hay nest, a generic pet bed), then coat patterns, a purr sound and richer animations
 - [x] Drafts: `memorials.status = draft` (owner-only), draft caps (built 2026-11)
 - [ ] Share checkout: Stripe Checkout per memorial + verified, idempotent webhook (`memorial_purchases`, `payments.kind = memorial_share`); publish on payment; 14-day refund unpublishes only on request or chargeback
 - [ ] Hardship codes (hashed, admin-issued, single use)

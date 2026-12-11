@@ -2,7 +2,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(6);
+select plan(7);
 
 insert into auth.users (id, raw_user_meta_data) values
   ('00000000-0000-0000-0000-0000000000c7', '{"full_name": "Garden Owner"}'),
@@ -23,6 +23,12 @@ select is(
   (select companion from public.memorials where full_name = 'Companion Garden'),
   'bird_sparrow',
   'the owner can choose the sparrow'
+);
+update public.memorials set companion = 'dog_corgi' where full_name = 'Companion Garden';
+select is(
+  (select companion from public.memorials where full_name = 'Companion Garden'),
+  'dog_corgi',
+  'the owner can choose the corgi'
 );
 update public.memorials set companion = 'none' where full_name = 'Companion Garden';
 select is(

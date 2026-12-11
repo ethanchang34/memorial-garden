@@ -56,12 +56,34 @@ test.describe('companion', () => {
     await expect(bird).toHaveAttribute('data-petting', 'true');
   });
 
+  test('the owner can choose the corgi, which perks up when petted', async ({
+    page,
+    supabase,
+  }, testInfo) => {
+    supabase.memorials[0]!.owner_id = TEST_USER_ID;
+    await supabase.signIn();
+    await page.goto(`/m/${SLUG}/edit`);
+    await page.locator('[data-companion-picker]').getByText('Corgi', { exact: true }).click();
+    await expect(page.getByText('Companion saved.')).toBeVisible();
+    expect(supabase.memorials[0]!.companion).toBe('dog_corgi');
+    await page.goto(`/m/${SLUG}`);
+    const dog = page.locator('[data-slot="companion"]');
+    await expect(dog).toHaveAttribute('data-companion', 'dog_corgi');
+    await expect(dog).toHaveAttribute(
+      'data-spot',
+      testInfo.project.name === 'mobile' ? 'stone' : 'basket',
+    );
+    await expect(dog.locator('[data-corgi]')).toHaveCount(1);
+    await page.getByRole('button', { name: 'Pet the corgi' }).click();
+    await expect(dog).toHaveAttribute('data-petting', 'true');
+  });
+
   test('every companion fits every screen without covering the name', async ({
     page,
     supabase,
   }) => {
     test.slow();
-    for (const companion of ['cat_calico', 'bird_sparrow'] as const) {
+    for (const companion of ['cat_calico', 'bird_sparrow', 'dog_corgi'] as const) {
       supabase.memorials[0]!.companion = companion;
       for (const viewport of TEST_VIEWPORTS) {
         await page.setViewportSize(viewport);

@@ -11,7 +11,7 @@ describe('companion spot', () => {
   it('stays inside the visible scene', () => {
     for (const aspect of [0.4, 0.46, 0.75, 1, 1.6, 2.4]) {
       const view = fitView(aspect);
-      for (const companion of ['cat_calico', 'bird_sparrow'] as const) {
+      for (const companion of ['cat_calico', 'bird_sparrow', 'dog_corgi'] as const) {
         const box = companionBox(view, companion);
         expect(box.x).toBeGreaterThanOrEqual(view.x);
         expect(box.x + box.width).toBeLessThanOrEqual(view.x + view.width);

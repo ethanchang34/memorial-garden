@@ -1487,13 +1487,69 @@ body:has([data-garden]) .site-header[data-over-garden] {
   animation: garden-bird-wing 900ms var(--ease-soft);
 }
 
+.garden-dog-ear,
+.garden-dog-rump {
+  transform-box: fill-box;
+}
+.garden-dog-ear {
+  transform-origin: 50% 100%;
+}
+.garden-dog-rump {
+  transform-origin: 80% 100%;
+}
+
+@keyframes garden-dog-ear {
+  0%,
+  100% {
+    rotate: 0deg;
+  }
+  20% {
+    rotate: 8deg;
+  }
+  40% {
+    rotate: -4deg;
+  }
+  60% {
+    rotate: 3deg;
+  }
+}
+@keyframes garden-dog-rump {
+  0%,
+  100% {
+    rotate: 0deg;
+  }
+  15%,
+  45% {
+    rotate: -2.5deg;
+  }
+  30%,
+  60% {
+    rotate: 2deg;
+  }
+  75% {
+    rotate: 0deg;
+  }
+}
+
+[data-slot='companion'][data-petting] .garden-dog-ear {
+  animation: garden-dog-ear 900ms var(--ease-soft);
+}
+[data-slot='companion'][data-petting] .garden-dog-ear-front {
+  animation-delay: 100ms;
+}
+[data-slot='companion'][data-petting] .garden-dog-rump {
+  animation: garden-dog-rump 1200ms var(--ease-soft) 150ms;
+}
+
 @media (prefers-reduced-motion: reduce) {
   [data-slot='companion'][data-petting] .garden-cat-ear,
   [data-slot='companion'][data-petting] .garden-cat-tail,
   [data-slot='companion'][data-petting] .garden-cat-body,
   [data-slot='companion'][data-petting] .garden-bird-body,
   [data-slot='companion'][data-petting] .garden-bird-tail,
-  [data-slot='companion'][data-petting] .garden-bird-wing {
+  [data-slot='companion'][data-petting] .garden-bird-wing,
+  [data-slot='companion'][data-petting] .garden-dog-ear,
+  [data-slot='companion'][data-petting] .garden-dog-rump {
     animation: none;
   }
   [data-slot='companion'][data-petting] {
