@@ -2,7 +2,7 @@ import type { MemorialDate, MemorialInput } from '@memorial-garden/shared';
 
 export type MemorialStatus = 'draft' | 'published' | 'hidden' | 'removed';
 
-export const COMPANIONS = ['cat_calico', 'bird_sparrow', 'none'] as const;
+export const COMPANIONS = ['cat_calico', 'bird_sparrow', 'dog_corgi', 'none'] as const;
 export type Companion = (typeof COMPANIONS)[number];
 
 export type Memorial = {

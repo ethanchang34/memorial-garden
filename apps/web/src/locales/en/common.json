@@ -545,6 +545,11 @@
           "help": "Sleeps in a woven basket beside the candles.",
           "pet": "Pet the cat"
         },
+        "dog_corgi": {
+          "label": "Corgi",
+          "help": "Naps in a soft bed beside the candles.",
+          "pet": "Pet the corgi"
+        },
         "bird_sparrow": {
           "label": "Sparrow",
           "help": "Perches on a little branch beside the candles.",

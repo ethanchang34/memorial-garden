@@ -278,6 +278,15 @@ export const COMPANION_COLORS = {
   wickerLine: '#a17d4a',
 };
 
+export const CORGI_COLORS = {
+  coat: '#c97a3d',
+  shade: '#a35e2a',
+  white: '#f3ebdd',
+  earInner: '#e2b48f',
+  nose: '#2b2420',
+  eye: '#3a2a20',
+};
+
 export const BIRD_COLORS = {
   sparrow: {
     body: '#a08566',

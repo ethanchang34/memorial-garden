@@ -48,7 +48,7 @@ export type Database = {
           published_at: string | null;
           last_cleaned_at: string | null;
           stone_photo_id: string | null;
-          companion: 'cat_calico' | 'bird_sparrow' | 'none';
+          companion: 'cat_calico' | 'bird_sparrow' | 'dog_corgi' | 'none';
         };
         Insert: {
           owner_id: string;
@@ -68,7 +68,7 @@ export type Database = {
           died_precision?: 'day' | 'month' | 'year' | 'circa';
           epitaph?: string | null;
           life_story?: string | null;
-          companion?: 'cat_calico' | 'bird_sparrow' | 'none';
+          companion?: 'cat_calico' | 'bird_sparrow' | 'dog_corgi' | 'none';
         };
         Relationships: [];
       };

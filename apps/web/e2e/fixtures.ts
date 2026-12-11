@@ -40,7 +40,7 @@ export type MemorialRow = {
   life_story: string | null;
   status: 'draft' | 'published' | 'hidden' | 'removed';
   stone_photo_id: string | null;
-  companion: 'cat_calico' | 'bird_sparrow' | 'none';
+  companion: 'cat_calico' | 'bird_sparrow' | 'dog_corgi' | 'none';
 };
 
 export type FlowerCreditRow = {

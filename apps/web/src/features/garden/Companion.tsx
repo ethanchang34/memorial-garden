@@ -1,5 +1,6 @@
 import type { Companion as CompanionKind } from '@/core/memorial';
 import { BranchPerch } from './Bird';
+import { SleepingCorgi } from './Corgi';
 import { Sparrow } from './Sparrow';
 import { COMPANION_SPOTS, type CompanionSpot } from './companion';
 import { COMPANION_COLORS as C, sceneLit, type GardenPalette } from './palette';
@@ -81,6 +82,53 @@ function SleepingCat({ p, id }: { p: GardenPalette; id: (key: string) => string 
   );
 }
 
+function DogHabitat({
+  spot,
+  p,
+  id,
+}: {
+  spot: CompanionSpot;
+  p: GardenPalette;
+  id: (key: string) => string;
+}) {
+  const tone = (hex: string) => sceneLit(hex, p);
+  if (spot === 'stone')
+    return (
+      <g transform="translate(-6 0) scale(0.9)">
+        <SleepingCorgi p={p} id={id} />
+      </g>
+    );
+  return (
+    <>
+      <defs>
+        <linearGradient id={id('dog-bed-rim')} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor={tone(C.bedShade)} />
+          <stop offset="0.65" stopColor={tone(C.bed)} />
+          <stop offset="1" stopColor={tone(C.bed)} />
+        </linearGradient>
+      </defs>
+      <ellipse cx="-2" cy="1" rx="38" ry="4" fill={p.shadow} opacity="0.22" />
+      <ellipse cx="0" cy="-12" rx="36" ry="12" fill={tone(C.bedShade)} />
+      <ellipse cx="0" cy="-12" rx="27" ry="7.5" fill={tone(C.bedInner)} />
+      <g transform="translate(-6 -8) scale(0.84)">
+        <SleepingCorgi p={p} id={id} />
+      </g>
+      <path
+        d="M-36 -12 C-39 -1 -23 3 0 3 C23 3 39 -1 36 -12 C33 -6 19 -4 0 -4 C-19 -4 -33 -6 -36 -12Z"
+        fill={`url(#${id('dog-bed-rim')})`}
+      />
+      <path
+        d="M-32 -9 C-25 -5 -12 -3.5 0 -3.5 C12 -3.5 25 -5 32 -9"
+        fill="none"
+        stroke={tone(C.bedInner)}
+        strokeOpacity="0.5"
+        strokeWidth="1"
+        strokeLinecap="round"
+      />
+    </>
+  );
+}
+
 export function Companion({ kind, spot, petting, p, id }: CompanionProps) {
   const tone = (hex: string) => sceneLit(hex, p);
   const { x, base } = COMPANION_SPOTS[spot];
@@ -93,7 +141,9 @@ export function Companion({ kind, spot, petting, p, id }: CompanionProps) {
       data-petting={petting || undefined}
     >
       <g transform={`translate(${x} ${base})`}>
-        {kind === 'bird_sparrow' ? (
+        {kind === 'dog_corgi' ? (
+          <DogHabitat spot={spot} p={p} id={id} />
+        ) : kind === 'bird_sparrow' ? (
           spot === 'stone' ? (
             <g transform="translate(-6 -2) scale(1.1)">
               <Sparrow tucked p={p} id={id} />
