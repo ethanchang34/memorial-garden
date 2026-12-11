@@ -146,12 +146,12 @@ test.describe('companion', () => {
     await expect(rabbit).toHaveAttribute('data-petting', 'true');
   });
 
-  test('every companion fits every screen without covering the name', async ({
-    page,
-    supabase,
-  }) => {
-    test.slow();
-    for (const companion of ['cat_calico', 'bird_sparrow', 'dog_corgi', 'rabbit_brown'] as const) {
+  for (const companion of ['cat_calico', 'bird_sparrow', 'dog_corgi', 'rabbit_brown'] as const) {
+    test(`the ${companion} companion fits every screen without covering the name`, async ({
+      page,
+      supabase,
+    }) => {
+      test.slow();
       supabase.memorials[0]!.companion = companion;
       for (const viewport of TEST_VIEWPORTS) {
         await page.setViewportSize(viewport);
@@ -164,8 +164,8 @@ test.describe('companion', () => {
         expect(pet.x + pet.width).toBeLessThanOrEqual(frame.x + frame.width + 1);
         await expectResponsiveLayout(page);
       }
-    }
-  });
+    });
+  }
 });
 
 test.beforeEach(({ supabase }) => {
