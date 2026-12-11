@@ -539,26 +539,55 @@
       "intro": "A small companion keeps the garden company. Visitors can tap it to say hello.",
       "saved": "Companion saved.",
       "failed": "We couldn’t save that. Please try again.",
-      "options": {
-        "cat_calico": {
-          "label": "Calico cat",
+      "coatHeading": {
+        "cat": "Coat",
+        "bird": "Which bird",
+        "corgi": "Coat",
+        "rabbit": "Coat"
+      },
+      "animals": {
+        "cat": {
+          "label": "Cat",
           "help": "Sleeps in a woven basket beside the candles.",
           "pet": "Pet the cat"
         },
-        "dog_corgi": {
+        "bird": {
+          "label": "Bird",
+          "help": "Perches on a little branch beside the candles.",
+          "pet": "Say hello to the bird"
+        },
+        "corgi": {
           "label": "Corgi",
           "help": "Naps in a soft bed beside the candles.",
           "pet": "Pet the corgi"
         },
-        "bird_sparrow": {
-          "label": "Sparrow",
-          "help": "Perches on a little branch beside the candles.",
-          "pet": "Say hello to the sparrow"
+        "rabbit": {
+          "label": "Rabbit",
+          "help": "Dozes in a hay nest beside the candles.",
+          "pet": "Pet the rabbit"
         },
         "none": {
           "label": "No companion",
           "help": "The garden stays as it is."
         }
+      },
+      "coats": {
+        "cat_calico": "Calico",
+        "cat_tabby": "Tabby",
+        "cat_ginger": "Ginger",
+        "cat_black": "Black",
+        "cat_tuxedo": "Tuxedo",
+        "cat_grey": "Grey",
+        "dog_corgi": "Red and white",
+        "dog_corgi_tricolor": "Tricolor",
+        "bird_sparrow": "Sparrow",
+        "bird_robin": "Robin",
+        "bird_bluebird": "Bluebird",
+        "rabbit_brown": "Brown",
+        "rabbit_white": "White",
+        "rabbit_grey": "Grey",
+        "rabbit_black": "Black",
+        "rabbit_dutch": "Black and white"
       }
     }
   },

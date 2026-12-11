@@ -2,8 +2,25 @@ import type { MemorialDate, MemorialInput } from '@memorial-garden/shared';
 
 export type MemorialStatus = 'draft' | 'published' | 'hidden' | 'removed';
 
-export const COMPANIONS = ['cat_calico', 'bird_sparrow', 'dog_corgi', 'none'] as const;
-export type Companion = (typeof COMPANIONS)[number];
+export const COMPANION_ANIMALS = {
+  cat: ['cat_calico', 'cat_tabby', 'cat_ginger', 'cat_black', 'cat_tuxedo', 'cat_grey'],
+  bird: ['bird_sparrow', 'bird_robin', 'bird_bluebird'],
+  corgi: ['dog_corgi', 'dog_corgi_tricolor'],
+  rabbit: ['rabbit_brown', 'rabbit_white', 'rabbit_grey', 'rabbit_black', 'rabbit_dutch'],
+  none: ['none'],
+} as const;
+
+export type CompanionAnimal = keyof typeof COMPANION_ANIMALS;
+export type Companion = (typeof COMPANION_ANIMALS)[CompanionAnimal][number];
+
+export const COMPANIONS: readonly Companion[] = Object.values(COMPANION_ANIMALS).flat();
+
+export function companionAnimal(companion: Companion): CompanionAnimal {
+  const found = (Object.keys(COMPANION_ANIMALS) as CompanionAnimal[]).find((animal) =>
+    (COMPANION_ANIMALS[animal] as readonly Companion[]).includes(companion),
+  );
+  return found ?? 'none';
+}
 
 export type Memorial = {
   id: string;

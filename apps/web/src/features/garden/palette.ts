@@ -278,31 +278,281 @@ export const COMPANION_COLORS = {
   wickerLine: '#a17d4a',
 };
 
-export const CORGI_COLORS = {
-  coat: '#c97a3d',
-  shade: '#a35e2a',
-  white: '#f3ebdd',
-  earInner: '#e2b48f',
-  nose: '#2b2420',
-  eye: '#3a2a20',
+export type CatCoat = 'calico' | 'tabby' | 'ginger' | 'black' | 'tuxedo' | 'grey';
+
+type CoatPatch = { d: string; color: string };
+
+export type CatCoatColors = {
+  base: string;
+  bodyPatches: CoatPatch[];
+  headPatches: CoatPatch[];
+  stripes?: string;
+  tail: string;
+  tailTip: string;
+  earLeft: string;
+  earRight: string;
+  eye: string;
+  nose: string;
 };
 
-export const BIRD_COLORS = {
+const CAT_CHIN = 'M13 -12 C17 -8.6 27 -8 33 -11.4 L33 -4 L12 -4Z';
+
+export const CAT_COATS: Record<CatCoat, CatCoatColors> = {
+  calico: {
+    base: '#f4ede1',
+    bodyPatches: [
+      { d: 'M-30 -34 C-18 -30 -14 -18 -20 -6 L-34 -6Z', color: '#d4843c' },
+      { d: 'M-4 -34 C2 -26 12 -26 16 -34Z', color: '#3b332d' },
+      { d: 'M2 -16 C8 -22 18 -20 26 -16 L26 0 L4 0Z', color: '#d4843c' },
+    ],
+    headPatches: [
+      { d: 'M6 -30 C14 -30 18 -24 16 -16 L6 -16Z', color: '#3b332d' },
+      { d: 'M26 -30 C32 -28 36 -22 34 -16 L28 -18Z', color: '#d4843c' },
+    ],
+    tail: '#d9cdb9',
+    tailTip: '#3b332d',
+    earLeft: '#3b332d',
+    earRight: '#d4843c',
+    eye: '#4a3c33',
+    nose: '#c98a82',
+  },
+  tabby: {
+    base: '#a8916f',
+    bodyPatches: [{ d: 'M4 -14 C10 -18 20 -16 26 -12 L26 0 L4 0Z', color: '#d3c3a6' }],
+    headPatches: [{ d: CAT_CHIN, color: '#d9ccb4' }],
+    stripes: '#5f4a35',
+    tail: '#a8916f',
+    tailTip: '#5f4a35',
+    earLeft: '#8c7556',
+    earRight: '#8c7556',
+    eye: '#3e3024',
+    nose: '#b97f70',
+  },
+  ginger: {
+    base: '#d98c4a',
+    bodyPatches: [{ d: 'M4 -14 C10 -18 20 -16 26 -12 L26 0 L4 0Z', color: '#f0d2a8' }],
+    headPatches: [{ d: CAT_CHIN, color: '#f0d2a8' }],
+    stripes: '#b8692f',
+    tail: '#d98c4a',
+    tailTip: '#b8692f',
+    earLeft: '#c27637',
+    earRight: '#c27637',
+    eye: '#5a3a22',
+    nose: '#c97a6e',
+  },
+  black: {
+    base: '#2f2a28',
+    bodyPatches: [],
+    headPatches: [],
+    tail: '#2f2a28',
+    tailTip: '#2f2a28',
+    earLeft: '#2a2523',
+    earRight: '#2a2523',
+    eye: '#9a8e80',
+    nose: '#4f4442',
+  },
+  tuxedo: {
+    base: '#2f2a28',
+    bodyPatches: [{ d: 'M6 -24 C14 -20 22 -14 26 -6 L26 0 L2 0Z', color: '#f2ece2' }],
+    headPatches: [
+      { d: CAT_CHIN, color: '#f2ece2' },
+      {
+        d: 'M17.6 -10.6 C20 -14 21.8 -17.6 23 -21.6 C24.2 -17.6 26 -14 28.4 -10.6Z',
+        color: '#f2ece2',
+      },
+    ],
+    tail: '#2f2a28',
+    tailTip: '#2f2a28',
+    earLeft: '#2a2523',
+    earRight: '#2a2523',
+    eye: '#9a8e80',
+    nose: '#c98a82',
+  },
+  grey: {
+    base: '#8e9096',
+    bodyPatches: [],
+    headPatches: [{ d: CAT_CHIN, color: '#a9abb1' }],
+    tail: '#82848b',
+    tailTip: '#76787f',
+    earLeft: '#7a7c83',
+    earRight: '#7a7c83',
+    eye: '#3f3f44',
+    nose: '#a08a8c',
+  },
+};
+
+export type CorgiCoat = 'red' | 'tricolor';
+
+export type CorgiCoatColors = {
+  coat: string;
+  shade: string;
+  white: string;
+  earInner: string;
+  nose: string;
+  eye: string;
+  saddle?: string;
+};
+
+export const CORGI_COATS: Record<CorgiCoat, CorgiCoatColors> = {
+  red: {
+    coat: '#c97a3d',
+    shade: '#a35e2a',
+    white: '#f3ebdd',
+    earInner: '#e2b48f',
+    nose: '#2b2420',
+    eye: '#3a2a20',
+  },
+  tricolor: {
+    coat: '#b9763d',
+    shade: '#2b2522',
+    white: '#f3ebdd',
+    earInner: '#b9763d',
+    nose: '#211c1a',
+    eye: '#1c1715',
+    saddle: '#2f2926',
+  },
+};
+
+export type RabbitCoat = 'brown' | 'white' | 'grey' | 'black' | 'dutch';
+
+export type RabbitCoatColors = {
+  coat: string;
+  shade: string;
+  belly: string;
+  paw: string;
+  earInner: string;
+  tail: string;
+  nose: string;
+  eye: string;
+  band?: string;
+  blaze?: string;
+};
+
+export const RABBIT_COATS: Record<RabbitCoat, RabbitCoatColors> = {
+  brown: {
+    coat: '#a89580',
+    shade: '#8a7864',
+    belly: '#ece2d5',
+    paw: '#e4d8c8',
+    earInner: '#d9a5a0',
+    tail: '#f6f0e8',
+    nose: '#c98a8a',
+    eye: '#4a3c33',
+  },
+  white: {
+    coat: '#f1ece4',
+    shade: '#d8d0c4',
+    belly: '#faf7f2',
+    paw: '#faf7f2',
+    earInner: '#e6b9b4',
+    tail: '#fffdf9',
+    nose: '#d39a98',
+    eye: '#6b5a50',
+  },
+  grey: {
+    coat: '#9a989a',
+    shade: '#7d7b7e',
+    belly: '#dcd9d6',
+    paw: '#d2cfcc',
+    earInner: '#cfa3a1',
+    tail: '#f1eeea',
+    nose: '#c08c8c',
+    eye: '#3e3a3a',
+  },
+  black: {
+    coat: '#38322f',
+    shade: '#2a2523',
+    belly: '#4f4744',
+    paw: '#5a514d',
+    earInner: '#6e5653',
+    tail: '#ece6de',
+    nose: '#b08080',
+    eye: '#c9bcab',
+  },
+  dutch: {
+    coat: '#38322f',
+    shade: '#2a2523',
+    belly: '#f3eee6',
+    paw: '#f3eee6',
+    earInner: '#6e5653',
+    tail: '#f3eee6',
+    nose: '#c98a8a',
+    eye: '#c9bcab',
+    band: '#f3eee6',
+    blaze: '#f3eee6',
+  },
+};
+
+export const HAY_COLORS = {
+  hay: '#d4b263',
+  shade: '#a98a45',
+  inner: '#e0c887',
+  line: '#93763a',
+  light: '#eedb9f',
+};
+
+export type Songbird = 'sparrow' | 'robin' | 'bluebird';
+
+export type SongbirdColors = {
+  body: string;
+  breast: string;
+  wing: string;
+  tail: string;
+  feather: string;
+  crown: string;
+  cheek: string;
+  beak: string;
+  stripe?: string;
+  streak?: string;
+  wingBar?: string;
+  throat?: string;
+  belly?: string;
+  eyeRing?: string;
+};
+
+export const SONGBIRDS: Record<Songbird, SongbirdColors> = {
   sparrow: {
     body: '#a08566',
     breast: '#e4d6bf',
     wing: '#7d6247',
-  },
-  sparrowDetail: {
+    tail: '#5e4835',
+    feather: '#5e4835',
     crown: '#8a5a36',
     cheek: '#c9c1b2',
+    beak: '#8b7a62',
     stripe: '#4e3b2c',
     streak: '#5c4532',
     wingBar: '#efe5d3',
-    feather: '#5e4835',
-    beak: '#8b7a62',
-    glint: '#ffffff',
   },
+  robin: {
+    body: '#6f655c',
+    breast: '#d46f36',
+    wing: '#5d544c',
+    tail: '#3d3631',
+    feather: '#433b35',
+    crown: '#3a332e',
+    cheek: '#4a423c',
+    beak: '#e0a53a',
+    throat: '#efe7dc',
+    belly: '#f1ebe2',
+    eyeRing: '#efe7dc',
+  },
+  bluebird: {
+    body: '#5a84b8',
+    breast: '#d38a52',
+    wing: '#4b75ab',
+    tail: '#3e6497',
+    feather: '#34578a',
+    crown: '#4a73a8',
+    cheek: '#5a84b8',
+    beak: '#3a3330',
+    throat: '#d38a52',
+    belly: '#f1ebe2',
+  },
+};
+
+export const BIRD_COLORS = {
+  glint: '#ffffff',
   eye: '#2b2420',
   leg: '#7b5a3c',
   perch: '#9a7650',
