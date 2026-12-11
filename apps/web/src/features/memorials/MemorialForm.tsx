@@ -4,7 +4,7 @@ import {
   memorialInputSchema,
   type MemorialInput,
 } from '@memorial-garden/shared';
-import { useId, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useId, useState, type FormEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
@@ -28,6 +28,8 @@ type MemorialFormProps = {
   pending: boolean;
   onSubmit: (input: MemorialInput) => void;
   secondary?: ReactNode;
+  children?: ReactNode;
+  onDirtyChange?: (dirty: boolean) => void;
 };
 
 export function MemorialForm({
@@ -37,6 +39,8 @@ export function MemorialForm({
   pending,
   onSubmit: save,
   secondary,
+  children,
+  onDirtyChange,
 }: MemorialFormProps) {
   const { t } = useTranslation();
   const nameId = useId();
@@ -50,6 +54,16 @@ export function MemorialForm({
   );
   const [epitaph, setEpitaph] = useState(initial?.epitaph ?? '');
   const [errors, setErrors] = useState<Errors>({});
+  const dirty =
+    initial !== undefined &&
+    (fullName !== initial.fullName ||
+      (epitaph || null) !== (initial.epitaph || null) ||
+      !sameDate(born, fromMemorialDate(initial.born)) ||
+      !sameDate(died, fromMemorialDate(initial.died)));
+
+  useEffect(() => {
+    onDirtyChange?.(dirty);
+  }, [dirty, onDirtyChange]);
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -137,6 +151,7 @@ export function MemorialForm({
           </Link>
         </Button>
       </div>
+      {children}
       <div className="flex flex-wrap items-center gap-3">
         <Button type="submit" disabled={pending}>
           {pending ? savingLabel : submitLabel}
@@ -145,4 +160,8 @@ export function MemorialForm({
       </div>
     </form>
   );
+}
+
+function sameDate(a: DateFieldValue, b: DateFieldValue) {
+  return a.precision === b.precision && a.value === b.value;
 }

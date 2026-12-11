@@ -64,6 +64,10 @@
       "save": "Save changes",
       "saved": "Changes saved.",
       "saveFailed": "We couldn’t save your changes. Please try again.",
+      "unsavedTitle": "Leave without saving?",
+      "unsavedBody": "Your changes to this memorial haven’t been saved yet. To keep them, stay and tap Save changes.",
+      "unsavedStay": "Keep editing",
+      "unsavedLeave": "Leave without saving",
       "link": "Edit memorial",
       "details": "Edit name and dates",
       "deleteHeading": "Delete this draft",
@@ -537,8 +541,6 @@
     "companion": {
       "heading": "Companion",
       "intro": "A small companion keeps the garden company. Visitors can tap it to say hello.",
-      "saved": "Companion saved.",
-      "failed": "We couldn’t save that. Please try again.",
       "coatHeading": {
         "cat": "Coat",
         "bird": "Which bird",

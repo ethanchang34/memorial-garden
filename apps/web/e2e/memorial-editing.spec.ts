@@ -16,6 +16,57 @@ test.describe('editing a memorial', () => {
     await supabase.signIn();
   });
 
+  test('leaving the Edit page with unsaved changes asks first', async ({ page, supabase }) => {
+    supabase.memorials.push(
+      memorialRow({
+        slug: 'rosa-martinez-2024',
+        full_name: 'Rosa Martínez',
+        died_date: '2024-07-19',
+        owner_id: TEST_USER_ID,
+      }),
+    );
+    await page.goto('/m/rosa-martinez-2024');
+    await page.getByRole('link', { name: 'Edit memorial' }).click();
+    await expect(page).toHaveURL('/m/rosa-martinez-2024/edit');
+
+    await page.goBack();
+    await expect(page).toHaveURL('/m/rosa-martinez-2024');
+    await page.goForward();
+    await expect(page).toHaveURL('/m/rosa-martinez-2024/edit');
+
+    await page.locator('[data-companion-picker]').getByText('Corgi', { exact: true }).click();
+    await page.goBack();
+    const dialog = page.getByRole('dialog', { name: 'Leave without saving?' });
+    await expect(dialog).toBeVisible();
+    await expectResponsiveLayout(page);
+    await dialog.getByRole('button', { name: 'Keep editing' }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(page).toHaveURL('/m/rosa-martinez-2024/edit');
+    await expect(
+      page.locator('[data-companion-picker]').getByRole('radio', { name: /^Corgi/ }),
+    ).toBeChecked();
+
+    await page.getByLabel('Their full name').fill('Rosa M. Martínez');
+    await page.goBack();
+    await dialog.getByRole('button', { name: 'Leave without saving' }).click();
+    await expect(page).toHaveURL('/m/rosa-martinez-2024');
+    expect(supabase.memorials[0]!.full_name).toBe('Rosa Martínez');
+    expect(supabase.memorials[0]!.companion).toBe('cat_calico');
+
+    await page.getByRole('link', { name: 'Edit memorial' }).click();
+    await page.getByLabel('Their full name').fill('Rosa M. Martínez');
+    await page.getByRole('button', { name: 'Save changes' }).click();
+    await expect(page).toHaveURL('/m/rosa-martinez-2024');
+    await expect(dialog).toHaveCount(0);
+    expect(supabase.memorials[0]!.full_name).toBe('Rosa M. Martínez');
+
+    await page.getByRole('link', { name: 'Edit memorial' }).click();
+    await page.getByLabel('Their full name').fill('Someone else');
+    await page.getByRole('link', { name: 'Cancel' }).click();
+    await expect(page).toHaveURL('/m/rosa-martinez-2024');
+    await expect(dialog).toHaveCount(0);
+  });
+
   test('the owner fixes a typo in a draft and its address follows', async ({ page, supabase }) => {
     supabase.memorials.push(
       memorialRow({

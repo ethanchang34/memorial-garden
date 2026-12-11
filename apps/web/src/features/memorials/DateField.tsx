@@ -30,7 +30,7 @@ export function DateField({
   const maxYear = new Date().getFullYear();
 
   return (
-    <fieldset className="flex flex-col gap-3">
+    <fieldset className="flex min-w-0 flex-col gap-3">
       <legend className="mb-1 text-base font-bold">{legend}</legend>
       <div
         role="radiogroup"
