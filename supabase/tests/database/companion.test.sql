@@ -2,7 +2,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(7);
+select plan(12);
 
 insert into auth.users (id, raw_user_meta_data) values
   ('00000000-0000-0000-0000-0000000000c7', '{"full_name": "Garden Owner"}'),
@@ -29,6 +29,36 @@ select is(
   (select companion from public.memorials where full_name = 'Companion Garden'),
   'dog_corgi',
   'the owner can choose the corgi'
+);
+update public.memorials set companion = 'cat_tabby' where full_name = 'Companion Garden';
+select is(
+  (select companion from public.memorials where full_name = 'Companion Garden'),
+  'cat_tabby',
+  'the owner can choose another cat coat'
+);
+update public.memorials set companion = 'dog_corgi_tricolor' where full_name = 'Companion Garden';
+select is(
+  (select companion from public.memorials where full_name = 'Companion Garden'),
+  'dog_corgi_tricolor',
+  'the owner can choose the tricolor corgi'
+);
+update public.memorials set companion = 'rabbit_brown' where full_name = 'Companion Garden';
+select is(
+  (select companion from public.memorials where full_name = 'Companion Garden'),
+  'rabbit_brown',
+  'the owner can choose the rabbit'
+);
+update public.memorials set companion = 'bird_bluebird' where full_name = 'Companion Garden';
+select is(
+  (select companion from public.memorials where full_name = 'Companion Garden'),
+  'bird_bluebird',
+  'the owner can choose another bird'
+);
+update public.memorials set companion = 'rabbit_dutch' where full_name = 'Companion Garden';
+select is(
+  (select companion from public.memorials where full_name = 'Companion Garden'),
+  'rabbit_dutch',
+  'the owner can choose another rabbit coat'
 );
 update public.memorials set companion = 'none' where full_name = 'Companion Garden';
 select is(

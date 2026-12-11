@@ -22,7 +22,8 @@ test.describe('companion', () => {
     await supabase.signIn();
     await page.goto(`/m/${SLUG}/edit`);
     const picker = page.locator('[data-companion-picker]');
-    await expect(picker.getByRole('radio', { name: /Calico cat/ })).toBeChecked();
+    await expect(picker.getByRole('radio', { name: /^Cat/ })).toBeChecked();
+    await expect(picker.getByRole('radio', { name: 'Calico' })).toBeChecked();
     await picker.getByText('No companion', { exact: true }).click();
     await expect(page.getByText('Companion saved.')).toBeVisible();
     expect(supabase.memorials[0]!.companion).toBe('none');
@@ -40,7 +41,7 @@ test.describe('companion', () => {
     supabase.memorials[0]!.owner_id = TEST_USER_ID;
     await supabase.signIn();
     await page.goto(`/m/${SLUG}/edit`);
-    await page.locator('[data-companion-picker]').getByText('Sparrow', { exact: true }).click();
+    await page.locator('[data-companion-picker]').getByText('Bird', { exact: true }).click();
     await expect(page.getByText('Companion saved.')).toBeVisible();
     expect(supabase.memorials[0]!.companion).toBe('bird_sparrow');
     await page.goto(`/m/${SLUG}`);
@@ -52,7 +53,7 @@ test.describe('companion', () => {
     if (mobile) await expect(sparrow).toHaveAttribute('data-tucked', 'true');
     else await expect(sparrow).not.toHaveAttribute('data-tucked', /.*/);
     await expect(page.getByRole('button', { name: 'Pet the cat' })).toHaveCount(0);
-    await page.getByRole('button', { name: 'Say hello to the sparrow' }).click();
+    await page.getByRole('button', { name: 'Say hello to the bird' }).click();
     await expect(bird).toHaveAttribute('data-petting', 'true');
   });
 
@@ -78,12 +79,76 @@ test.describe('companion', () => {
     await expect(dog).toHaveAttribute('data-petting', 'true');
   });
 
+  test('the owner can pick a coat or kind for each animal', async ({ page, supabase }) => {
+    supabase.memorials[0]!.owner_id = TEST_USER_ID;
+    await supabase.signIn();
+    await page.goto(`/m/${SLUG}/edit`);
+    const picker = page.locator('[data-companion-picker]');
+    const coats = picker.locator('[data-coat-picker]');
+    await expect(coats.getByRole('radio')).toHaveCount(6);
+    await coats.getByText('Ginger', { exact: true }).click();
+    await expect(page.getByText('Companion saved.')).toBeVisible();
+    expect(supabase.memorials[0]!.companion).toBe('cat_ginger');
+    await expect(coats.getByRole('radio', { name: 'Ginger' })).toBeChecked();
+    await expectResponsiveLayout(page);
+
+    await picker.getByText('Corgi', { exact: true }).click();
+    await expect(coats.getByRole('radio')).toHaveCount(2);
+    await coats.getByText('Tricolor', { exact: true }).click();
+    await expect.poll(() => supabase.memorials[0]!.companion).toBe('dog_corgi_tricolor');
+
+    await picker.getByText('Bird', { exact: true }).click();
+    await expect.poll(() => supabase.memorials[0]!.companion).toBe('bird_sparrow');
+    await expect(coats.getByRole('radio')).toHaveCount(3);
+    await coats.getByText('Robin', { exact: true }).click();
+    await expect.poll(() => supabase.memorials[0]!.companion).toBe('bird_robin');
+
+    await picker.getByText('No companion', { exact: true }).click();
+    await expect.poll(() => supabase.memorials[0]!.companion).toBe('none');
+    await expect(coats).toHaveCount(0);
+
+    supabase.memorials[0]!.companion = 'cat_ginger';
+    await page.goto(`/m/${SLUG}`);
+    await expect(page.locator('[data-slot="companion"] [data-cat="ginger"]')).toHaveCount(1);
+    supabase.memorials[0]!.companion = 'dog_corgi_tricolor';
+    await page.goto(`/m/${SLUG}`);
+    await expect(page.locator('[data-slot="companion"] [data-corgi="tricolor"]')).toHaveCount(1);
+    supabase.memorials[0]!.companion = 'bird_bluebird';
+    await page.goto(`/m/${SLUG}`);
+    await expect(page.locator('[data-slot="companion"] [data-bird="bluebird"]')).toHaveCount(1);
+  });
+
+  test('the owner can choose the rabbit, which twitches its ears when petted', async ({
+    page,
+    supabase,
+  }, testInfo) => {
+    supabase.memorials[0]!.owner_id = TEST_USER_ID;
+    await supabase.signIn();
+    await page.goto(`/m/${SLUG}/edit`);
+    await page.locator('[data-companion-picker]').getByText('Rabbit', { exact: true }).click();
+    await expect(page.getByText('Companion saved.')).toBeVisible();
+    expect(supabase.memorials[0]!.companion).toBe('rabbit_brown');
+    const coats = page.locator('[data-coat-picker]');
+    await expect(coats.getByRole('radio')).toHaveCount(5);
+    await coats.getByText('Black and white', { exact: true }).click();
+    await expect.poll(() => supabase.memorials[0]!.companion).toBe('rabbit_dutch');
+    await page.goto(`/m/${SLUG}`);
+    const rabbit = page.locator('[data-slot="companion"]');
+    await expect(rabbit).toHaveAttribute('data-companion', 'rabbit_dutch');
+    await expect(rabbit).toHaveAttribute(
+      'data-spot',
+      testInfo.project.name === 'mobile' ? 'stone' : 'basket',
+    );
+    await page.getByRole('button', { name: 'Pet the rabbit' }).click();
+    await expect(rabbit).toHaveAttribute('data-petting', 'true');
+  });
+
   test('every companion fits every screen without covering the name', async ({
     page,
     supabase,
   }) => {
     test.slow();
-    for (const companion of ['cat_calico', 'bird_sparrow', 'dog_corgi'] as const) {
+    for (const companion of ['cat_calico', 'bird_sparrow', 'dog_corgi', 'rabbit_brown'] as const) {
       supabase.memorials[0]!.companion = companion;
       for (const viewport of TEST_VIEWPORTS) {
         await page.setViewportSize(viewport);
