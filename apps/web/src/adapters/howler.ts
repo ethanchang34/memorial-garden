@@ -8,6 +8,11 @@ const EFFECT_VOLUME: Record<SoundEffect, number> = {
   clean: 0.6,
   open: 0.7,
   close: 0.7,
+  'companion-cat': 0.5,
+  'companion-sparrow': 0.5,
+  'companion-robin': 0.5,
+  'companion-bluebird': 0.5,
+  'companion-corgi': 0.45,
 };
 
 const MUSIC_VOLUME = 0.35;
@@ -28,8 +33,8 @@ export function createHowlerSound(base = '/sounds'): SoundPlayer {
   }
 
   return {
-    preload() {
-      for (const name of SOUND_EFFECTS) effect(name);
+    preload(extra = []) {
+      for (const name of [...SOUND_EFFECTS, ...extra]) effect(name);
     },
     play(name) {
       effect(name).play();

@@ -814,6 +814,10 @@
       "privacy": {
         "q": "Can I get a copy of my data?",
         "a": "Yes. Use the contact form with “Privacy or my data” chosen, and we’ll reply within 30 days."
+      },
+      "sounds": {
+        "q": "Where do the garden sounds come from?",
+        "a": "They are real recordings, trimmed and softened for the garden. The bluebird’s song is “Eastern Bluebird” by Jonathon Jongsma (xeno-canto XC171662, via Wikimedia Commons), shared under the CC BY-SA 4.0 license, and our trimmed copy is shared under the same license. The other sounds and the music are in the public domain (CC0)."
       }
     },
     "guidesPrompt": "Looking for ideas on remembering someone?",

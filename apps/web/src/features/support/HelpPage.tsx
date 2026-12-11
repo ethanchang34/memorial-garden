@@ -11,6 +11,7 @@ const QUESTIONS = [
   'ownership',
   'deleteGarden',
   'privacy',
+  'sounds',
 ] as const;
 
 export function HelpPage() {

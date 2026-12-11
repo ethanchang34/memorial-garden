@@ -77,7 +77,7 @@ async function hold(page: Page, target: Locator, ms: number) {
   await page.mouse.up();
 }
 
-async function waitForEffects(page: Page) {
+async function waitForEffects(page: Page, count = 7) {
   await expect
     .poll(() =>
       page.evaluate(
@@ -87,7 +87,7 @@ async function waitForEffects(page: Page) {
             .filter((entry) => /\/sounds\/(?!music)/.test(entry.name)).length,
       ),
     )
-    .toBe(6);
+    .toBe(count);
 }
 
 test.describe('garden sounds', () => {
@@ -131,6 +131,35 @@ test.describe('garden sounds', () => {
     await expect(page.getByRole('dialog', { name: 'Photos' })).toHaveCount(0);
     await expect.poll(() => played(page)).toContain('close.mp3');
     expect((await played(page)).filter((file) => file === 'music.mp3')).toHaveLength(1);
+  });
+
+  test('each companion makes its own sound when tapped, and the rabbit stays quiet', async ({
+    page,
+    supabase,
+  }) => {
+    const cases = [
+      ['cat_tabby', 'Pet the cat', 'companion-cat.mp3'],
+      ['bird_sparrow', 'Say hello to the bird', 'companion-sparrow.mp3'],
+      ['bird_robin', 'Say hello to the bird', 'companion-robin.mp3'],
+      ['bird_bluebird', 'Say hello to the bird', 'companion-bluebird.mp3'],
+      ['dog_corgi_tricolor', 'Pet the corgi', 'companion-corgi.mp3'],
+    ] as const;
+    for (const [companion, label, file] of cases) {
+      supabase.memorials[0]!.companion = companion;
+      await page.goto(`/m/${SLUG}`);
+      await waitForEffects(page);
+      await page.getByRole('button', { name: label }).click();
+      await expect
+        .poll(async () => (await played(page)).filter((name) => name !== 'music.mp3'))
+        .toEqual([file]);
+    }
+    supabase.memorials[0]!.companion = 'rabbit_grey';
+    await page.goto(`/m/${SLUG}`);
+    await waitForEffects(page, 6);
+    await page.getByRole('button', { name: 'Pet the rabbit' }).click();
+    await expect(page.locator('[data-slot="companion"]')).toHaveAttribute('data-petting', 'true');
+    await page.waitForTimeout(500);
+    expect((await played(page)).filter((name) => name !== 'music.mp3')).toEqual([]);
   });
 
   test('music and sound effects turn off separately and are remembered', async ({ page }) => {
