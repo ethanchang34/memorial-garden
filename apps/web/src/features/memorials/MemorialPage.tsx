@@ -10,6 +10,7 @@ import { NO_FLOWERS } from '@/core/flowers';
 import { NO_INCENSE } from '@/core/incense';
 import { MemorialError, type Memorial } from '@/core/memorial';
 import { visibleCount } from '@/core/notes';
+import { companionSound } from '@/core/sound';
 import { UNKNOWN_STONE } from '@/core/stone';
 import { grimeLevel } from '@/core/weathering';
 import { useSession } from '@/features/auth/session';
@@ -22,7 +23,7 @@ import { cardBounds, cardSize } from '@/features/garden/stonePhoto';
 import { companionBox } from '@/features/garden/companion';
 import { PetCompanion } from './companion/PetCompanion';
 import { NotFoundPage } from '@/features/not-found/NotFoundPage';
-import { useGardenSound } from '@/features/sound/sound';
+import { playSound, useGardenSound } from '@/features/sound/sound';
 import { LightCandle } from './candles/LightCandle';
 import { useCandles, useLightCandle } from './candles/useCandles';
 import { PlaceFlower } from './flowers/PlaceFlower';
@@ -62,7 +63,7 @@ function MemorialView({ memorial }: { memorial: Memorial }) {
   const format = useDateFormat();
   const session = useSession();
   const publish = usePublishMemorial(memorial.slug);
-  useGardenSound();
+  useGardenSound(companionSound(memorial.companion));
   const isOwner = session.status === 'signed-in' && session.user.id === memorial.ownerId;
   const candles = useCandles(memorial.id);
   const light = useLightCandle(memorial.id);
@@ -157,7 +158,14 @@ function MemorialView({ memorial }: { memorial: Memorial }) {
       y: 0,
       at: (view) => companionBox(view, companion),
       children: (
-        <PetCompanion companion={companion} onPet={() => setPetting((count) => count + 1)} />
+        <PetCompanion
+          companion={companion}
+          onPet={() => {
+            setPetting((count) => count + 1);
+            const sound = companionSound(companion);
+            if (sound) playSound(sound);
+          }}
+        />
       ),
     });
   if (canPlaceFlower)

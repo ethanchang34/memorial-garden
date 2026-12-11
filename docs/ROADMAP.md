@@ -86,6 +86,7 @@ Model: [MONETIZATION.md](MONETIZATION.md) (no coins).
 - [x] Sparrow companion on a branch perch (tucked on the stone on phones), hop-and-flick greeting (2026-12-10)
 - [x] Corgi companion in a round bed (on the stone on phones), ear-perk and rump-wiggle petting (2026-12-10)
 - [x] Rabbit in a hay nest in five coats; six cat coats; tricolor corgi; robin and bluebird beside the sparrow; animal-then-coat picker with drawings (2026-12-11)
+- [x] Companion sounds: meow, corgi bark, a call for each bird; the rabbit stays quiet (2026-12-11)
 - [x] Edit page: companion saves with Save changes; date boxes fit on iPhone; leaving with unsaved changes asks first (2026-12-11)
 - [ ] More companions, each with its own habitat (a generic pet bed), then coat patterns, a purr sound and richer animations
 - [x] Drafts: `memorials.status = draft` (owner-only), draft caps (built 2026-11)
