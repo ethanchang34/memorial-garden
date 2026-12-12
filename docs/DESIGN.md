@@ -386,20 +386,20 @@ Layout, top to bottom:
 
 1. **The grave scene:** the gravestone (name, dates, epitaph) with decoration slots arranged around it, and the weathering overlay on the stone.
 2. **Life:** cover photo, bio, photo gallery, timeline.
-3. **Notes:** the note stack (§6.2).
+3. **Notes:** the note string (§6.2).
 4. **Voice memos:** the list, plus a record button.
 5. Footer actions: Share, Report, Donate to the site.
 
-### 6.2 Notes (the "filing cabinet")
+### 6.2 Notes (the note string)
 
-- Notes appear as paper cards stacked in chronological order (oldest at the back, newest at the front), slightly offset like files in a drawer.
-- **Hover/focus:** the card rises about 12px with a soft shadow (Framer Motion spring), and a date/author tooltip appears ("Nov 3, 2026 · Alex"). Clicking opens the full note.
-- **Mine vs. everyone's:** a segmented toggle `All | Mine`. In `All` view, your notes get a colored tab on the card's edge (like a file-folder tab) plus a "You" label, and other people's notes have neutral tabs.
-- A mini timeline scrubber on the side jumps to a month or year.
-- Paper styles (`paper_style`): lined, plain, kraft, and more later. Free.
+- **Updated 2026-12-12 to match what is built** (the earlier "filing cabinet" stack was replaced by the keepsake string). Tapping Notes opens a string across the garden with notes pinned to it as paper slips, newest first, up to 5 at a time with a pager (arrow keys also page).
+- Each slip shows the author's **display name** (§6.8, never their full Google name), the date, and the start of the note. Tapping a slip opens the full note.
+- **Hover/focus:** the slip lifts slightly and grows a little; it settles back on press. `prefers-reduced-motion` turns the lift off. Because the name and date are printed on every slip, there is no separate date tooltip.
+- **Your notes:** a gold tape tab on the slip and "You" in place of your name.
+- **Everyone | Yours (n):** a two-button filter under the Notes title (built 2026-12-12, owner request). It only appears when you're signed in and the garden has notes from you and from other people, so it never offers an empty or identical view. Choosing Yours shows only your notes and goes back to the first page; it resets to Everyone the next time the string opens.
 - **Edit and delete:** authors can edit or delete their own notes at any time. Edited notes show a small "edited · Nov 5" label, and only the latest version is stored. Deleting removes the note for good. The owner can still hide notes (§6.7).
-- Notes show the author's **display name** (§6.8), never their full Google name.
-- Accessibility: the cards form a keyboard-navigable list, the hover effects also trigger on focus, and `prefers-reduced-motion` turns off the lift animation.
+- Not planned for now: a timeline scrubber and paper styles (`paper_style`).
+- Accessibility: the slips are buttons in a keyboard-navigable list, hover effects also trigger on focus, and the filter buttons use `aria-pressed`.
 
 ### 6.3 Decoration slots
 

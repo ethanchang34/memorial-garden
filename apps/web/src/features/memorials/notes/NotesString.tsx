@@ -49,6 +49,7 @@ export function NotesString({
   const [posted, setPosted] = useState(0);
   const [arrivingId, setArrivingId] = useState<string | null>(null);
   const [arrivingFrom, setArrivingFrom] = useState<DOMRect | null>(null);
+  const [mineOnly, setMineOnly] = useState(false);
   const composer = useRef<HTMLDivElement>(null);
   const opener = useRef<HTMLElement | null>(null);
   const remember = (event: MouseEvent<HTMLElement>) => {
@@ -67,6 +68,11 @@ export function NotesString({
       ? t('memorial.notes.you')
       : (note.authorName ?? t('memorial.notes.someone'));
 
+  const mineCount = userId === null ? 0 : notes.filter((note) => note.authorId === userId).length;
+  const canFilter = mineCount > 0 && mineCount < notes.length;
+  const showingMine = mineOnly && canFilter;
+  const shown = showingMine ? notes.filter((note) => note.authorId === userId) : notes;
+
   const items: StringItem[] = [];
   if (loading || notes.length === 0)
     items.push({
@@ -80,7 +86,7 @@ export function NotesString({
       ),
     });
 
-  for (const note of notes) {
+  for (const note of shown) {
     const mine = note.authorId === userId;
     const hidden = note.status === 'hidden_by_owner';
     items.push({
@@ -127,16 +133,24 @@ export function NotesString({
     <KeepsakeString
       open={open}
       onOpenChange={(next) => {
-        if (!next) setArrivingId(null);
+        if (!next) {
+          setArrivingId(null);
+          setMineOnly(false);
+        }
         onOpenChange(next);
       }}
       kind="notes"
       side={side}
       title={title}
       items={items}
-      resetKey={posted}
+      resetKey={`${posted}-${showingMine}`}
       onCloseAutoFocus={onCloseAutoFocus}
       showPager={notes.length > 0}
+      filter={
+        canFilter ? (
+          <NotesFilter mineOnly={showingMine} mineCount={mineCount} onChange={setMineOnly} />
+        ) : null
+      }
       action={
         session.status === 'unavailable' ? null : (
           <Button
@@ -215,6 +229,50 @@ export function NotesString({
         </DialogContent>
       </Dialog>
     </KeepsakeString>
+  );
+}
+
+function NotesFilter({
+  mineOnly,
+  mineCount,
+  onChange,
+}: {
+  mineOnly: boolean;
+  mineCount: number;
+  onChange: (mineOnly: boolean) => void;
+}) {
+  const { t } = useTranslation();
+  const option = (active: boolean) =>
+    cn(
+      'min-h-touch focus-visible:outline-ring press rounded-full px-4 text-sm font-medium transition-[background-color,color,scale] duration-150 focus-visible:outline-3 focus-visible:outline-offset-2',
+      active
+        ? 'bg-primary text-primary-foreground shadow-sm'
+        : 'text-foreground can-hover:hover:bg-card',
+    );
+  return (
+    <div
+      role="group"
+      aria-label={t('memorial.notes.filter.label')}
+      className="bg-card/80 flex gap-1 rounded-full p-1 shadow-sm"
+      data-notes-filter=""
+    >
+      <button
+        type="button"
+        aria-pressed={!mineOnly}
+        className={option(!mineOnly)}
+        onClick={() => onChange(false)}
+      >
+        {t('memorial.notes.filter.everyone')}
+      </button>
+      <button
+        type="button"
+        aria-pressed={mineOnly}
+        className={option(mineOnly)}
+        onClick={() => onChange(true)}
+      >
+        {t('memorial.notes.filter.mine', { count: mineCount })}
+      </button>
+    </div>
   );
 }
 

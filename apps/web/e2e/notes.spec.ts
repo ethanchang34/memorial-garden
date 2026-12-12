@@ -238,6 +238,52 @@ test.describe('notes', () => {
     ]);
   });
 
+  test('members can show only their own notes', async ({ page, supabase }) => {
+    const memorial = seed(supabase);
+    supabase.notes.push(
+      noteRow({ memorial_id: memorial.id, author_id: OTHER, body: 'From Maria' }),
+      noteRow({ memorial_id: memorial.id, author_id: TEST_USER_ID, body: 'From me' }),
+    );
+    await page.goto(`/m/${SLUG}`);
+    let string = await openNotes(page);
+    await expect(string.locator('[data-notes-filter]')).toHaveCount(0);
+
+    await supabase.signIn();
+    await page.goto(`/m/${SLUG}`);
+    string = await openNotes(page);
+    const filter = string.getByRole('group', { name: 'Show notes from' });
+    const everyone = filter.getByRole('button', { name: 'Everyone' });
+    const yours = filter.getByRole('button', { name: 'Yours (1)' });
+    await expect(everyone).toHaveAttribute('aria-pressed', 'true');
+    await expect(string.locator('[data-note]')).toHaveCount(2);
+
+    await yours.click();
+    await expect(yours).toHaveAttribute('aria-pressed', 'true');
+    await expect(string.locator('[data-note]')).toHaveCount(1);
+    await expect(string.locator('[data-note]')).toContainText('From me');
+
+    await everyone.click();
+    await expect(string.locator('[data-note]')).toHaveCount(2);
+
+    await yours.click();
+    await string.getByRole('button', { name: 'Close' }).click();
+    string = await openNotes(page);
+    await expect(everyone).toHaveAttribute('aria-pressed', 'true');
+    await expect(string.locator('[data-note]')).toHaveCount(2);
+  });
+
+  test('the notes filter is hidden when every note is yours', async ({ page, supabase }) => {
+    const memorial = seed(supabase);
+    supabase.notes.push(
+      noteRow({ memorial_id: memorial.id, author_id: TEST_USER_ID, body: 'Only mine' }),
+    );
+    await supabase.signIn();
+    await page.goto(`/m/${SLUG}`);
+    const string = await openNotes(page);
+    await expect(string.locator('[data-note]')).toHaveCount(1);
+    await expect(string.locator('[data-notes-filter]')).toHaveCount(0);
+  });
+
   test('your own notes have no Report button, and visitors are asked to sign in', async ({
     page,
     supabase,

@@ -384,6 +384,11 @@
         },
         "open": "Give me an idea",
         "close": "Close the idea"
+      },
+      "filter": {
+        "label": "Show notes from",
+        "everyone": "Everyone",
+        "mine": "Yours ({{count}})"
       }
     },
     "report": {
