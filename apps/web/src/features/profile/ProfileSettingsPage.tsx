@@ -88,7 +88,12 @@ function DisplayNameFields({ initialValue }: { initialValue: string }) {
         setValue(saved.displayName);
         toast(t('profile.saved'));
       },
-      onError: () => toast.error(t('profile.saveFailed')),
+      onError: (failure) =>
+        toast.error(
+          failure instanceof ProfileError && failure.code === 'name_limit'
+            ? t('profile.nameLimit')
+            : t('profile.saveFailed'),
+        ),
     });
   }
 

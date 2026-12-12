@@ -468,7 +468,7 @@ Layout, top to bottom:
 ### 6.8 Auth
 
 - Google OAuth through Supabase. The first sign-in creates a `profiles` row (trigger) with the default display name "First L."; the app then sends the browser's time zone through `set_time_zone()`.
-- **Display name:** shown on notes, memos, and decorations ("Flowers from Alex C."). It can be changed in settings and is moderated like other content. The full Google name and email are never shown publicly.
+- **Display name:** shown on notes, memos, and decorations ("Flowers from Alex C."). It can be changed in settings up to 5 times in any 24 hours (a trigger on `profiles` counts changes in `display_name_changes`, which keeps only the last day of timestamps and no names; admin resets are not counted), and is moderated like other content. The full Google name and email are never shown publicly.
 - Other users' names are looked up with `public_display_names(user_ids)` (at most 100 ids per call, banned users omitted); the `profiles` table itself stays private to its owner.
 - Browsing is anonymous. **Garden gestures need no account** (candles, flowers, incense, petting the cat, cleaning the stone) through a silent anonymous sign-in (§6.3). Signing in with Google is required to create or share a memorial, write notes, record memos, add photos, attach a message to a flower, or report.
 

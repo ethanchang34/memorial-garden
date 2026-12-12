@@ -150,10 +150,27 @@ test.describe('signed in', () => {
     ).toBeVisible();
     await expect(page.getByRole('alert')).toHaveCount(0);
     await expect(
-      page.getByText('Shown on your notes, voice memos, and decorations.'),
+      page.getByText(
+        'Shown on your notes, voice memos, and decorations. You can change it up to 5 times a day.',
+      ),
     ).toBeVisible();
     await expect(page.getByText('Letters, numbers')).toHaveCount(0);
     await page.screenshot({ path: testInfo.outputPath('profile-settings.png'), fullPage: true });
+  });
+
+  test('a sixth name change in a day is refused with a clear message', async ({
+    page,
+    supabase,
+  }) => {
+    supabase.profileFailNext = 'name_limit';
+    await page.goto('/settings/profile');
+    const input = page.getByLabel('Display name');
+    await input.fill('Alex Chang');
+    await page.getByRole('button', { name: 'Save' }).click();
+    await expect(
+      page.getByText('You’ve changed your name 5 times today. You can change it again tomorrow.'),
+    ).toBeVisible();
+    await expect(page.getByRole('banner').getByRole('button', { name: 'Alex C.' })).toBeVisible();
   });
 
   test('display name input stops at 40 characters', async ({ page }) => {

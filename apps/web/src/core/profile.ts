@@ -21,7 +21,7 @@ export interface ProfileRepository {
 }
 
 export class ProfileError extends Error {
-  constructor(readonly code: 'admin' | 'unknown') {
+  constructor(readonly code: 'admin' | 'name_limit' | 'unknown') {
     super(code);
   }
 }
