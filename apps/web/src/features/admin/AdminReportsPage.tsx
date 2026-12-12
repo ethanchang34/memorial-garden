@@ -15,6 +15,8 @@ import {
   storageGb,
   type AdminDecision,
   type ReportedMedia,
+  type ReportedMemorial,
+  type ReportedName,
   type ReportedNote,
 } from '@/core/admin';
 import { useSession } from '@/features/auth/session';
@@ -22,8 +24,12 @@ import { NotFoundPage } from '@/features/not-found/NotFoundPage';
 import { cn } from '@/lib/utils';
 import {
   useMediaReportQueue,
+  useMemorialReportQueue,
+  useNameReportQueue,
   useReportQueue,
   useResolveMediaReports,
+  useResolveMemorialReports,
+  useResolveNameReports,
   useResolveReports,
   useSetStorageCap,
   useStorage,
@@ -62,6 +68,8 @@ export function AdminReportsPage() {
         </p>
       </header>
       <StorageCard />
+      <MemorialReports />
+      <NameReports />
       <MediaReports />
       <ul className="flex flex-col gap-4">
         {items.map((item) => (
@@ -460,6 +468,162 @@ function MediaReportCard({ item }: { item: ReportedMedia }) {
             { kind: item.kind, id: item.id, decision, reason },
             {
               onSuccess: () => toast(t(`admin.media.done.${decision}`)),
+              onError: () => toast.error(t('admin.reports.failed')),
+            },
+          )
+        }
+      />
+    </article>
+  );
+}
+
+function ReportReasons({ reasons, details }: { reasons: string[]; details: string[] }) {
+  const { t } = useTranslation();
+  return (
+    <div className="flex flex-col gap-1 text-sm">
+      <p>
+        <span className="font-medium">{t('admin.reports.reasons')}</span>{' '}
+        {reasons
+          .map((value) => t(`memorial.report.reasons.${value}`, { defaultValue: value }))
+          .join(' · ')}
+      </p>
+      {details.map((detail, index) => (
+        <p key={index} className="text-muted-foreground [overflow-wrap:anywhere]">
+          “{detail}”
+        </p>
+      ))}
+    </div>
+  );
+}
+
+function MemorialReports() {
+  const { t } = useTranslation();
+  const queue = useMemorialReportQueue();
+  if (queue.isPending || queue.isError) return null;
+  return (
+    <section aria-labelledby="memorial-reports-heading" className="flex flex-col gap-4">
+      <h2 id="memorial-reports-heading" className="text-xl">
+        {t('admin.gardens.heading')}
+      </h2>
+      {queue.data.length === 0 ? (
+        <p className="text-muted-foreground">{t('admin.gardens.empty')}</p>
+      ) : (
+        <ul className="flex flex-col gap-4">
+          {queue.data.map((item) => (
+            <li key={item.id}>
+              <MemorialReportCard item={item} />
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+function MemorialReportCard({ item }: { item: ReportedMemorial }) {
+  const { t } = useTranslation();
+  const format = useDateFormat();
+  const resolve = useResolveMemorialReports();
+  return (
+    <article
+      className="border-border bg-card shadow-soft flex flex-col gap-4 rounded-xl border p-5"
+      data-memorial-report={item.id}
+    >
+      <div className="text-muted-foreground flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm">
+        <span className="bg-muted text-foreground rounded-full px-2.5 py-0.5 font-medium">
+          {t('admin.reports.reportCount', { count: item.reportCount })}
+        </span>
+        <span>
+          {t('admin.gardens.by', { name: item.ownerName ?? t('memorial.notes.someone') })}
+          {item.ownerStatus && item.ownerStatus !== 'active'
+            ? ` · ${t(`admin.reports.authorStatus.${item.ownerStatus}`, { defaultValue: item.ownerStatus })}`
+            : ''}
+        </span>
+        <time dateTime={item.createdAt}>{format.timestamp(item.createdAt)}</time>
+      </div>
+      <p className="font-display text-2xl [overflow-wrap:anywhere]">{item.name}</p>
+      {item.epitaph ? (
+        <p className="text-lg leading-relaxed [overflow-wrap:anywhere]">{item.epitaph}</p>
+      ) : null}
+      {item.status !== 'published' ? (
+        <p className="text-sm">
+          {t(`admin.gardens.status.${item.status}`, { defaultValue: item.status })}
+        </p>
+      ) : (
+        <Button asChild variant="secondary" size="small" className="self-start">
+          <Link to={`/m/${item.slug}`}>{t('admin.reports.openGarden', { name: item.name })}</Link>
+        </Button>
+      )}
+      <ReportReasons reasons={item.reasons} details={item.details} />
+      <DecisionForm
+        labels="admin.gardens.decisions"
+        pending={resolve.isPending}
+        onDecide={(decision, reason) =>
+          resolve.mutate(
+            { id: item.id, decision, reason },
+            {
+              onSuccess: () => toast(t(`admin.gardens.done.${decision}`)),
+              onError: () => toast.error(t('admin.reports.failed')),
+            },
+          )
+        }
+      />
+    </article>
+  );
+}
+
+function NameReports() {
+  const { t } = useTranslation();
+  const queue = useNameReportQueue();
+  if (queue.isPending || queue.isError) return null;
+  return (
+    <section aria-labelledby="name-reports-heading" className="flex flex-col gap-4">
+      <h2 id="name-reports-heading" className="text-xl">
+        {t('admin.names.heading')}
+      </h2>
+      {queue.data.length === 0 ? (
+        <p className="text-muted-foreground">{t('admin.names.empty')}</p>
+      ) : (
+        <ul className="flex flex-col gap-4">
+          {queue.data.map((item) => (
+            <li key={item.profileId}>
+              <NameReportCard item={item} />
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+function NameReportCard({ item }: { item: ReportedName }) {
+  const { t } = useTranslation();
+  const resolve = useResolveNameReports();
+  return (
+    <article
+      className="border-border bg-card shadow-soft flex flex-col gap-4 rounded-xl border p-5"
+      data-name-report={item.profileId}
+    >
+      <div className="text-muted-foreground flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm">
+        <span className="bg-muted text-foreground rounded-full px-2.5 py-0.5 font-medium">
+          {t('admin.reports.reportCount', { count: item.reportCount })}
+        </span>
+        {item.status !== 'active' ? (
+          <span>
+            {t(`admin.reports.authorStatus.${item.status}`, { defaultValue: item.status })}
+          </span>
+        ) : null}
+      </div>
+      <p className="font-display text-2xl [overflow-wrap:anywhere]">{item.displayName}</p>
+      <ReportReasons reasons={item.reasons} details={item.details} />
+      <DecisionForm
+        labels="admin.names.decisions"
+        pending={resolve.isPending}
+        onDecide={(decision, reason) =>
+          resolve.mutate(
+            { profileId: item.profileId, decision, reason },
+            {
+              onSuccess: () => toast(t(`admin.names.done.${decision}`)),
               onError: () => toast.error(t('admin.reports.failed')),
             },
           )

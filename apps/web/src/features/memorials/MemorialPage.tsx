@@ -36,6 +36,7 @@ import { PhotoViewer } from './photos/PhotosString';
 import { StonePhotoButton } from './photos/StonePhotoButton';
 import { usePhotos, usePhotoUrl } from './photos/usePhotos';
 import { FavoriteButton } from './FavoriteButton';
+import { ReportGarden } from './report/ReportGarden';
 import { ShareMemorial } from './ShareMemorial';
 import { CleanStone } from './stone/CleanStone';
 import { useCleanStone, useStone } from './stone/useStone';
@@ -247,6 +248,18 @@ function MemorialView({ memorial }: { memorial: Memorial }) {
           </Button>
         </div>
       ) : null}
+      {memorial.status === 'removed' && isOwner ? (
+        <div
+          role="status"
+          data-removed-notice=""
+          className="border-border bg-muted mx-auto my-4 flex w-[min(100%-2rem,48rem)] flex-col gap-2 rounded-xl border p-5"
+        >
+          <p className="text-base">{t('memorial.page.removedNotice')}</p>
+          <Button asChild variant="secondary" size="small" className="self-start">
+            <Link to="/contact">{t('memorial.page.removedContact')}</Link>
+          </Button>
+        </div>
+      ) : null}
       <figure className="garden-frame relative min-h-72 w-full overflow-hidden" data-garden="">
         <GardenScene
           name={memorial.fullName}
@@ -319,12 +332,15 @@ function MemorialView({ memorial }: { memorial: Memorial }) {
               />
             ) : null}
             {memorial.status === 'published' ? <FavoriteButton memorial={memorial} /> : null}
-            {isOwner ? (
+            {isOwner && memorial.status !== 'removed' ? (
               <Button asChild variant="ghost" size="small">
                 <Link to={`/m/${memorial.slug}/edit`}>{t('memorial.edit.link')}</Link>
               </Button>
             ) : null}
           </div>
+        ) : null}
+        {memorial.status === 'published' && !isOwner && session.status !== 'unavailable' ? (
+          <ReportGarden memorialId={memorial.id} />
         ) : null}
       </header>
     </article>

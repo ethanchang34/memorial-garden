@@ -214,7 +214,12 @@ export function NoteCard({ note, memorialId, mine, canHide, author, onDeleted }:
       ) : null}
 
       {mode === 'report' ? (
-        <ReportForm target="note" targetId={note.id} onDone={() => setMode('read')} />
+        <ReportForm
+          target="note"
+          targetId={note.id}
+          author={note.authorName ? { id: note.authorId, name: note.authorName } : null}
+          onDone={() => setMode('read')}
+        />
       ) : null}
 
       {mode === 'read' ? (

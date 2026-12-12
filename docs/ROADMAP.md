@@ -58,7 +58,7 @@ Each milestone is shippable on its own. Check items off as you go.
 - [x] Admin report queue `/admin/reports` (dismiss, remove, remove + suspend; append-only `admin_actions` audit)
 - [x] Email alerts for new reports, contact messages and storage via Resend (2026-12-10: runs in Supabase with pg_cron, key in Vault)
 - [x] Report memos and photos (2026-12-09; admin queue with preview, remove or remove-and-suspend; removed files are kept as evidence)
-- [ ] Report display names and whole memorials (for now, through the contact form)
+- [x] Report display names (from a note or voice memo) and whole memorials ("Report this garden"), with admin review
 - [x] Display name change limit (5/day per user) enforced in the database, with pgTAP tests
 - [ ] Turnstile on submit (deferred 2026-12-09, owner decision: visitor accounts are already Turnstile-checked by Supabase and the rest need Google plus database limits; revisit if spam appears)
 - [x] New-account limits (first 24h): 5 notes (memorial and memo limits come with those features)

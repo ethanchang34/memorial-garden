@@ -219,6 +219,44 @@ export type Database = {
         Args: { kind: string; target: string; decision: string; reason: string };
         Returns: number;
       };
+      admin_memorial_report_queue: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          memorial_id: string;
+          memorial_slug: string;
+          memorial_name: string;
+          epitaph: string | null;
+          status: string;
+          created_at: string;
+          owner_id: string | null;
+          owner_name: string | null;
+          owner_status: string | null;
+          report_count: number;
+          reasons: string[];
+          details: string[];
+          first_reported_at: string;
+        }[];
+      };
+      admin_resolve_memorial_reports: {
+        Args: { target: string; decision: string; reason: string };
+        Returns: number;
+      };
+      admin_name_report_queue: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          profile_id: string;
+          display_name: string;
+          status: string;
+          report_count: number;
+          reasons: string[];
+          details: string[];
+          first_reported_at: string;
+        }[];
+      };
+      admin_resolve_name_reports: {
+        Args: { target: string; decision: string; reason: string };
+        Returns: number;
+      };
       admin_storage: {
         Args: Record<PropertyKey, never>;
         Returns: {
