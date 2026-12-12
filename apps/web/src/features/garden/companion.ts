@@ -37,7 +37,7 @@ export function companionSpot(view: View): CompanionSpot {
 export function companionBox(view: View, companion: Companion = 'cat_calico') {
   const spot = companionSpot(view);
   const { x, base } = COMPANION_SPOTS[spot];
-  const areas = { bird: BIRD_AREA, corgi: DOG_AREA, rabbit: RABBIT_AREA, cat: CAT_AREA };
+  const areas = { bird: BIRD_AREA, dog: DOG_AREA, rabbit: RABBIT_AREA, cat: CAT_AREA };
   const animal = companionAnimal(companion);
   const area = (animal === 'none' ? CAT_AREA : areas[animal])[spot];
   return { x: x + area.dx, y: base - area.top, width: area.width, height: area.top + 4 };

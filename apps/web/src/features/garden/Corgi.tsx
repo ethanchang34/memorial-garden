@@ -17,7 +17,7 @@ export function SleepingCorgi({
   const head =
     'M11 -14 C11 -22 18 -26 25 -25 C31 -24 34 -19 34 -14 C33 -9 28 -7 22 -7 C16 -7 11 -9 11 -14Z';
   return (
-    <g data-corgi={coat}>
+    <g data-dog="corgi" data-corgi={coat}>
       <defs>
         <linearGradient id={id('corgi-light')} x1="0" y1="0" x2="1" y2="0.3">
           <stop offset="0" stopColor={p.shadow} stopOpacity="0.28" />

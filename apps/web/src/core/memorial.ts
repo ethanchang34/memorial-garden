@@ -5,7 +5,21 @@ export type MemorialStatus = 'draft' | 'published' | 'hidden' | 'removed';
 export const COMPANION_ANIMALS = {
   cat: ['cat_calico', 'cat_tabby', 'cat_ginger', 'cat_black', 'cat_tuxedo', 'cat_grey'],
   bird: ['bird_sparrow', 'bird_robin', 'bird_bluebird'],
-  corgi: ['dog_corgi', 'dog_corgi_tricolor'],
+  dog: [
+    'dog_corgi',
+    'dog_corgi_tricolor',
+    'dog_golden',
+    'dog_lab_yellow',
+    'dog_lab_black',
+    'dog_lab_chocolate',
+    'dog_shepherd',
+    'dog_beagle',
+    'dog_dachshund',
+    'dog_pug',
+    'dog_husky',
+    'dog_collie',
+    'dog_mixed',
+  ],
   rabbit: ['rabbit_brown', 'rabbit_white', 'rabbit_grey', 'rabbit_black', 'rabbit_dutch'],
   none: ['none'],
 } as const;

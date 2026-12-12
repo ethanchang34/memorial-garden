@@ -413,6 +413,206 @@ export const CORGI_COATS: Record<CorgiCoat, CorgiCoatColors> = {
   },
 };
 
+export type DogBreed =
+  | 'golden'
+  | 'lab_yellow'
+  | 'lab_black'
+  | 'lab_chocolate'
+  | 'shepherd'
+  | 'beagle'
+  | 'dachshund'
+  | 'pug'
+  | 'husky'
+  | 'collie'
+  | 'mixed';
+
+export type DogBuild = {
+  body: 'medium' | 'large' | 'long' | 'stocky';
+  ears: 'prick' | 'drop' | 'long' | 'fold';
+  muzzle: 'long' | 'medium' | 'short' | 'flat';
+  tail: 'plume' | 'thin' | 'curl' | 'twist';
+  fur: 'smooth' | 'feathered' | 'fluffy';
+  marks: 'solid' | 'chest' | 'saddle' | 'beagle' | 'husky' | 'collie' | 'mask';
+};
+
+export type DogColors = {
+  coat: string;
+  shade: string;
+  light: string;
+  dark: string;
+  earInner: string;
+  nose: string;
+  eye: string;
+};
+
+export const DOG_BREEDS: Record<DogBreed, DogBuild & DogColors> = {
+  golden: {
+    body: 'large',
+    ears: 'drop',
+    muzzle: 'medium',
+    tail: 'plume',
+    fur: 'feathered',
+    marks: 'solid',
+    coat: '#d69e4c',
+    shade: '#b07d34',
+    light: '#e8c27f',
+    dark: '#b07d34',
+    earInner: '#b07d34',
+    nose: '#2b2420',
+    eye: '#3a2a20',
+  },
+  lab_yellow: {
+    body: 'large',
+    ears: 'drop',
+    muzzle: 'medium',
+    tail: 'thin',
+    fur: 'smooth',
+    marks: 'solid',
+    coat: '#e2c38e',
+    shade: '#c3a36b',
+    light: '#eedcb6',
+    dark: '#c3a36b',
+    earInner: '#c3a36b',
+    nose: '#3a2c24',
+    eye: '#4a382c',
+  },
+  lab_black: {
+    body: 'large',
+    ears: 'drop',
+    muzzle: 'medium',
+    tail: 'thin',
+    fur: 'smooth',
+    marks: 'solid',
+    coat: '#2f2a28',
+    shade: '#1d1a18',
+    light: '#45403c',
+    dark: '#1d1a18',
+    earInner: '#1d1a18',
+    nose: '#121010',
+    eye: '#8c7e72',
+  },
+  lab_chocolate: {
+    body: 'large',
+    ears: 'drop',
+    muzzle: 'medium',
+    tail: 'thin',
+    fur: 'smooth',
+    marks: 'solid',
+    coat: '#6e4630',
+    shade: '#523222',
+    light: '#855a40',
+    dark: '#523222',
+    earInner: '#523222',
+    nose: '#2e1c14',
+    eye: '#c3a58c',
+  },
+  shepherd: {
+    body: 'large',
+    ears: 'prick',
+    muzzle: 'long',
+    tail: 'plume',
+    fur: 'smooth',
+    marks: 'saddle',
+    coat: '#bf7d3e',
+    shade: '#94602d',
+    light: '#d9a868',
+    dark: '#2a2421',
+    earInner: '#6b4a32',
+    nose: '#171311',
+    eye: '#d9a868',
+  },
+  beagle: {
+    body: 'medium',
+    ears: 'long',
+    muzzle: 'medium',
+    tail: 'thin',
+    fur: 'smooth',
+    marks: 'beagle',
+    coat: '#c78b48',
+    shade: '#9b6833',
+    light: '#f3ebdd',
+    dark: '#2d2724',
+    earInner: '#9b6833',
+    nose: '#211b18',
+    eye: '#3a2a20',
+  },
+  dachshund: {
+    body: 'long',
+    ears: 'long',
+    muzzle: 'long',
+    tail: 'thin',
+    fur: 'smooth',
+    marks: 'solid',
+    coat: '#ad5c2c',
+    shade: '#86431f',
+    light: '#c47a46',
+    dark: '#86431f',
+    earInner: '#86431f',
+    nose: '#241b17',
+    eye: '#3a2218',
+  },
+  pug: {
+    body: 'stocky',
+    ears: 'fold',
+    muzzle: 'flat',
+    tail: 'twist',
+    fur: 'smooth',
+    marks: 'mask',
+    coat: '#dbbf94',
+    shade: '#b99c70',
+    light: '#e9d6b5',
+    dark: '#302826',
+    earInner: '#302826',
+    nose: '#1c1715',
+    eye: '#a8907a',
+  },
+  husky: {
+    body: 'large',
+    ears: 'prick',
+    muzzle: 'medium',
+    tail: 'curl',
+    fur: 'fluffy',
+    marks: 'husky',
+    coat: '#7f858c',
+    shade: '#5f656c',
+    light: '#f2efe9',
+    dark: '#3c3f44',
+    earInner: '#e8d8cc',
+    nose: '#1f2124',
+    eye: '#2a2c30',
+  },
+  collie: {
+    body: 'medium',
+    ears: 'drop',
+    muzzle: 'long',
+    tail: 'plume',
+    fur: 'feathered',
+    marks: 'collie',
+    coat: '#2b2725',
+    shade: '#1b1816',
+    light: '#f3ebdd',
+    dark: '#1b1816',
+    earInner: '#1b1816',
+    nose: '#141110',
+    eye: '#8c7e72',
+  },
+  mixed: {
+    body: 'medium',
+    ears: 'drop',
+    muzzle: 'medium',
+    tail: 'thin',
+    fur: 'smooth',
+    marks: 'chest',
+    coat: '#8c5c36',
+    shade: '#6c4529',
+    light: '#efe1cc',
+    dark: '#6c4529',
+    earInner: '#6c4529',
+    nose: '#241a14',
+    eye: '#2e2018',
+  },
+};
+
 export type RabbitCoat = 'brown' | 'white' | 'grey' | 'black' | 'dutch';
 
 export type RabbitCoatColors = {

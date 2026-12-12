@@ -1,7 +1,7 @@
 import { companionAnimal, type Companion as CompanionKind } from '@/core/memorial';
 import { BranchPerch } from './Bird';
 import { SleepingCat } from './Cat';
-import { SleepingCorgi } from './Corgi';
+import { AnyDog } from './Dog';
 import { HayNest, SleepingRabbit } from './Rabbit';
 import { Sparrow } from './Sparrow';
 import { COMPANION_SPOTS, type CompanionSpot } from './companion';
@@ -10,7 +10,6 @@ import {
   COMPANION_COLORS as C,
   sceneLit,
   type CatCoat,
-  type CorgiCoat,
   type GardenPalette,
   type RabbitCoat,
   type Songbird,
@@ -26,12 +25,12 @@ type CompanionProps = {
 };
 
 function DogHabitat({
-  coat,
+  companion,
   spot,
   p,
   id,
 }: {
-  coat: CorgiCoat;
+  companion: CompanionKind;
   spot: CompanionSpot;
   p: GardenPalette;
   id: (key: string) => string;
@@ -40,7 +39,7 @@ function DogHabitat({
   if (spot === 'stone')
     return (
       <g transform="translate(-6 0) scale(0.9)">
-        <SleepingCorgi coat={coat} p={p} id={id} />
+        <AnyDog companion={companion} p={p} id={id} />
       </g>
     );
   return (
@@ -56,7 +55,7 @@ function DogHabitat({
       <ellipse cx="0" cy="-12" rx="36" ry="12" fill={tone(C.bedShade)} />
       <ellipse cx="0" cy="-12" rx="27" ry="7.5" fill={tone(C.bedInner)} />
       <g transform="translate(-6 -8) scale(0.84)">
-        <SleepingCorgi coat={coat} p={p} id={id} />
+        <AnyDog companion={companion} p={p} id={id} />
       </g>
       <path
         d="M-36 -12 C-39 -1 -23 3 0 3 C23 3 39 -1 36 -12 C33 -6 19 -4 0 -4 C-19 -4 -33 -6 -36 -12Z"
@@ -118,13 +117,8 @@ export function Companion({ kind, spot, petting, stir: forcedStir, p, id }: Comp
       <g transform={`translate(${x} ${base})`}>
         {animal === 'rabbit' ? (
           <RabbitHabitat coat={kind.slice(7) as RabbitCoat} spot={spot} p={p} id={id} />
-        ) : animal === 'corgi' ? (
-          <DogHabitat
-            coat={kind === 'dog_corgi_tricolor' ? 'tricolor' : 'red'}
-            spot={spot}
-            p={p}
-            id={id}
-          />
+        ) : animal === 'dog' ? (
+          <DogHabitat companion={kind} spot={spot} p={p} id={id} />
         ) : animal === 'bird' ? (
           spot === 'stone' ? (
             <g transform="translate(-6 -2) scale(1.1)">

@@ -9,7 +9,7 @@ describe('companions', () => {
 
   it('knows which animal each coat belongs to', () => {
     expect(companionAnimal('cat_tuxedo')).toBe('cat');
-    expect(companionAnimal('dog_corgi_tricolor')).toBe('corgi');
+    expect(companionAnimal('dog_corgi_tricolor')).toBe('dog');
     expect(companionAnimal('rabbit_brown')).toBe('rabbit');
     expect(companionAnimal('bird_robin')).toBe('bird');
     expect(companionAnimal('none')).toBe('none');

@@ -1,7 +1,7 @@
 import { useId } from 'react';
 import { companionAnimal, type Companion } from '@/core/memorial';
 import { SleepingCat } from './Cat';
-import { SleepingCorgi } from './Corgi';
+import { AnyDog } from './Dog';
 import { ORCHARD, type CatCoat, type RabbitCoat, type Songbird } from './palette';
 import { SleepingRabbit } from './Rabbit';
 import { Sparrow } from './Sparrow';
@@ -9,7 +9,7 @@ import { Sparrow } from './Sparrow';
 const VIEW = {
   cat: '-28 -38 66 42',
   bird: '-22 -28 48 32',
-  corgi: '-35 -40 78 44',
+  dog: '-40 -40 86 44',
   rabbit: '-28 -34 64 38',
 };
 
@@ -28,12 +28,8 @@ export function CompanionPreview({ companion }: { companion: Exclude<Companion, 
     >
       {animal === 'cat' ? (
         <SleepingCat coat={companion.slice(4) as CatCoat} p={p} id={id} />
-      ) : animal === 'corgi' ? (
-        <SleepingCorgi
-          coat={companion === 'dog_corgi_tricolor' ? 'tricolor' : 'red'}
-          p={p}
-          id={id}
-        />
+      ) : animal === 'dog' ? (
+        <AnyDog companion={companion} p={p} id={id} />
       ) : animal === 'rabbit' ? (
         <SleepingRabbit coat={companion.slice(7) as RabbitCoat} p={p} id={id} />
       ) : (

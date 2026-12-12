@@ -1552,6 +1552,9 @@ body:has([data-garden]) .site-header[data-over-garden] {
 [data-slot='companion'][data-petting] .garden-dog-ear-front {
   animation-delay: 100ms;
 }
+[data-slot='companion'][data-petting] .garden-dog-ear-drop {
+  animation: garden-dog-ear-lift 1000ms var(--ease-soft) 100ms;
+}
 [data-slot='companion'][data-petting] .garden-dog-rump {
   animation: garden-dog-rump 1200ms var(--ease-soft) 150ms;
 }
@@ -1615,9 +1618,50 @@ body:has([data-garden]) .site-header[data-over-garden] {
   animation: garden-cat-breath 1500ms var(--ease-soft);
 }
 
-[data-corgi] {
+[data-dog] {
   transform-box: fill-box;
   transform-origin: 50% 100%;
+}
+.garden-dog-tail {
+  transform-box: fill-box;
+  transform-origin: 100% 50%;
+}
+[data-tail='curl'],
+[data-tail='twist'] {
+  transform-origin: 70% 90%;
+}
+.garden-dog-ear-drop {
+  transform-origin: 50% 4%;
+}
+@keyframes garden-dog-tail {
+  0%,
+  100% {
+    rotate: 0deg;
+  }
+  15%,
+  45%,
+  75% {
+    rotate: -7deg;
+  }
+  30%,
+  60% {
+    rotate: 6deg;
+  }
+}
+@keyframes garden-dog-ear-lift {
+  0%,
+  100% {
+    rotate: 0deg;
+  }
+  25% {
+    rotate: -14deg;
+  }
+  55% {
+    rotate: 4deg;
+  }
+}
+[data-slot='companion'][data-petting] .garden-dog-tail {
+  animation: garden-dog-tail 1300ms var(--ease-soft) 200ms;
 }
 @keyframes garden-stir-flick {
   0%,
@@ -1715,6 +1759,9 @@ body:has([data-garden]) .site-header[data-over-garden] {
   [data-slot='companion'][data-stir='a'] .garden-dog-ear-front {
     animation: garden-dog-ear 700ms var(--ease-soft);
   }
+  [data-slot='companion'][data-stir='a'] .garden-dog-ear-drop {
+    animation: garden-dog-ear-lift 800ms var(--ease-soft);
+  }
   [data-slot='companion'][data-stir='a'] .garden-bird-tail {
     animation: garden-stir-flip 700ms var(--ease-soft);
   }
@@ -1724,7 +1771,7 @@ body:has([data-garden]) .site-header[data-over-garden] {
   [data-slot='companion'][data-stir='b'] .garden-bird-head {
     animation: garden-stir-glance 1700ms var(--ease-soft);
   }
-  [data-slot='companion'][data-stir='b'] [data-corgi] {
+  [data-slot='companion'][data-stir='b'] [data-dog] {
     animation: garden-stir-sigh 1700ms var(--ease-soft);
   }
   [data-slot='companion'][data-stir='b'] .garden-rabbit-tail {
@@ -1741,6 +1788,7 @@ body:has([data-garden]) .site-header[data-over-garden] {
   [data-slot='companion'][data-petting] .garden-bird-wing,
   [data-slot='companion'][data-petting] .garden-dog-ear,
   [data-slot='companion'][data-petting] .garden-dog-rump,
+  [data-slot='companion'][data-petting] .garden-dog-tail,
   [data-slot='companion'][data-petting] .garden-rabbit-body,
   [data-slot='companion'][data-petting] .garden-rabbit-ear,
   [data-slot='companion'][data-petting] .garden-rabbit-tail {

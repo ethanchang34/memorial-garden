@@ -15,6 +15,7 @@ describe('companion spot', () => {
         'cat_calico',
         'bird_sparrow',
         'dog_corgi',
+        'dog_dachshund',
         'rabbit_brown',
       ] as const) {
         const box = companionBox(view, companion);

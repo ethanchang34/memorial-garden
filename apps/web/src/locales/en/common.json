@@ -564,7 +564,7 @@
       "coatHeading": {
         "cat": "Coat",
         "bird": "Which bird",
-        "corgi": "Coat",
+        "dog": "Breed",
         "rabbit": "Coat"
       },
       "animals": {
@@ -578,10 +578,10 @@
           "help": "Perches on a little branch beside the candles.",
           "pet": "Say hello to the bird"
         },
-        "corgi": {
-          "label": "Corgi",
+        "dog": {
+          "label": "Dog",
           "help": "Naps in a soft bed beside the candles.",
-          "pet": "Pet the corgi"
+          "pet": "Pet the dog"
         },
         "rabbit": {
           "label": "Rabbit",
@@ -600,8 +600,19 @@
         "cat_black": "Black",
         "cat_tuxedo": "Tuxedo",
         "cat_grey": "Grey",
-        "dog_corgi": "Red and white",
-        "dog_corgi_tricolor": "Tricolor",
+        "dog_corgi": "Corgi",
+        "dog_corgi_tricolor": "Corgi, tricolor",
+        "dog_golden": "Golden Retriever",
+        "dog_lab_yellow": "Labrador, yellow",
+        "dog_lab_black": "Labrador, black",
+        "dog_lab_chocolate": "Labrador, chocolate",
+        "dog_shepherd": "German Shepherd",
+        "dog_beagle": "Beagle",
+        "dog_dachshund": "Dachshund",
+        "dog_pug": "Pug",
+        "dog_husky": "Husky",
+        "dog_collie": "Border Collie",
+        "dog_mixed": "Mixed breed",
         "bird_sparrow": "Sparrow",
         "bird_robin": "Robin",
         "bird_bluebird": "Bluebird",

@@ -86,14 +86,14 @@ test.describe('companion', () => {
     await expect(bird).toHaveAttribute('data-petting', 'true');
   });
 
-  test('the owner can choose the corgi, which perks up when petted', async ({
+  test('the owner can choose a dog, which perks up when petted', async ({
     page,
     supabase,
   }, testInfo) => {
     supabase.memorials[0]!.owner_id = TEST_USER_ID;
     await supabase.signIn();
     await page.goto(`/m/${SLUG}/edit`);
-    await page.locator('[data-companion-picker]').getByText('Corgi', { exact: true }).click();
+    await page.locator('[data-companion-picker]').getByText('Dog', { exact: true }).click();
     await page.getByRole('button', { name: 'Save changes' }).click();
     await expect(page.getByText('Changes saved.')).toBeVisible();
     expect(supabase.memorials[0]!.companion).toBe('dog_corgi');
@@ -104,7 +104,7 @@ test.describe('companion', () => {
       testInfo.project.name === 'mobile' ? 'stone' : 'basket',
     );
     await expect(dog.locator('[data-corgi]')).toHaveCount(1);
-    await page.getByRole('button', { name: 'Pet the corgi' }).click();
+    await page.getByRole('button', { name: 'Pet the dog' }).click();
     await expect(dog).toHaveAttribute('data-petting', 'true');
   });
 
@@ -119,10 +119,12 @@ test.describe('companion', () => {
     await expect(coats.getByRole('radio', { name: 'Ginger' })).toBeChecked();
     await expectResponsiveLayout(page);
 
-    await picker.getByText('Corgi', { exact: true }).click();
-    await expect(coats.getByRole('radio')).toHaveCount(2);
-    await coats.getByText('Tricolor', { exact: true }).click();
-    await expect(coats.getByRole('radio', { name: 'Tricolor' })).toBeChecked();
+    await picker.getByText('Dog', { exact: true }).click();
+    await expect(coats.getByRole('radio')).toHaveCount(13);
+    await expect(coats.getByRole('radio', { name: 'Corgi', exact: true })).toBeChecked();
+    await coats.getByText('Husky', { exact: true }).click();
+    await expect(coats.getByRole('radio', { name: 'Husky' })).toBeChecked();
+    await expectResponsiveLayout(page);
 
     await picker.getByText('Bird', { exact: true }).click();
     await expect(coats.getByRole('radio')).toHaveCount(3);
@@ -144,6 +146,9 @@ test.describe('companion', () => {
     supabase.memorials[0]!.companion = 'dog_corgi_tricolor';
     await page.goto(`/m/${SLUG}`);
     await expect(page.locator('[data-slot="companion"] [data-corgi="tricolor"]')).toHaveCount(1);
+    supabase.memorials[0]!.companion = 'dog_husky';
+    await page.goto(`/m/${SLUG}`);
+    await expect(page.locator('[data-slot="companion"] [data-dog="husky"]')).toHaveCount(1);
     supabase.memorials[0]!.companion = 'bird_bluebird';
     await page.goto(`/m/${SLUG}`);
     await expect(page.locator('[data-slot="companion"] [data-bird="bluebird"]')).toHaveCount(1);
