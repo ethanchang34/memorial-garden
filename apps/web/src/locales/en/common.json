@@ -126,7 +126,9 @@
       "sharingClosed": "Sharing opens soon. Your draft is saved.",
       "publishFailed": "We couldn’t share the garden. Please try again.",
       "loadFailed": "We couldn’t load this memorial. Please refresh the page.",
-      "gardenLabel": "The garden for {{name}}: a gravestone engraved with their name, with a vase and candles beside it"
+      "gardenLabel": "The garden for {{name}}: a gravestone engraved with their name, with a vase and candles beside it",
+      "removedNotice": "This garden was taken down after a report, so visitors can no longer see it. If you think this was a mistake, please contact us.",
+      "removedContact": "Contact us"
     },
     "share": {
       "button": "Share",
@@ -392,6 +394,7 @@
         "spam": "Spam or advertising",
         "private": "Shares someone’s private information",
         "not_about": "Not about this person",
+        "fake": "Fake, a joke, or about someone who is still alive",
         "other": "Something else"
       },
       "chooseReason": "Choose a reason.",
@@ -409,12 +412,23 @@
       "titles": {
         "note": "Report this note",
         "photo": "Report this photo",
-        "voice_memo": "Report this voice memo"
+        "voice_memo": "Report this voice memo",
+        "memorial": "Report this garden",
+        "profile": "Report this name"
       },
       "signInTo": {
         "note": "Sign in to report a note, so we can follow up if needed.",
         "photo": "Sign in to report a photo, so we can follow up if needed.",
-        "voice_memo": "Sign in to report a voice memo, so we can follow up if needed."
+        "voice_memo": "Sign in to report a voice memo, so we can follow up if needed.",
+        "memorial": "Sign in to report a garden, so we can follow up if needed.",
+        "profile": "Sign in to report a name, so we can follow up if needed."
+      },
+      "garden": "Report this garden",
+      "aboutLabel": "What would you like to report?",
+      "about": {
+        "note": "The note",
+        "voice_memo": "The voice memo",
+        "name": "The name “{{name}}”"
       }
     },
     "stone": {
@@ -741,6 +755,40 @@
         "remove_and_suspend": "Removed, and the person was suspended."
       },
       "loading": "Loading the preview…"
+    },
+    "gardens": {
+      "heading": "Reported gardens",
+      "empty": "No reported gardens.",
+      "by": "Made by {{name}}",
+      "status": {
+        "removed": "This garden has already been taken down.",
+        "hidden": "This garden is hidden.",
+        "draft": "This garden is a draft."
+      },
+      "decisions": {
+        "dismiss": "Keep the garden (dismiss the reports)",
+        "remove": "Take the garden down",
+        "remove_and_suspend": "Take it down and suspend the owner"
+      },
+      "done": {
+        "dismiss": "Reports dismissed. The garden stays up.",
+        "remove": "Garden taken down.",
+        "remove_and_suspend": "Garden taken down and owner suspended."
+      }
+    },
+    "names": {
+      "heading": "Reported names",
+      "empty": "No reported names.",
+      "decisions": {
+        "dismiss": "Keep the name (dismiss the reports)",
+        "remove": "Reset the name to “Member”",
+        "remove_and_suspend": "Reset the name and suspend the person"
+      },
+      "done": {
+        "dismiss": "Reports dismissed. The name stays.",
+        "remove": "Name reset to “Member”.",
+        "remove_and_suspend": "Name reset and person suspended."
+      }
     }
   },
   "contact": {
@@ -802,7 +850,7 @@
       },
       "report": {
         "q": "How do I report something hurtful?",
-        "a": "Open the note and choose Report, and an admin will review it. For a whole garden, use the contact form and choose “A problem with a garden”."
+        "a": "Open the note, photo or voice memo and choose Report, and an admin will review it. From a note or voice memo you can also report the name on it. For a whole garden, choose Report this garden under its name."
       },
       "ownership": {
         "q": "Someone made a garden for my family member. Can I look after it?",

@@ -210,6 +210,9 @@ export type SupabaseMock = {
   memorialFailNext?: boolean;
   reports: { target_type?: string; target_id: string; reason: string; details: string | null }[];
   mediaReportQueue: Record<string, unknown>[];
+  memorialReportQueue: Record<string, unknown>[];
+  nameReportQueue: Record<string, unknown>[];
+  otherDecisions: { rpc: string; target: string; decision: string; reason: string }[];
   needingLove: string[];
   favorites: string[];
   mediaDecisions: { kind: string; target: string; decision: string; reason: string }[];
@@ -317,6 +320,9 @@ async function installSupabaseMock(page: Page): Promise<SupabaseMock> {
     displayNames: {},
     reports: [],
     mediaReportQueue: [],
+    memorialReportQueue: [],
+    nameReportQueue: [],
+    otherDecisions: [],
     needingLove: [],
     favorites: [],
     mediaDecisions: [],
@@ -913,6 +919,28 @@ async function installSupabaseMock(page: Page): Promise<SupabaseMock> {
       return json([mock.storage]);
     if (url.pathname === '/rest/v1/rpc/admin_media_report_queue' && method === 'POST')
       return json(mock.mediaReportQueue);
+    if (url.pathname === '/rest/v1/rpc/admin_memorial_report_queue' && method === 'POST')
+      return json(mock.memorialReportQueue);
+    if (url.pathname === '/rest/v1/rpc/admin_name_report_queue' && method === 'POST')
+      return json(mock.nameReportQueue);
+    if (
+      (url.pathname === '/rest/v1/rpc/admin_resolve_memorial_reports' ||
+        url.pathname === '/rest/v1/rpc/admin_resolve_name_reports') &&
+      method === 'POST'
+    ) {
+      const input = body as { target: string; decision: string; reason: string };
+      const rpc = url.pathname.slice('/rest/v1/rpc/'.length);
+      mock.otherDecisions.push({ rpc, ...input });
+      if (rpc === 'admin_resolve_memorial_reports')
+        mock.memorialReportQueue = mock.memorialReportQueue.filter(
+          (row) => row['memorial_id'] !== input.target,
+        );
+      else
+        mock.nameReportQueue = mock.nameReportQueue.filter(
+          (row) => row['profile_id'] !== input.target,
+        );
+      return json(1);
+    }
     if (url.pathname === '/rest/v1/rpc/admin_resolve_media_reports' && method === 'POST') {
       const input = body as { kind: string; target: string; decision: string; reason: string };
       mock.mediaDecisions.push(input);

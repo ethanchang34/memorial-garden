@@ -213,6 +213,31 @@ test.describe('notes', () => {
     await expect(page.getByText('You’ve already reported this.')).toBeVisible();
   });
 
+  test('a member reports the name on a note instead of the note', async ({ page, supabase }) => {
+    const memorial = seed(supabase);
+    supabase.notes.push(
+      noteRow({ memorial_id: memorial.id, author_id: OTHER, body: 'A kind memory' }),
+    );
+    await supabase.signIn();
+    await page.goto(`/m/${SLUG}`);
+    const string = await openNotes(page);
+    const detail = await openNote(page, string, 'A kind memory', 'Maria L.');
+    await detail.getByRole('button', { name: 'Report' }).click();
+    const form = detail.getByRole('form', { name: 'Report this note' });
+    await expect(form.getByText('Not about this person', { exact: true })).toBeVisible();
+    await form.getByText('Not about this person', { exact: true }).click();
+    await form.getByText('The name “Maria L.”', { exact: true }).click();
+    await expect(form.getByText('Not about this person', { exact: true })).toHaveCount(0);
+    await form.getByRole('button', { name: 'Send report' }).click();
+    await expect(form.getByText('Choose a reason.')).toBeVisible();
+    await form.getByText('Hurtful, hateful or harassing', { exact: true }).click();
+    await form.getByRole('button', { name: 'Send report' }).click();
+    await expect(page.getByText('Thank you. We’ll take a look.')).toBeVisible();
+    expect(supabase.reports).toEqual([
+      { target_type: 'profile', target_id: OTHER, reason: 'hurtful', details: null },
+    ]);
+  });
+
   test('your own notes have no Report button, and visitors are asked to sign in', async ({
     page,
     supabase,

@@ -147,6 +147,7 @@ Build free, pay once to share ($20 to start, test $29); visitors never pay; no c
 61. [x] Companion sounds (owner picks 2026-12-11, three review rounds). Tapping a companion now plays a short sound when sound effects are on: a gentle meow for every cat coat, a single soft bark for the corgi, and each bird's own call (sparrow chirps, robin song, bluebird warble). The rabbit stays quiet by choice. The current garden's sound loads with the other effects. The bluebird recording is CC BY-SA, so Help now has "Where do the garden sounds come from?" with its credit; the rest are CC0 (docs/ASSETS.md).
 62. [x] Companion idle movement. Every 7 to 15 seconds the companion stirs a little on its own, alternating two small movements: the cat flicks one ear, then sways its tail; a bird flips its tail, then tilts its head up for a look and back down; the corgi twitches an ear, then lets out a sleepy sigh; the rabbit twitches an ear, then puffs its tail. It pauses while the tab is hidden, never runs with reduced motion, and makes no sound.
 63. [x] Display name change limit (migration `20261219000000_display_name_change_limit`). You can change your display name up to 5 times in any 24 hours; a sixth try says "You’ve changed your name 5 times today. You can change it again tomorrow." The database enforces it, so it can’t be skipped by calling the API directly. Saving the same name again doesn’t count, and admins resetting a name aren’t limited. Only the time of each change is kept, for one day.
+64. [x] Report names and whole gardens (migration `20261220000000_report_names_and_gardens`). Every shared garden has "Report this garden" under its name for visitors (not the owner), with the reason "Fake, a joke, or about someone who is still alive". Reporting a note or voice memo now first asks whether you're reporting it or the name on it. In Reports, admins see "Reported gardens" (keep, take down, or take down and suspend the owner) and "Reported names" (keep, reset to "Member", or reset and suspend). The owner of a taken-down garden sees why, with a Contact us button. Help's "How do I report something hurtful?" answer is updated. Names on flower credits can't be reported.
 
 ### Before building further: core-loop test
 
@@ -303,6 +304,7 @@ Test on https://memorial-garden-2ub.pages.dev whenever it suits you; building ca
 
 #### 7. Optional, on your laptop
 
+- [ ] Report a garden and a name: from a second account open someone's garden, choose Report this garden, pick "Fake, a joke…" and send. Open a note, choose Report, pick The name "…", and send. In Reports (your account), take the garden down with a reason and reset the name; the owner's garden then shows the taken-down notice and the writer's notes say "Member".
 - [ ] Name change limit: in Profile settings change your display name 5 times; the sixth save shows the "5 times today" message and your old name stays.
 - [ ] Run `pnpm dev` and look at `/dev/art` (swaying flowers, flickering flame, drifting petal), `/dev/palettes` and `/dev/directions`.
 

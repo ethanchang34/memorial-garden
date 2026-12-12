@@ -60,6 +60,59 @@ export function createSupabaseAdmin(client: AppSupabaseClient): AdminRepository 
       return data;
     },
 
+    async memorialReportQueue() {
+      const { data, error } = await client.rpc('admin_memorial_report_queue');
+      if (error) throw toError(error);
+      return data.map((row) => ({
+        id: row.memorial_id,
+        slug: row.memorial_slug,
+        name: row.memorial_name,
+        epitaph: row.epitaph,
+        status: row.status,
+        createdAt: row.created_at,
+        ownerName: row.owner_name,
+        ownerStatus: row.owner_status,
+        reportCount: row.report_count,
+        reasons: row.reasons,
+        details: row.details,
+        firstReportedAt: row.first_reported_at,
+      }));
+    },
+
+    async resolveMemorialReports(id, decision, reason) {
+      const { data, error } = await client.rpc('admin_resolve_memorial_reports', {
+        target: id,
+        decision,
+        reason,
+      });
+      if (error) throw toError(error);
+      return data;
+    },
+
+    async nameReportQueue() {
+      const { data, error } = await client.rpc('admin_name_report_queue');
+      if (error) throw toError(error);
+      return data.map((row) => ({
+        profileId: row.profile_id,
+        displayName: row.display_name,
+        status: row.status,
+        reportCount: row.report_count,
+        reasons: row.reasons,
+        details: row.details,
+        firstReportedAt: row.first_reported_at,
+      }));
+    },
+
+    async resolveNameReports(profileId, decision, reason) {
+      const { data, error } = await client.rpc('admin_resolve_name_reports', {
+        target: profileId,
+        decision,
+        reason,
+      });
+      if (error) throw toError(error);
+      return data;
+    },
+
     async storage() {
       const { data, error } = await client.rpc('admin_storage');
       if (error) throw toError(error);

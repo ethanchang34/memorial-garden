@@ -201,7 +201,13 @@ function MemoSlip({
           <DialogHeader>
             <DialogTitle>{t('memorial.report.titles.voice_memo')}</DialogTitle>
           </DialogHeader>
-          <ReportForm target="voice_memo" targetId={memo.id} onDone={() => setReporting(false)} />
+          <ReportForm
+            target="voice_memo"
+            targetId={memo.id}
+            author={memo.authorName ? { id: memo.authorId, name: memo.authorName } : null}
+            titled={false}
+            onDone={() => setReporting(false)}
+          />
         </DialogContent>
       </Dialog>
     </PaperSlip>
