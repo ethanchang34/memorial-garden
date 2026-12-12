@@ -11,6 +11,10 @@ function companionParam(value: string | null): Companion {
   return COMPANIONS.find((companion) => companion === value) ?? 'cat_calico';
 }
 
+function stirParam(value: string | null) {
+  return value === 'a' || value === 'b' ? value : value === 'none' ? null : undefined;
+}
+
 export function CompanionsPage() {
   const [params] = useSearchParams();
   const hour = Number(params.get('hour') ?? '16');
@@ -28,6 +32,7 @@ export function CompanionsPage() {
         incenseLit={2}
         companion={companionParam(params.get('companion'))}
         petting={params.get('petting') === '1'}
+        companionStir={stirParam(params.get('stir'))}
       />
     </div>
   );

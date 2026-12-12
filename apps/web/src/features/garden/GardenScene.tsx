@@ -8,6 +8,7 @@ import { IncenseBurner } from './IncenseBurner';
 import { Headstone } from './Headstone';
 import type { Companion as CompanionKind } from '@/core/memorial';
 import { Companion } from './Companion';
+import type { CompanionStir } from './useCompanionStir';
 import { companionSpot } from './companion';
 import { StonePhotoCard, type StonePhotoImage } from './StonePhotoCard';
 import { buildHedgeRow, type HedgeLobe } from './hedges';
@@ -36,6 +37,7 @@ type GardenSceneProps = {
   stonePhoto?: StonePhotoImage | null;
   companion?: CompanionKind;
   petting?: boolean;
+  companionStir?: CompanionStir | null;
   overlays?: readonly SceneOverlay[];
 };
 
@@ -186,6 +188,7 @@ export function GardenScene({
   stonePhoto = null,
   companion = 'none',
   petting = false,
+  companionStir,
   overlays = [],
 }: GardenSceneProps) {
   const [loadedAt] = useState(() => now ?? new Date());
@@ -338,7 +341,14 @@ export function GardenScene({
         />
         <IncenseBurner lit={incenseLit} justLit={justLitIncense} p={p} id={id} />
         {companion !== 'none' ? (
-          <Companion kind={companion} spot={companionSpot(view)} petting={petting} p={p} id={id} />
+          <Companion
+            kind={companion}
+            spot={companionSpot(view)}
+            petting={petting}
+            stir={companionStir}
+            p={p}
+            id={id}
+          />
         ) : null}
 
         <g aria-hidden="true" data-canopy="">

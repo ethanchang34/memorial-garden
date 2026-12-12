@@ -111,43 +111,45 @@ export function Sparrow({ species = 'sparrow', tucked, p, id }: SongbirdProps) {
           strokeLinecap="round"
         />
       </g>
-      <circle cx="-8" cy={headY} r="6.2" fill={tone(s.cheek)} />
-      <g clipPath={`url(#${id('sparrow-head')})`}>
-        <path
-          d={`M-15 ${headY - 2.2} C-12 ${headY - 8} -2 ${headY - 8} -1 ${headY - 1} C-4 ${headY - 3} -9 ${headY - 3} -15 ${headY - 2.2}Z`}
-          fill={tone(s.crown)}
-        />
-        {s.throat ? (
+      <g className="garden-bird-head">
+        <circle cx="-8" cy={headY} r="6.2" fill={tone(s.cheek)} />
+        <g clipPath={`url(#${id('sparrow-head')})`}>
           <path
-            d={`M-15 ${headY + 2.4} C-11 ${headY + 2.6} -6 ${headY + 3.4} -2 ${headY + 7} L-15 ${headY + 7}Z`}
-            fill={tone(s.throat)}
+            d={`M-15 ${headY - 2.2} C-12 ${headY - 8} -2 ${headY - 8} -1 ${headY - 1} C-4 ${headY - 3} -9 ${headY - 3} -15 ${headY - 2.2}Z`}
+            fill={tone(s.crown)}
           />
-        ) : null}
-        {s.stripe ? (
-          <>
+          {s.throat ? (
             <path
-              d={`M-12.2 ${headY - 0.8} C-9 ${headY - 1.6} -5 ${headY - 1.2} -2 ${headY + 0.6}`}
-              fill="none"
-              stroke={tone(s.stripe)}
-              strokeWidth="1"
-              strokeLinecap="round"
+              d={`M-15 ${headY + 2.4} C-11 ${headY + 2.6} -6 ${headY + 3.4} -2 ${headY + 7} L-15 ${headY + 7}Z`}
+              fill={tone(s.throat)}
             />
-            <path
-              d={`M-12 ${headY + 3.4} C-10 ${headY + 4.6} -8 ${headY + 5} -6 ${headY + 4.4} L-8 ${headY + 7} L-13 ${headY + 7}Z`}
-              fill={tone(s.stripe)}
-              opacity="0.75"
-            />
-          </>
-        ) : null}
-        <circle cx="-8" cy={headY} r="6.2" fill={`url(#${id('sparrow-light')})`} />
+          ) : null}
+          {s.stripe ? (
+            <>
+              <path
+                d={`M-12.2 ${headY - 0.8} C-9 ${headY - 1.6} -5 ${headY - 1.2} -2 ${headY + 0.6}`}
+                fill="none"
+                stroke={tone(s.stripe)}
+                strokeWidth="1"
+                strokeLinecap="round"
+              />
+              <path
+                d={`M-12 ${headY + 3.4} C-10 ${headY + 4.6} -8 ${headY + 5} -6 ${headY + 4.4} L-8 ${headY + 7} L-13 ${headY + 7}Z`}
+                fill={tone(s.stripe)}
+                opacity="0.75"
+              />
+            </>
+          ) : null}
+          <circle cx="-8" cy={headY} r="6.2" fill={`url(#${id('sparrow-light')})`} />
+        </g>
+        <path
+          d={`M-13.6 ${headY - 0.6} L-17.8 ${headY + 0.6} L-13.6 ${headY + 1.8}Z`}
+          fill={tone(s.beak)}
+        />
+        {s.eyeRing ? <circle cx="-10.4" cy={headY - 1.2} r="1.45" fill={tone(s.eyeRing)} /> : null}
+        <circle cx="-10.4" cy={headY - 1.2} r="1.05" fill={B.eye} />
+        <circle cx="-10.1" cy={headY - 1.5} r="0.32" fill={B.glint} opacity="0.8" />
       </g>
-      <path
-        d={`M-13.6 ${headY - 0.6} L-17.8 ${headY + 0.6} L-13.6 ${headY + 1.8}Z`}
-        fill={tone(s.beak)}
-      />
-      {s.eyeRing ? <circle cx="-10.4" cy={headY - 1.2} r="1.45" fill={tone(s.eyeRing)} /> : null}
-      <circle cx="-10.4" cy={headY - 1.2} r="1.05" fill={B.eye} />
-      <circle cx="-10.1" cy={headY - 1.5} r="0.32" fill={B.glint} opacity="0.8" />
       {tucked ? null : (
         <g stroke={tone(B.leg)} strokeWidth="0.8" strokeLinecap="round" fill="none">
           <path d="M-3 -1 L-3.6 2.4 M-5 2.6 C-4 2 -3 2 -2 2.8" />

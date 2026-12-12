@@ -5,6 +5,7 @@ import { SleepingCorgi } from './Corgi';
 import { HayNest, SleepingRabbit } from './Rabbit';
 import { Sparrow } from './Sparrow';
 import { COMPANION_SPOTS, type CompanionSpot } from './companion';
+import { useCompanionStir, type CompanionStir } from './useCompanionStir';
 import {
   COMPANION_COLORS as C,
   sceneLit,
@@ -19,6 +20,7 @@ type CompanionProps = {
   kind: Exclude<CompanionKind, 'none'>;
   spot: CompanionSpot;
   petting: boolean;
+  stir?: CompanionStir | null;
   p: GardenPalette;
   id: (key: string) => string;
 };
@@ -98,7 +100,8 @@ function RabbitHabitat({
   );
 }
 
-export function Companion({ kind, spot, petting, p, id }: CompanionProps) {
+export function Companion({ kind, spot, petting, stir: forcedStir, p, id }: CompanionProps) {
+  const stir = useCompanionStir(!petting, forcedStir);
   const tone = (hex: string) => sceneLit(hex, p);
   const animal = companionAnimal(kind);
   const catCoat = (animal === 'cat' ? kind.slice(4) : 'calico') as CatCoat;
@@ -110,6 +113,7 @@ export function Companion({ kind, spot, petting, p, id }: CompanionProps) {
       data-companion={kind}
       data-spot={spot}
       data-petting={petting || undefined}
+      data-stir={(!petting && stir) || undefined}
     >
       <g transform={`translate(${x} ${base})`}>
         {animal === 'rabbit' ? (
