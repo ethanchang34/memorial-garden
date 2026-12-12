@@ -20,11 +20,12 @@ describe('sound preferences', () => {
 });
 
 describe('companion sounds', () => {
-  it('give every cat coat a meow and every corgi coat a boof', () => {
+  it('give every cat coat a meow and every dog breed a boof', () => {
     expect(companionSound('cat_calico')).toBe('companion-cat');
     expect(companionSound('cat_tuxedo')).toBe('companion-cat');
     expect(companionSound('dog_corgi')).toBe('companion-corgi');
     expect(companionSound('dog_corgi_tricolor')).toBe('companion-corgi');
+    expect(companionSound('dog_husky')).toBe('companion-corgi');
   });
 
   it('give each bird its own song', () => {

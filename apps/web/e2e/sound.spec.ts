@@ -142,7 +142,8 @@ test.describe('garden sounds', () => {
       ['bird_sparrow', 'Say hello to the bird', 'companion-sparrow.mp3'],
       ['bird_robin', 'Say hello to the bird', 'companion-robin.mp3'],
       ['bird_bluebird', 'Say hello to the bird', 'companion-bluebird.mp3'],
-      ['dog_corgi_tricolor', 'Pet the corgi', 'companion-corgi.mp3'],
+      ['dog_corgi_tricolor', 'Pet the dog', 'companion-corgi.mp3'],
+      ['dog_beagle', 'Pet the dog', 'companion-corgi.mp3'],
     ] as const;
     for (const [companion, label, file] of cases) {
       supabase.memorials[0]!.companion = companion;
