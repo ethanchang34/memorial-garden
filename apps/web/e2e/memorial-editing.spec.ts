@@ -34,7 +34,7 @@ test.describe('editing a memorial', () => {
     await page.goForward();
     await expect(page).toHaveURL('/m/rosa-martinez-2024/edit');
 
-    await page.locator('[data-companion-picker]').getByText('Corgi', { exact: true }).click();
+    await page.locator('[data-companion-picker]').getByText('Dog', { exact: true }).click();
     await page.goBack();
     const dialog = page.getByRole('dialog', { name: 'Leave without saving?' });
     await expect(dialog).toBeVisible();
@@ -43,7 +43,7 @@ test.describe('editing a memorial', () => {
     await expect(dialog).toHaveCount(0);
     await expect(page).toHaveURL('/m/rosa-martinez-2024/edit');
     await expect(
-      page.locator('[data-companion-picker]').getByRole('radio', { name: /^Corgi/ }),
+      page.locator('[data-companion-picker]').getByRole('radio', { name: /^Dog/ }),
     ).toBeChecked();
 
     await page.getByLabel('Their full name').fill('Rosa M. Martínez');
