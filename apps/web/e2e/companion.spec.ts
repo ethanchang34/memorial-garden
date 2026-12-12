@@ -17,6 +17,34 @@ test.describe('companion', () => {
     await expect(cat).not.toHaveAttribute('data-petting', /.*/, { timeout: 4000 });
   });
 
+  test('the companion stirs now and then on its own, but not with reduced motion', async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      Math.random = () => 0.999;
+    });
+    await page.clock.install();
+    await page.goto(`/m/${SLUG}`);
+    const cat = page.locator('[data-slot="companion"]');
+    await expect(cat).toBeVisible();
+    await expect(cat).not.toHaveAttribute('data-stir', /.*/);
+    const stirAfter = async (step: number) => {
+      await page.clock.runFor(step);
+      return cat.getAttribute('data-stir');
+    };
+    await page.clock.runFor(12_000);
+    expect(await cat.getAttribute('data-stir')).toBeNull();
+    await expect.poll(() => stirAfter(500)).toBe('a');
+    await expect.poll(() => stirAfter(300)).toBeNull();
+    await page.clock.runFor(12_000);
+    await expect.poll(() => stirAfter(500)).toBe('b');
+
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.reload();
+    await expect(cat).toBeVisible();
+    for (let step = 0; step < 20; step += 1) expect(await stirAfter(2_000)).toBeNull();
+  });
+
   test('the owner can choose no companion on the Edit page', async ({ page, supabase }) => {
     supabase.memorials[0]!.owner_id = TEST_USER_ID;
     await supabase.signIn();
