@@ -194,6 +194,7 @@ export type SupabaseMock = {
     waveform: number[] | null;
   }[];
   memoFailNext?: string;
+  profileFailNext?: 'name_limit';
   uploads: { memorial: string; caption: string | null; bytes: number; type: string }[];
   photoFailNext?: string;
   storage: {
@@ -458,6 +459,18 @@ async function installSupabaseMock(page: Page): Promise<SupabaseMock> {
     if (url.pathname === '/rest/v1/profiles' && method === 'GET')
       return json({ ...mock.profile, is_admin: mock.isAdmin });
     if (url.pathname === '/rest/v1/profiles' && method === 'PATCH') {
+      if (mock.profileFailNext === 'name_limit') {
+        delete mock.profileFailNext;
+        return json(
+          {
+            code: 'P0001',
+            message: 'Display name changed too often',
+            hint: 'display_name_rate_limit',
+            details: null,
+          },
+          400,
+        );
+      }
       Object.assign(mock.profile, body as Partial<ProfileRow>);
       return json(mock.profile);
     }

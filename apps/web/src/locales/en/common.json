@@ -21,7 +21,7 @@
     "settingsLink": "Profile settings",
     "signInPrompt": "Sign in to choose the name others see on your notes and flowers.",
     "displayNameLabel": "Display name",
-    "displayNameHelp": "Shown on your notes, voice memos, and decorations.",
+    "displayNameHelp": "Shown on your notes, voice memos, and decorations. You can change it up to 5 times a day.",
     "displayNameErrors": {
       "length": "Enter a name between 1 and {{max}} characters.",
       "characters": "Use letters, numbers, spaces, and . , ' - only. Emoji and symbols aren’t allowed.",
@@ -33,6 +33,7 @@
     "saving": "Saving…",
     "saved": "Profile saved",
     "saveFailed": "We couldn’t save your profile. Please try again.",
+    "nameLimit": "You’ve changed your name 5 times today. You can change it again tomorrow.",
     "loadFailed": "We couldn’t load your profile. Please refresh the page.",
     "deleteAccount": {
       "heading": "Delete your account",

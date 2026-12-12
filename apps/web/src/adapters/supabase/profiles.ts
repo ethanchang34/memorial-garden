@@ -51,7 +51,8 @@ export function createSupabaseProfiles(client: AppSupabaseClient): ProfileReposi
         .eq('id', userId)
         .select(MY_PROFILE_COLUMNS)
         .single();
-      if (error) throw error;
+      if (error)
+        throw new ProfileError(error.hint === 'display_name_rate_limit' ? 'name_limit' : 'unknown');
       return toMyProfile(data);
     },
 
