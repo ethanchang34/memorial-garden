@@ -52,7 +52,7 @@ Each milestone is shippable on its own. Check items off as you go.
 ## M2 — Notes
 
 - [x] `notes` table + RLS + rate limit; author edit ("edited" label) + delete
-- [ ] Filing-cabinet note stack: hover lift, date tooltip, All/Mine toggle, "mine" tabs
+- [x] Note string polish: hover lift, name and date on each slip, gold tab on your notes, Everyone | Yours filter (replaces the filing-cabinet stack)
 - [x] Owner hide/unhide
 - [x] Report button on notes (`reports`, `report_content()`; one per person per note, 20/day)
 - [x] Admin report queue `/admin/reports` (dismiss, remove, remove + suspend; append-only `admin_actions` audit)

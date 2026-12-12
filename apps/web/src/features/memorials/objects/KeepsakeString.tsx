@@ -26,6 +26,7 @@ type KeepsakeStringProps = {
   resetKey?: unknown;
   onCloseAutoFocus: (event: Event) => void;
   action?: ReactNode;
+  filter?: ReactNode;
   showPager?: boolean;
   children?: ReactNode;
 };
@@ -87,6 +88,7 @@ export function KeepsakeString({
   resetKey,
   onCloseAutoFocus,
   action,
+  filter,
   showPager,
   children,
 }: KeepsakeStringProps) {
@@ -325,6 +327,7 @@ export function KeepsakeString({
                 <X className="size-5" aria-hidden="true" />
               </DialogPrimitive.Close>
             </div>
+            {filter ? <div className="px-safe flex">{filter}</div> : null}
 
             <div className="relative">
               <ul
