@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { Button } from '@/components/ui/button';
 import type { FlowerType } from '@/core/flowers';
 import { MemorialCard } from '@/features/browse/MemorialCard';
 import { SearchForm } from '@/features/browse/SearchForm';
 import { GardenScene } from '@/features/garden/GardenScene';
-import type { Memorial } from '@/core/memorial';
+import { searchQuery, type Memorial } from '@/core/memorial';
 import { useFavorites, useGardensNeedingLove } from '@/features/browse/useBrowse';
 
 const STEPS = ['create', 'visit', 'tend'] as const;
@@ -17,6 +17,7 @@ const SECTION_HEADING = 'font-display text-3xl sm:text-4xl';
 export function HomePage() {
   const { t } = useTranslation();
   const [finding, setFinding] = useState(false);
+  const navigate = useNavigate();
 
   return (
     <>
@@ -30,7 +31,15 @@ export function HomePage() {
               <Link to="/memorials/new">{t('home.createAction')}</Link>
             </Button>
             {finding ? (
-              <SearchForm autoFocus />
+              <SearchForm
+                autoFocus
+                onSearch={(next) => {
+                  if (searchQuery(next) !== null)
+                    void navigate(`/browse?q=${encodeURIComponent(next)}`, {
+                      state: { typing: true },
+                    });
+                }}
+              />
             ) : (
               <Button variant="secondary" onClick={() => setFinding(true)}>
                 {t('home.findAction')}

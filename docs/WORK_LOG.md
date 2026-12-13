@@ -151,6 +151,7 @@ Build free, pay once to share ($20 to start, test $29); visitors never pay; no c
 65. [x] Notes: Everyone | Yours filter. When you're signed in and a garden has notes from you and from others, the Notes string shows two buttons under its title: Everyone and Yours (with your count). Yours shows only your notes. DESIGN §6.2 now describes the note string as built (the old filing-cabinet plan, date tooltip and timeline scrubber are dropped).
 66. [x] Dog breeds (owner picks 2026-12-12; migration `20261221000000_dog_breeds`). Corgi is now **Dog** on the Edit page, and you choose a breed: Corgi, Corgi tricolor, Golden Retriever, Labrador (yellow, black, chocolate), German Shepherd, Beagle, Dachshund, Pug, Husky, Border Collie, or Mixed breed. Each naps in the soft bed (on the stone on phones), barks softly when tapped, wags its tail and lifts its ears when petted, and stirs now and then. Existing corgi gardens are unchanged.
 67. [x] Petting plays every time (owner report 2026-12-12). A second tap within about 1.6 seconds of the first used to do nothing, and tapping again and again kept the companion still, because the animation only started when the "being petted" state turned on. Every tap now replays the animation and the sound.
+67. [x] Search as you type. On Find someone, results update a moment after you stop typing (no need to press Search; Search and Enter still work), and the old results stay faded until the new ones arrive. On the home page, typing 2 or more letters in Find someone opens the results page and you keep typing there. No new library: it is the same database search, sent about a third of a second after each pause.
 
 ### Before building further: core-loop test
 
@@ -308,6 +309,7 @@ Test on https://memorial-garden-2ub.pages.dev whenever it suits you; building ca
 #### 7. Optional, on your laptop
 
 - [ ] Report a garden and a name: from a second account open someone's garden, choose Report this garden, pick "Fake, a joke…" and send. Open a note, choose Report, pick The name "…", and send. In Reports (your account), take the garden down with a reason and reset the name; the owner's garden then shows the taken-down notice and the writer's notes say "Member".
+- [ ] Search as you type: on the home page tap Find someone and type a few letters of a garden's name without pressing Search; the results page opens and narrows as you keep typing.
 - [ ] Dog breeds: on your garden's Edit page choose Dog, then a few breeds (try Husky, Dachshund, Pug), save, and tap the dog in the garden; it barks, wags and lifts its ears. Check on your phone that it sits on the stone.
 - [ ] Notes filter: on a garden where you and someone else both left notes, open Notes and tap Yours; only your notes stay. Tap Everyone to see all again. On a garden where every note is yours, there is no filter.
 - [ ] Name change limit: in Profile settings change your display name 5 times; the sixth save shows the "5 times today" message and your old name stays.

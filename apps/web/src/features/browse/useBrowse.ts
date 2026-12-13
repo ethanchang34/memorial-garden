@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useServices } from '@/app/services';
 import { useSession } from '@/features/auth/session';
 
@@ -11,6 +11,7 @@ export function useMemorialSearch(query: string | null) {
     queryFn: () => (services && query ? services.memorials.search(query) : []),
     enabled: Boolean(services && query),
     staleTime: 30_000,
+    placeholderData: keepPreviousData,
   });
 }
 
