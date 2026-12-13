@@ -29,6 +29,18 @@ export type Companion = (typeof COMPANION_ANIMALS)[CompanionAnimal][number];
 
 export const COMPANIONS: readonly Companion[] = Object.values(COMPANION_ANIMALS).flat();
 
+const FALLBACK_BY_PREFIX: Record<string, Companion> = {
+  cat: 'cat_calico',
+  bird: 'bird_sparrow',
+  dog: 'dog_mixed',
+  rabbit: 'rabbit_brown',
+};
+
+export function knownCompanion(value: string): Companion {
+  if ((COMPANIONS as readonly string[]).includes(value)) return value as Companion;
+  return FALLBACK_BY_PREFIX[value.split('_')[0] ?? ''] ?? 'none';
+}
+
 export function companionAnimal(companion: Companion): CompanionAnimal {
   const found = (Object.keys(COMPANION_ANIMALS) as CompanionAnimal[]).find((animal) =>
     (COMPANION_ANIMALS[animal] as readonly Companion[]).includes(companion),

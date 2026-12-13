@@ -5,6 +5,7 @@ import {
   type Memorial,
   type MemorialRepository,
   type MemorialStatus,
+  knownCompanion,
 } from '@/core/memorial';
 import type { AppSupabaseClient } from './client';
 
@@ -42,7 +43,7 @@ function toMemorial(row: MemorialRow): Memorial {
     lifeStory: row.life_story,
     status: row.status,
     stonePhotoId: row.stone_photo_id,
-    companion: row.companion,
+    companion: knownCompanion(row.companion),
   };
 }
 

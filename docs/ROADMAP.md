@@ -20,6 +20,7 @@ Each milestone is shippable on its own. Check items off as you go.
 - [x] Security headers (`_headers` file); Sentry wired in web + api (no-op until a DSN is set)
 - [x] Sentry projects created (`web`, `api`)
 - [ ] Sentry DSNs set (web: Cloudflare Pages; api: when the Worker is deployed)
+- [x] Open tabs pick up new deploys: `/version.json` check when the tab comes back; unknown companions shown as the closest known one (2026-12-13)
 - [x] Design tokens (palette, fonts) in the Tailwind theme
 - [x] i18next setup: all interface text in `locales/en`; `Intl` date formatting (`packages/shared/src/dates.ts`, `useDateFormat()` in web) for flexible-precision memorial dates, lifespans, and timestamps
 - [x] shadcn/ui-style components (Button, Dialog/bottom sheet, Tooltip, Toaster) + Motion + Lucide + Sonner, restyled to the cozy look (DESIGN §7.0); `/dev/ui` preview; React Router with a not-found page
