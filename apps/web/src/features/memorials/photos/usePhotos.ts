@@ -21,8 +21,8 @@ export function useUploadPhoto(memorialId: string) {
   return useMutation({
     mutationFn: async ({ file, caption }: { file: File; caption: string | null }) => {
       if (!services) throw new Error('Unavailable');
-      const image = await resizePhoto(file);
-      await services.photos.upload(memorialId, image, caption);
+      const { image, thumb } = await resizePhoto(file);
+      await services.photos.upload(memorialId, image, caption, thumb);
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey: key(memorialId) }),
   });

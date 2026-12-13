@@ -455,6 +455,9 @@ async function installSupabaseMock(page: Page): Promise<SupabaseMock> {
       return route.fulfill({ status: 204, body: '' });
     }
     if (method === 'GET' && id) {
+      const photo = mock.photos.find((item) => item.id === id);
+      if (url.searchParams.get('size') === 'thumb' && photo?.status !== 'visible' && !signedIn)
+        return route.fulfill({ status: 404, body: '' });
       return route.fulfill({ status: 200, contentType: 'image/png', body: TINY_PNG });
     }
     return route.fulfill({ status: 404, body: '' });

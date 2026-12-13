@@ -4,6 +4,7 @@ import {
   isUuid,
   json,
   photoKey,
+  thumbKey,
   supabaseRpc,
   type MediaEnv,
 } from '../../media';
@@ -15,7 +16,9 @@ export const onRequestGet: PagesFunction<MediaEnv, 'id'> = async (context) => {
   if (!isUuid(id) || !env.MEDIA) return new Response('Not found', { status: 404 });
   const token = bearerToken(request);
   if (!(await canSeePhoto(env, id, token))) return new Response('Not found', { status: 404 });
-  const object = await env.MEDIA.get(photoKey(id));
+  const small = new URL(request.url).searchParams.get('size') === 'thumb';
+  const object =
+    (small ? await env.MEDIA.get(thumbKey(id)) : null) ?? (await env.MEDIA.get(photoKey(id)));
   if (!object) return new Response('Not found', { status: 404 });
   return new Response(object.body, {
     headers: {
