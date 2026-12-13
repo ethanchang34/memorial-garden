@@ -15,6 +15,18 @@ test.describe('companion', () => {
     await page.getByRole('button', { name: 'Pet the cat' }).click();
     await expect(cat).toHaveAttribute('data-petting', 'true');
     await expect(cat).not.toHaveAttribute('data-petting', /.*/, { timeout: 4000 });
+
+    const earTime = () =>
+      page.evaluate(() => {
+        const ear = document.querySelector('[data-slot="companion"] .garden-cat-ear');
+        const animation = ear?.getAnimations()[0];
+        return animation ? Number(animation.currentTime) : null;
+      });
+    await page.getByRole('button', { name: 'Pet the cat' }).click();
+    await page.waitForTimeout(700);
+    await page.getByRole('button', { name: 'Pet the cat' }).click();
+    await expect.poll(earTime).not.toBeNull();
+    expect(await earTime()).toBeLessThan(500);
   });
 
   test('the companion stirs now and then on its own, but not with reduced motion', async ({

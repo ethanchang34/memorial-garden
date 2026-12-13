@@ -37,6 +37,7 @@ type GardenSceneProps = {
   stonePhoto?: StonePhotoImage | null;
   companion?: CompanionKind;
   petting?: boolean;
+  petCount?: number;
   companionStir?: CompanionStir | null;
   overlays?: readonly SceneOverlay[];
 };
@@ -188,6 +189,7 @@ export function GardenScene({
   stonePhoto = null,
   companion = 'none',
   petting = false,
+  petCount = 0,
   companionStir,
   overlays = [],
 }: GardenSceneProps) {
@@ -345,6 +347,7 @@ export function GardenScene({
             kind={companion}
             spot={companionSpot(view)}
             petting={petting}
+            petCount={petCount}
             stir={companionStir}
             p={p}
             id={id}
