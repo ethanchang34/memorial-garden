@@ -80,6 +80,7 @@ function MemorialView({ memorial }: { memorial: Memorial }) {
   const stonePhotoUrl = usePhotoUrl(stonePhoto, isOwner && memorial.status !== 'published');
   const [viewingStonePhoto, setViewingStonePhoto] = useState(false);
   const [petting, setPetting] = useState(0);
+  const [petCount, setPetCount] = useState(0);
   const companion = memorial.companion;
   const canLight =
     memorial.status === 'published' && session.status !== 'unavailable' && candles.isSuccess;
@@ -163,6 +164,7 @@ function MemorialView({ memorial }: { memorial: Memorial }) {
           companion={companion}
           onPet={() => {
             setPetting((count) => count + 1);
+            setPetCount((count) => count + 1);
             const sound = companionSound(companion);
             if (sound) playSound(sound);
           }}
@@ -276,6 +278,7 @@ function MemorialView({ memorial }: { memorial: Memorial }) {
           wiping={wipeFrom !== null}
           companion={companion}
           petting={petting > 0}
+          petCount={petCount}
           stonePhoto={
             stonePhoto && stonePhotoUrl
               ? { href: stonePhotoUrl, width: stonePhoto.width, height: stonePhoto.height }

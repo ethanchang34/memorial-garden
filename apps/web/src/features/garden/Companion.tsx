@@ -19,6 +19,7 @@ type CompanionProps = {
   kind: Exclude<CompanionKind, 'none'>;
   spot: CompanionSpot;
   petting: boolean;
+  petCount?: number;
   stir?: CompanionStir | null;
   p: GardenPalette;
   id: (key: string) => string;
@@ -99,7 +100,15 @@ function RabbitHabitat({
   );
 }
 
-export function Companion({ kind, spot, petting, stir: forcedStir, p, id }: CompanionProps) {
+export function Companion({
+  kind,
+  spot,
+  petting,
+  petCount = 0,
+  stir: forcedStir,
+  p,
+  id,
+}: CompanionProps) {
   const stir = useCompanionStir(!petting, forcedStir);
   const tone = (hex: string) => sceneLit(hex, p);
   const animal = companionAnimal(kind);
@@ -114,7 +123,7 @@ export function Companion({ kind, spot, petting, stir: forcedStir, p, id }: Comp
       data-petting={petting || undefined}
       data-stir={(!petting && stir) || undefined}
     >
-      <g transform={`translate(${x} ${base})`}>
+      <g key={petCount} transform={`translate(${x} ${base})`}>
         {animal === 'rabbit' ? (
           <RabbitHabitat coat={kind.slice(7) as RabbitCoat} spot={spot} p={p} id={id} />
         ) : animal === 'dog' ? (

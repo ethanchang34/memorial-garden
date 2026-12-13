@@ -90,6 +90,7 @@ Model: [MONETIZATION.md](MONETIZATION.md) (no coins).
 - [x] Companion sounds: meow, corgi bark, a call for each bird; the rabbit stays quiet (2026-12-11)
 - [x] Edit page: companion saves with Save changes; date boxes fit on iPhone; leaving with unsaved changes asks first (2026-12-11)
 - [x] Dog breeds: Corgi becomes Dog, with 13 breeds in the soft bed (2026-12-12)
+- [x] Every tap replays the petting animation and sound (2026-12-12)
 - [ ] More companions, each with its own habitat (a generic pet bed), then coat patterns and richer animations
 - [x] Drafts: `memorials.status = draft` (owner-only), draft caps (built 2026-11)
 - [ ] Share checkout: Stripe Checkout per memorial + verified, idempotent webhook (`memorial_purchases`, `payments.kind = memorial_share`); publish on payment; 14-day refund unpublishes only on request or chargeback
