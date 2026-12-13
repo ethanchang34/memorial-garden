@@ -39,6 +39,36 @@ test.describe('finding a garden', () => {
     await expect(page).toHaveURL(/\/m\/rosa-martinez-2024$/);
   });
 
+  test('results show as you type, without pressing Search', async ({ page, supabase }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Find someone' }).click();
+    let box = page.getByRole('searchbox', { name: 'Search for a garden by name' });
+    await box.pressSequentially('ro', { delay: 40 });
+    await expect(page).toHaveURL(/\/browse\?q=ro$/);
+    box = page.getByRole('searchbox', { name: 'Search for a garden by name' });
+    await expect(box).toBeFocused();
+    await expect(box).toHaveValue('ro');
+    await expect(page.locator('[data-memorial-card]')).toHaveCount(1);
+
+    await box.pressSequentially('sa m', { delay: 40 });
+    await expect(page).toHaveURL(/\/browse\?q=rosa(\+|%20)m$/);
+    await expect(page.getByRole('heading', { name: 'Gardens matching “rosa m”' })).toBeVisible();
+    await expect(box).toBeFocused();
+    await expect(box).toHaveValue('rosa m');
+
+    const before = supabase.calls.filter((c) => c.path === '/rest/v1/rpc/search_memorials').length;
+    await box.fill('joe');
+    await expect(page.locator('[data-memorial-card]')).toContainText('Joe Grey');
+    const searches = supabase.calls.filter((c) => c.path === '/rest/v1/rpc/search_memorials');
+    expect(searches.length - before).toBe(1);
+
+    await box.fill('');
+    await expect(page).toHaveURL(/\/browse$/);
+    await expect(page.locator('[data-memorial-card]')).toHaveCount(0);
+    await page.goBack();
+    await expect(page).toHaveURL('/');
+  });
+
   test('explains short searches and empty results, and never shows drafts', async ({ page }) => {
     await page.goto('/browse?q=r');
     await expect(page.getByText('Type at least 2 letters of their name.')).toBeVisible();
