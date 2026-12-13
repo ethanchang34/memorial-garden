@@ -47,13 +47,20 @@ export function createSupabasePhotos(
       return (data as PhotoRow[]).map(toPhoto);
     },
 
-    async upload(memorialId, image, caption) {
+    async upload(memorialId, image, caption, thumb) {
       const query = new URLSearchParams({ memorial: memorialId });
       if (caption) query.set('caption', caption);
+      let body: Blob | FormData = image;
+      const headers: Record<string, string> = { authorization: `Bearer ${await token()}` };
+      if (thumb) {
+        body = new FormData();
+        body.append('photo', image, 'photo.jpg');
+        body.append('thumb', thumb, 'thumb.jpg');
+      } else headers['content-type'] = 'image/jpeg';
       const response = await fetcher(`/api/photos?${query.toString()}`, {
         method: 'POST',
-        headers: { authorization: `Bearer ${await token()}`, 'content-type': 'image/jpeg' },
-        body: image,
+        headers,
+        body,
       });
       if (!response.ok) {
         const body = (await response.json().catch(() => ({}))) as { error?: string };
@@ -72,6 +79,10 @@ export function createSupabasePhotos(
     async setHidden(photoId, hidden) {
       const { error } = await client.rpc('set_photo_hidden', { photo: photoId, hidden });
       if (error) throw new PhotoError('unknown');
+    },
+
+    thumbUrl(photoId) {
+      return `/api/photos/${photoId}?size=thumb`;
     },
 
     async imageUrl(photoId, privateCopy) {

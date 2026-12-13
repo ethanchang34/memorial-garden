@@ -1,5 +1,15 @@
 import { describe, expect, it, vi } from 'vitest';
-import { bearerToken, canSeePhoto, isUuid, jpegSize, photoKey, stripJpegMetadata } from './media';
+import {
+  bearerToken,
+  canSeePhoto,
+  cleanThumb,
+  isUuid,
+  jpegSize,
+  photoKey,
+  stripJpegMetadata,
+  thumbKey,
+  thumbKeyFor,
+} from './media';
 
 const segment = (marker: number, payload: number[]) => [
   0xff,
@@ -79,6 +89,64 @@ describe('helpers', () => {
     });
     fetcher.mockResolvedValue(new Response('[]'));
     expect(await canSeePhoto(env, id, null, fetcher)).toBe(false);
+  });
+});
+
+describe('photo previews', () => {
+  it('keeps each preview next to its photo', () => {
+    const id = '00000000-0000-0000-0000-0000000000a1';
+    expect(thumbKey(id)).toBe(`photos/${id}.thumb.jpg`);
+    expect(thumbKeyFor(`photos/${id}.jpg`)).toBe(`photos/${id}.thumb.jpg`);
+    expect(thumbKeyFor(`memos/${id}.webm`)).toBeNull();
+    expect(thumbKeyFor(`photos/${id}.thumb.jpg`)).toBeNull();
+  });
+
+  it('accepts only a small, clean JPEG preview', () => {
+    const jpeg = (w: number, h: number, extra = 0) =>
+      new Uint8Array([
+        0xff,
+        0xd8,
+        0xff,
+        0xe1,
+        0x00,
+        0x06,
+        0x45,
+        0x78,
+        0x69,
+        0x66,
+        0xff,
+        0xc0,
+        0x00,
+        0x0b,
+        0x08,
+        h >> 8,
+        h & 255,
+        w >> 8,
+        w & 255,
+        0x01,
+        0x01,
+        0x11,
+        0x00,
+        0xff,
+        0xda,
+        0x00,
+        0x08,
+        0x01,
+        0x01,
+        0x00,
+        0x00,
+        0x3f,
+        0x00,
+        ...new Array(extra).fill(0),
+        0xff,
+        0xd9,
+      ]);
+    const small = cleanThumb(jpeg(240, 180));
+    expect(small).not.toBeNull();
+    expect(Array.from(small!).includes(0xe1)).toBe(false);
+    expect(cleanThumb(jpeg(800, 600))).toBeNull();
+    expect(cleanThumb(jpeg(240, 180, 70 * 1024))).toBeNull();
+    expect(cleanThumb(new Uint8Array([1, 2, 3]))).toBeNull();
   });
 });
 

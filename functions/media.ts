@@ -5,6 +5,8 @@ export type MediaEnv = {
 };
 
 export const PHOTO_MAX_BYTES = 3 * 1024 * 1024;
+export const THUMB_MAX_BYTES = 64 * 1024;
+export const THUMB_MAX_SIDE = 320;
 export const MEMO_MAX_BYTES = 2 * 1024 * 1024;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
@@ -14,6 +16,23 @@ export function isUuid(value: unknown): value is string {
 
 export function photoKey(id: string): string {
   return `photos/${id}.jpg`;
+}
+
+export function thumbKey(id: string): string {
+  return `photos/${id}.thumb.jpg`;
+}
+
+export function thumbKeyFor(key: string): string | null {
+  const match = /^photos\/([0-9a-f-]{36})\.jpg$/.exec(key);
+  return match ? thumbKey(match[1]!) : null;
+}
+
+export function cleanThumb(bytes: Uint8Array): Uint8Array | null {
+  if (bytes.length === 0 || bytes.length > THUMB_MAX_BYTES) return null;
+  const clean = stripJpegMetadata(bytes);
+  const size = clean ? jpegSize(clean) : null;
+  if (!clean || !size || size.width > THUMB_MAX_SIDE || size.height > THUMB_MAX_SIDE) return null;
+  return clean;
 }
 
 export function isJpeg(bytes: Uint8Array): boolean {

@@ -82,6 +82,42 @@ test.describe('finding a garden', () => {
     await expect(card.locator('[data-stone-thumb-carving="lotus"]')).toHaveCount(1);
   });
 
+  test('search results show the garden\u2019s photo, or its stone when there is none', async ({
+    page,
+    supabase,
+  }) => {
+    const photoId = '00000000-0000-4000-8000-0000000000f1';
+    supabase.photos.push({
+      id: photoId,
+      memorial_id: supabase.memorials[0]!.id,
+      caption: null,
+      width: 4,
+      height: 3,
+      status: 'visible',
+      created_at: '2026-11-01T12:00:00Z',
+    });
+    supabase.memorials[0]!.stone_photo_id = photoId;
+    supabase.memorials.push(
+      memorialRow({
+        slug: 'rosa-grey-2010',
+        full_name: 'Rosa Grey',
+        died_date: '2010-01-01',
+        stone_photo_id: '00000000-0000-4000-8000-0000000000f2',
+      }),
+    );
+    await page.goto('/browse?q=rosa');
+    const withPhoto = page.locator('[data-memorial-card]').filter({ hasText: 'Rosa Martínez' });
+    const photo = withPhoto.locator(`[data-card-photo="${photoId}"]`);
+    await expect(photo).toBeVisible();
+    await expect(photo).toHaveAttribute('src', `/api/photos/${photoId}?size=thumb`);
+    await expect(photo).toHaveJSProperty('complete', true);
+    await expect(withPhoto.locator('[data-stone-thumb]')).toHaveCount(0);
+
+    const hidden = page.locator('[data-memorial-card]').filter({ hasText: 'Rosa Grey' });
+    await expect(hidden.locator('[data-stone-thumb="arch"]')).toBeVisible();
+    await expect(hidden.locator('[data-card-photo]')).toHaveCount(0);
+  });
+
   test('explains short searches and empty results, and never shows drafts', async ({ page }) => {
     await page.goto('/browse?q=r');
     await expect(page.getByText('Type at least 2 letters of their name.')).toBeVisible();

@@ -1,6 +1,8 @@
 export const PHOTO_CAPTION_MAX = 200;
 export const PHOTO_MAX_SIDE = 2048;
 export const PHOTO_QUALITY = 0.85;
+export const THUMB_SIDE = 240;
+export const THUMB_QUALITY = 0.78;
 
 export type Photo = {
   id: string;
@@ -55,7 +57,13 @@ export function photoCaption(raw: string): string | null {
 
 export interface PhotoRepository {
   list(memorialId: string): Promise<Photo[]>;
-  upload(memorialId: string, image: Blob, caption: string | null): Promise<void>;
+  upload(
+    memorialId: string,
+    image: Blob,
+    caption: string | null,
+    thumb?: Blob | null,
+  ): Promise<void>;
+  thumbUrl(photoId: string): string;
   remove(photoId: string): Promise<void>;
   setHidden(photoId: string, hidden: boolean): Promise<void>;
   imageUrl(photoId: string, privateCopy: boolean): Promise<string>;
