@@ -5,6 +5,7 @@ import { AnyDog } from './Dog';
 import { HayNest, SleepingRabbit } from './Rabbit';
 import { Sparrow } from './Sparrow';
 import { COMPANION_SPOTS, type CompanionSpot } from './companion';
+import { STONE_SHAPES } from './stoneShapes';
 import { useCompanionStir, type CompanionStir } from './useCompanionStir';
 import {
   COMPANION_COLORS as C,
@@ -20,6 +21,7 @@ type CompanionProps = {
   spot: CompanionSpot;
   petting: boolean;
   petCount?: number;
+  stoneTop?: number;
   stir?: CompanionStir | null;
   p: GardenPalette;
   id: (key: string) => string;
@@ -105,6 +107,7 @@ export function Companion({
   spot,
   petting,
   petCount = 0,
+  stoneTop = STONE_SHAPES.arch.top,
   stir: forcedStir,
   p,
   id,
@@ -113,7 +116,8 @@ export function Companion({
   const tone = (hex: string) => sceneLit(hex, p);
   const animal = companionAnimal(kind);
   const catCoat = (animal === 'cat' ? kind.slice(4) : 'calico') as CatCoat;
-  const { x, base } = COMPANION_SPOTS[spot];
+  const { x, base: spotBase } = COMPANION_SPOTS[spot];
+  const base = spot === 'stone' ? spotBase + stoneTop - STONE_SHAPES.arch.top : spotBase;
   return (
     <g
       aria-hidden="true"

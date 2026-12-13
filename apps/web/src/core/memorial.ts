@@ -36,6 +36,45 @@ const FALLBACK_BY_PREFIX: Record<string, Companion> = {
   rabbit: 'rabbit_brown',
 };
 
+export const STONE_SHAPE_IDS = [
+  'arch',
+  'slab',
+  'tablet',
+  'serpentine',
+  'gothic',
+  'cross',
+  'celtic',
+  'pillar',
+  'stele',
+] as const;
+export type StoneShape = (typeof STONE_SHAPE_IDS)[number];
+
+export const STONE_CARVINGS = [
+  'wreath',
+  'none',
+  'cross',
+  'star_of_david',
+  'crescent',
+  'lotus',
+  'dharma_wheel',
+  'om',
+] as const;
+export type StoneCarving = (typeof STONE_CARVINGS)[number];
+
+export function knownStoneShape(value: string): StoneShape {
+  return (STONE_SHAPE_IDS as readonly string[]).includes(value) ? (value as StoneShape) : 'arch';
+}
+
+export function knownStoneCarving(value: string): StoneCarving {
+  return (STONE_CARVINGS as readonly string[]).includes(value) ? (value as StoneCarving) : 'wreath';
+}
+
+export type MemorialLook = {
+  companion?: Companion;
+  stoneShape?: StoneShape;
+  stoneCarving?: StoneCarving;
+};
+
 export function knownCompanion(value: string): Companion {
   if ((COMPANIONS as readonly string[]).includes(value)) return value as Companion;
   return FALLBACK_BY_PREFIX[value.split('_')[0] ?? ''] ?? 'none';
@@ -60,6 +99,8 @@ export type Memorial = {
   status: MemorialStatus;
   stonePhotoId: string | null;
   companion: Companion;
+  stoneShape: StoneShape;
+  stoneCarving: StoneCarving;
 };
 
 export type MemorialErrorCode = 'draft_limit' | 'sharing_closed' | 'not_a_draft' | 'unknown';
@@ -72,7 +113,7 @@ export class MemorialError extends Error {
 
 export interface MemorialRepository {
   create(ownerId: string, input: MemorialInput): Promise<Memorial>;
-  update(id: string, input: MemorialInput, companion?: Companion): Promise<Memorial>;
+  update(id: string, input: MemorialInput, look?: MemorialLook): Promise<Memorial>;
   updateLifeStory(id: string, story: string | null): Promise<Memorial>;
   getBySlug(slug: string): Promise<Memorial | null>;
   listMine(ownerId: string): Promise<Memorial[]>;

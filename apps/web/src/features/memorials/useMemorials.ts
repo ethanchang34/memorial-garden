@@ -1,5 +1,5 @@
 import type { MemorialInput } from '@memorial-garden/shared';
-import type { Companion, Memorial } from '@/core/memorial';
+import type { Memorial, MemorialLook } from '@/core/memorial';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useServices } from '@/app/services';
 import { useSession } from '@/features/auth/session';
@@ -86,14 +86,14 @@ export function useUpdateMemorial(slug: string) {
     mutationFn: ({
       id,
       input,
-      companion,
+      look,
     }: {
       id: string;
       input: MemorialInput;
-      companion?: Companion;
+      look?: MemorialLook;
     }) => {
       if (!services) throw new Error('Unavailable');
-      return services.memorials.update(id, input, companion);
+      return services.memorials.update(id, input, look);
     },
     onSuccess: (memorial: Memorial) =>
       Promise.all([

@@ -69,6 +69,19 @@ test.describe('finding a garden', () => {
     await expect(page).toHaveURL('/');
   });
 
+  test('search results show a small drawing of each garden\u2019s stone', async ({
+    page,
+    supabase,
+  }) => {
+    supabase.memorials[1]!.stone_shape = 'stele';
+    supabase.memorials[1]!.stone_carving = 'lotus';
+    await page.goto('/browse?q=joe');
+    const card = page.locator('[data-memorial-card]');
+    await expect(card).toContainText('Joe Grey');
+    await expect(card.locator('[data-stone-thumb="stele"]')).toHaveCount(1);
+    await expect(card.locator('[data-stone-thumb-carving="lotus"]')).toHaveCount(1);
+  });
+
   test('explains short searches and empty results, and never shows drafts', async ({ page }) => {
     await page.goto('/browse?q=r');
     await expect(page.getByText('Type at least 2 letters of their name.')).toBeVisible();

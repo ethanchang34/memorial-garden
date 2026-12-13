@@ -277,6 +277,8 @@ function MemorialView({ memorial }: { memorial: Memorial }) {
           grime={wipeFrom ?? grime}
           wiping={wipeFrom !== null}
           companion={companion}
+          stoneShape={memorial.stoneShape}
+          stoneCarving={memorial.stoneCarving}
           petting={petting > 0}
           petCount={petCount}
           stonePhoto={

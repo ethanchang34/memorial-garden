@@ -69,6 +69,8 @@ export type MemorialRow = {
     | 'rabbit_black'
     | 'rabbit_dutch'
     | 'none';
+  stone_shape: string;
+  stone_carving: string;
 };
 
 export type FlowerCreditRow = {
@@ -139,6 +141,8 @@ export function memorialRow(
     status: 'published',
     stone_photo_id: null,
     companion: 'cat_calico',
+    stone_shape: 'arch',
+    stone_carving: 'wreath',
     ...overrides,
   };
 }

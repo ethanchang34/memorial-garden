@@ -120,6 +120,35 @@ test.describe('companion', () => {
     await expect(dog).toHaveAttribute('data-petting', 'true');
   });
 
+  test('the owner picks a stone shape and carving, saved with the form', async ({
+    page,
+    supabase,
+  }) => {
+    supabase.memorials[0]!.owner_id = TEST_USER_ID;
+    await supabase.signIn();
+    await page.goto(`/m/${SLUG}/edit`);
+    const picker = page.locator('[data-stone-picker]');
+    await expect(picker.getByRole('radio', { name: 'Arch' })).toBeChecked();
+    await expect(picker.locator('[data-carving-picker]').getByRole('radio')).toHaveCount(8);
+    await picker.getByText('Pillar', { exact: true }).click();
+    await picker.getByText('Lotus', { exact: true }).click();
+    await expectResponsiveLayout(page);
+    await page.getByRole('button', { name: 'Save changes' }).click();
+    await expect(page.getByText('Changes saved.')).toBeVisible();
+    expect(supabase.memorials[0]!.stone_shape).toBe('pillar');
+    expect(supabase.memorials[0]!.stone_carving).toBe('lotus');
+    await expect(page.locator('[data-stone-face="pillar"]')).toHaveCount(1);
+    await expect(page.locator('[data-carving="lotus"]')).toHaveCount(1);
+
+    await page.goto(`/m/${SLUG}/edit`);
+    await picker.getByText('Celtic cross', { exact: true }).click();
+    await expect(picker.locator('[data-carving-picker]')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Save changes' }).click();
+    await expect(page.getByText('Changes saved.')).toBeVisible();
+    await expect(page.locator('[data-stone-face="celtic"]')).toHaveCount(1);
+    await expect(page.locator('[data-carving]')).toHaveCount(0);
+  });
+
   test('the owner can pick a coat or kind for each animal', async ({ page, supabase }) => {
     supabase.memorials[0]!.owner_id = TEST_USER_ID;
     await supabase.signIn();

@@ -77,6 +77,8 @@ export type Database = {
             | 'rabbit_black'
             | 'rabbit_dutch'
             | 'none';
+          stone_shape: string;
+          stone_carving: string;
         };
         Insert: {
           owner_id: string;
@@ -125,6 +127,8 @@ export type Database = {
             | 'rabbit_black'
             | 'rabbit_dutch'
             | 'none';
+          stone_shape?: string;
+          stone_carving?: string;
         };
         Relationships: [];
       };
