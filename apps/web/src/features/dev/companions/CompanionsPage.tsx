@@ -1,6 +1,7 @@
 import { useSearchParams } from 'react-router';
 import { COMPANIONS, type Companion } from '@/core/memorial';
 import { GardenScene } from '@/features/garden/GardenScene';
+import { STONE_SHAPE_LIST, type StoneShape } from '@/features/garden/stoneShapes';
 
 const FLOWERS = Array.from(
   { length: 15 },
@@ -33,6 +34,9 @@ export function CompanionsPage() {
         companion={companionParam(params.get('companion'))}
         petting={params.get('petting') === '1'}
         companionStir={stirParam(params.get('stir'))}
+        stoneShape={
+          STONE_SHAPE_LIST.find((shape) => shape === params.get('stone')) ?? ('arch' as StoneShape)
+        }
       />
     </div>
   );

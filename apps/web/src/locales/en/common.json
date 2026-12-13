@@ -442,7 +442,30 @@
       "about": "Wipe away the moss and dust so {{name}}’s name stays clear. Anyone can clean it once a day.",
       "cleanedToday": "You cleaned the stone today",
       "dailyLimit": "You’ve already cleaned this stone today. Come back tomorrow.",
-      "failed": "The stone wasn’t cleaned. Please try again."
+      "failed": "The stone wasn’t cleaned. Please try again.",
+      "heading": "Stone",
+      "carvingHeading": "Carving",
+      "shapes": {
+        "arch": "Arch",
+        "slab": "Slab",
+        "tablet": "Tablet",
+        "serpentine": "Serpentine",
+        "gothic": "Gothic",
+        "cross": "Cross",
+        "celtic": "Celtic cross",
+        "pillar": "Pillar",
+        "stele": "Stele"
+      },
+      "carvings": {
+        "wreath": "Wreath",
+        "none": "None",
+        "cross": "Cross",
+        "star_of_david": "Star of David",
+        "crescent": "Crescent",
+        "lotus": "Lotus",
+        "dharma_wheel": "Dharma wheel",
+        "om": "Om"
+      }
     },
     "objects": {
       "toolbar": "Memories",

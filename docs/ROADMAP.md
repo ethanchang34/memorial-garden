@@ -34,7 +34,8 @@ Each milestone is shippable on its own. Check items off as you go.
 - [x] Create-memorial form (name, dates with precision, epitaph), memorial page `/m/:slug`, Your gardens `/memorials`
 - [ ] `stone_styles`, `memorial_photos`, `timeline_events`; `tradition` on memorials
 - [ ] Create-memorial wizard (incl. optional tradition, flexible-precision dates, duplicate-match warning with `pg_trgm`); memorial page = one garden scene with one gravestone
-- [ ] Free classic stone style + slot template (the classic carved-arch headstone with a carved wreath is drawn, 2026-12-03; the style table and slot template are still to do)
+- [x] Stone shapes and carvings, chosen on the Edit page (9 shapes, 8 carvings, 2026-12-13; shown in search results)
+- [ ] Slot template for decorations per stone shape
 - [x] R2 photo upload (owner only) through Pages Functions with the `MEDIA` binding: resized to 2048 px in the browser, location data stripped on the server, captions, hide and delete (2026-12-08)
 - [ ] Serve public photos from a Cloudflare-proxied `media.` custom domain once the domain exists (needed for the CSAM Scanning Tool)
 - [x] "Place by the stone" (built 2026-12-09: owner only, one at a time, rippled-edge print leaning on the stone): open a photo from the Photos string and choose to place it at the grave; it appears in the garden as a small framed photo card standing on the ground, leaning against the headstone. Design the card art, its slot (clear of the vase, candles and incense), how many can be placed, and removing it

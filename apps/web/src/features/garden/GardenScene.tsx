@@ -6,6 +6,7 @@ import { CandleCluster } from './CandleCluster';
 import { FlowerVases } from './FlowerVases';
 import { IncenseBurner } from './IncenseBurner';
 import { Headstone } from './Headstone';
+import { STONE_SHAPES, type StoneCarving, type StoneShape } from './stoneShapes';
 import type { Companion as CompanionKind } from '@/core/memorial';
 import { Companion } from './Companion';
 import type { CompanionStir } from './useCompanionStir';
@@ -39,6 +40,8 @@ type GardenSceneProps = {
   petting?: boolean;
   petCount?: number;
   companionStir?: CompanionStir | null;
+  stoneShape?: StoneShape;
+  stoneCarving?: StoneCarving;
   overlays?: readonly SceneOverlay[];
 };
 
@@ -191,6 +194,8 @@ export function GardenScene({
   petting = false,
   petCount = 0,
   companionStir,
+  stoneShape = 'arch',
+  stoneCarving = 'wreath',
   overlays = [],
 }: GardenSceneProps) {
   const [loadedAt] = useState(() => now ?? new Date());
@@ -324,6 +329,8 @@ export function GardenScene({
             seed={seed}
             wiping={wiping}
             catching={stoneCatching}
+            shape={stoneShape}
+            carving={stoneCarving}
             p={p}
             id={id}
           />
@@ -349,6 +356,7 @@ export function GardenScene({
             petting={petting}
             petCount={petCount}
             stir={companionStir}
+            stoneTop={STONE_SHAPES[stoneShape].top}
             p={p}
             id={id}
           />

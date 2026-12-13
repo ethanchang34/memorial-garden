@@ -13,12 +13,13 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
-import type { Companion, Memorial } from '@/core/memorial';
+import type { Companion, Memorial, StoneCarving, StoneShape } from '@/core/memorial';
 import { useSession } from '@/features/auth/session';
 import { SignInPrompt } from '@/features/auth/SignInPrompt';
 import { NotFoundPage } from '@/features/not-found/NotFoundPage';
 import { MemorialForm } from './MemorialForm';
 import { CompanionPicker } from './companion/CompanionPicker';
+import { StonePicker } from './stone/StonePicker';
 import { useDeleteDraft, useMemorial, useUpdateMemorial } from './useMemorials';
 
 export function EditMemorialPage() {
@@ -55,9 +56,15 @@ function EditForm({ memorial }: { memorial: Memorial }) {
   const navigate = useNavigate();
   const update = useUpdateMemorial(memorial.slug);
   const [companion, setCompanion] = useState<Companion>(memorial.companion);
+  const [stoneShape, setStoneShape] = useState<StoneShape>(memorial.stoneShape);
+  const [stoneCarving, setStoneCarving] = useState<StoneCarving>(memorial.stoneCarving);
   const [formDirty, setFormDirty] = useState(false);
   const leaving = useRef(false);
-  const dirty = formDirty || companion !== memorial.companion;
+  const dirty =
+    formDirty ||
+    companion !== memorial.companion ||
+    stoneShape !== memorial.stoneShape ||
+    stoneCarving !== memorial.stoneCarving;
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) =>
       dirty && !leaving.current && currentLocation.pathname !== nextLocation.pathname,
@@ -90,7 +97,11 @@ function EditForm({ memorial }: { memorial: Memorial }) {
             {
               id: memorial.id,
               input,
-              companion: companion === memorial.companion ? undefined : companion,
+              look: {
+                ...(companion === memorial.companion ? {} : { companion }),
+                ...(stoneShape === memorial.stoneShape ? {} : { stoneShape }),
+                ...(stoneCarving === memorial.stoneCarving ? {} : { stoneCarving }),
+              },
             },
             {
               onSuccess: (saved) => {
@@ -115,6 +126,13 @@ function EditForm({ memorial }: { memorial: Memorial }) {
           </Button>
         }
       >
+        <StonePicker
+          shape={stoneShape}
+          carving={stoneCarving}
+          onShapeChange={setStoneShape}
+          onCarvingChange={setStoneCarving}
+          disabled={update.isPending}
+        />
         <CompanionPicker value={companion} onChange={setCompanion} disabled={update.isPending} />
       </MemorialForm>
       <Dialog

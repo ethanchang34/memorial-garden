@@ -2,6 +2,12 @@ import { useId } from 'react';
 import { mixHex } from '@/core/timeOfDay';
 import { Headstone } from '@/features/garden/Headstone';
 import { ORCHARD } from '@/features/garden/palette';
+import {
+  STONE_CARVINGS,
+  STONE_SHAPE_LIST,
+  type StoneCarving,
+  type StoneShape,
+} from '@/features/garden/stoneShapes';
 
 const LEVELS = [0, 0.35, 0.95] as const;
 
@@ -12,7 +18,19 @@ const SAMPLE_NAMES = [
   'Bartholomew Alexander Wolfgang Montgomery-Fitzgerald Underwood',
 ];
 
-function Preview({ name, dates, level }: { name: string; dates: string; level: number }) {
+function Preview({
+  name,
+  dates,
+  level,
+  shape = 'arch',
+  carving = 'wreath',
+}: {
+  name: string;
+  dates: string;
+  level: number;
+  shape?: StoneShape;
+  carving?: StoneCarving;
+}) {
   const raw = useId().replace(/:/g, '');
   const id = (key: string) => `${raw}-${key}`;
   const p = ORCHARD.golden;
@@ -38,6 +56,8 @@ function Preview({ name, dates, level }: { name: string; dates: string; level: n
         seed={name}
         wiping={false}
         catching={false}
+        shape={shape}
+        carving={carving}
         p={p}
         id={id}
       />
@@ -56,6 +76,28 @@ export function StonesPage() {
           golden hour.
         </p>
       </header>
+      <section className="flex flex-col gap-3" data-stone-preview="shapes">
+        <h2 className="text-2xl">Shapes</h2>
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+          {STONE_SHAPE_LIST.map((shape) => (
+            <figure key={shape} className="m-0" data-stone-shape={shape}>
+              <Preview name="Rosa Martínez" dates="1932 – 2024" level={0.15} shape={shape} />
+              <figcaption className="text-sm">{shape}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
+      <section className="flex flex-col gap-3" data-stone-preview="carvings">
+        <h2 className="text-2xl">Carvings</h2>
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+          {STONE_CARVINGS.map((carving) => (
+            <figure key={carving} className="m-0" data-stone-carving={carving}>
+              <Preview name="Rosa Martínez" dates="1932 – 2024" level={0} carving={carving} />
+              <figcaption className="text-sm">{carving}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
       <section className="flex flex-col gap-3" data-stone-preview="moss">
         <h2 className="text-2xl">Moss: clean, a little, very</h2>
         <div className="grid grid-cols-3 gap-4">
