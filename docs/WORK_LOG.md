@@ -310,6 +310,7 @@ Test on https://memorial-garden-2ub.pages.dev whenever it suits you; building ca
 #### 7. Optional, on your laptop
 
 - [ ] Report a garden and a name: from a second account open someone's garden, choose Report this garden, pick "Fake, a joke…" and send. Open a note, choose Report, pick The name "…", and send. In Reports (your account), take the garden down with a reason and reset the name; the owner's garden then shows the taken-down notice and the writer's notes say "Member".
+- [ ] Updates in open tabs: leave the site open on your phone, wait for the next deploy, then switch back to the tab; it reloads by itself and shows the latest version.
 - [ ] Search as you type: on the home page tap Find someone and type a few letters of a garden's name without pressing Search; the results page opens and narrows as you keep typing.
 - [ ] Dog breeds: on your garden's Edit page choose Dog, then a few breeds (try Husky, Dachshund, Pug), save, and tap the dog in the garden; it barks, wags and lifts its ears. Check on your phone that it sits on the stone.
 - [ ] Notes filter: on a garden where you and someone else both left notes, open Notes and tap Yours; only your notes stay. Tap Everyone to see all again. On a garden where every note is yours, there is no filter.
