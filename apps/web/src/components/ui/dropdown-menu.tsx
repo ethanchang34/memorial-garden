@@ -20,7 +20,7 @@ export function DropdownMenuContent({
         align={align}
         collisionPadding={collisionPadding}
         className={cn(
-          'border-border bg-popover text-popover-foreground shadow-lift data-[state=open]:animate-tooltip-in z-50 max-w-(--radix-dropdown-menu-content-available-width) min-w-[min(14rem,var(--radix-dropdown-menu-content-available-width))] rounded-lg border p-1.5',
+          'border-border bg-popover text-popover-foreground shadow-lift data-[state=open]:animate-popover-in data-[state=closed]:animate-popover-out z-50 max-w-(--radix-dropdown-menu-content-available-width) min-w-[min(14rem,var(--radix-dropdown-menu-content-available-width))] origin-(--radix-dropdown-menu-content-transform-origin) rounded-lg border p-1.5',
           className,
         )}
         {...props}
