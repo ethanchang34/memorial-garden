@@ -154,26 +154,26 @@ Not started. Each needs research first, then an owner decision on whether it hel
 ### UI transitions (from a TikTok list; "similar to asking for Apple style")
 
 - [ ] Number pop-in (check whether the site shows numbers this would suit)
-- [ ] Text state swaps (soft blur)
-- [ ] Petals drifting up on share (owner pick instead of confetti, which felt too celebratory for a memorial)
-- [ ] "Gooey plus" reveal (meaning to be confirmed)
-- [ ] Icon swap
-- [ ] Error state shake (invalid email, invalid form fields)
-- [ ] Input clear with dissolve
+- [x] Text state swaps (soft blur): Copy link → Copied (2026-12-14)
+- [x] Petals drifting up on share (owner pick instead of confetti, which felt too celebratory for a memorial): on Copy link, and along the whole bottom of the window when a draft is first shared (2026-12-14)
+- [ ] "Gooey plus" reveal: a + that splits into a fan of actions. Possible use: one + on the garden that splits into Write a note, Record a memo and Add a photo (proposed 2026-12-14, waiting on the owner)
+- [x] Icon swap: the music button between on and off, and the search clear × appearing (2026-12-14)
+- [x] Error state shake (invalid email, invalid form fields): every invalid input and text box, and form messages fade in (2026-12-14)
+- [x] Input clear with dissolve: the search box's own 44px × clear button (2026-12-14)
 - [ ] Skeleton loader and reveal
-- [ ] Text reveal
+- [x] Text reveal: the home page hero and the top of each garden (2026-12-14)
 - [ ] Shimmer text
-- [ ] Dropdown menu morph
+- [x] Dropdown menu morph: the music and account menus (every menu built on `DropdownMenuContent`) grow out of their button as a pill, and rows arrive 30 ms apart (2026-12-14). The Contact page topic picker stays the browser's own dropdown, which phones show as their built-in picker
 - [ ] Toast open and close
-- [ ] Like button (the Favorite button)
+- [x] Like button (the Favorite button): the heart fills with a small pop (2026-12-14)
 - [ ] "Learn more" hover
 - [ ] Checkbox check
 
 ### Motion rules (apply to the whole site, owner decision)
 
-- [ ] Ease-out for entrances, 250 ms
-- [ ] Dropdowns at 150–250 ms
-- [ ] Stagger list rows by 30 ms
+- [x] Ease-out for entrances, 250 ms (lists and garden page 2026-12-14; dialogs still open in 320–360 ms, owner to decide)
+- [x] Dropdowns at 150–250 ms (menus 200 ms before 2026-12-14; the morph runs 280 ms so it can be seen, close 180 ms)
+- [x] Stagger list rows by 30 ms (search results, My gardens, menu rows, 2026-12-14)
 - [x] Scale to 0.97 on press (2026-12-13)
 - [ ] Stretch moving knobs 12%
 - [ ] Stagger details as they settle
@@ -188,7 +188,7 @@ Not started. Each needs research first, then an owner decision on whether it hel
 - [ ] Exits 20% shorter than entrances (done for menus and tooltips; dialogs and sheets still close instantly: animating them out made the next tap or Escape get swallowed in tests, most likely because a closing dialog keeps catching input until its animation ends; needs a fix that releases input first)
 - [ ] Overlap old and new states
 - [ ] Use masks for reveals and color changes
-- [ ] Crossfade icons with scale and blur
+- [x] Crossfade icons with scale and blur (music button, 2026-12-14)
 - [ ] Rubber band past drag boundaries
 - [ ] Reuse the same layout id across a shared object
 

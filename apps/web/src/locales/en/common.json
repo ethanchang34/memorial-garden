@@ -656,6 +656,7 @@
     "findPlaceholder": "Their name",
     "findLabel": "Search for a garden by name",
     "findSubmit": "Search",
+    "findClear": "Clear search",
     "howHeading": "How it works",
     "how": {
       "create": {

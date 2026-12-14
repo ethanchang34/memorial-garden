@@ -38,6 +38,7 @@ export function BrowsePage() {
           <>
             <h2 className="text-xl">{t('browse.resultsFor', { query })}</h2>
             <ul
+              data-reveal-list=""
               className={cn(
                 'flex flex-col gap-3 transition-opacity',
                 results.isPlaceholderData && 'opacity-60',

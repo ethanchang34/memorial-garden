@@ -237,7 +237,7 @@ function MemorialView({ memorial }: { memorial: Memorial }) {
   }
 
   return (
-    <article className="flex flex-col">
+    <article className="flex flex-col" data-reveal="fade">
       {memorial.status === 'draft' && isOwner ? (
         <div
           role="status"
@@ -314,6 +314,7 @@ function MemorialView({ memorial }: { memorial: Memorial }) {
       </figure>
       <header
         data-memorial-heading=""
+        data-text-reveal=""
         className="mx-auto flex w-[min(100%-2rem,48rem)] flex-col items-center gap-2 py-8 text-center"
       >
         <h1 className="max-w-full [overflow-wrap:anywhere]">{memorial.fullName}</h1>
