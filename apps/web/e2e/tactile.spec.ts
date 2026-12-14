@@ -217,11 +217,11 @@ test.describe('tactile feedback', () => {
     await page.goto(`/m/${SLUG}`);
     const share = page.getByRole('button', { name: 'Share' });
     await pressOn(page, share);
-    await expect(share).toHaveCSS('scale', '0.95');
+    await expect(share).toHaveCSS('scale', '0.97');
     await page.mouse.up();
     await expect(page.getByRole('dialog')).toBeVisible();
     await page.keyboard.press('Escape');
-    await expect(share).not.toHaveCSS('scale', '0.95');
+    await expect(share).not.toHaveCSS('scale', '0.97');
   });
 
   test.describe('on the string', () => {

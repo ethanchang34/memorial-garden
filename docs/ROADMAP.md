@@ -144,7 +144,7 @@ Not started. Each needs research first, then an owner decision on whether it hel
 
 - [ ] tasteskill.dev (a GitHub repo): what it is and whether it would improve the site
 - [x] emilkowalski/skills: installed for this project only in `.kiro/skills/` (2026-12-13); next, use it to audit the whole site against the transitions list and motion rules below
-- [ ] Impeccable
+- [ ] Impeccable: owner action item, install it in the Claude session on his personal laptop (from inside the repo clone; don't commit its `.impeccable/`, `PRODUCT.md` or `DESIGN.md`) and bring findings back
 - [ ] Figma MCP
 - [x] Playwright CLI: not needed; the agent already uses Playwright directly for screenshots, review videos and the e2e suite
 - [ ] A "Tools and choices" page explaining the system design: each tool used and why (owner request)
@@ -174,18 +174,18 @@ Not started. Each needs research first, then an owner decision on whether it hel
 - [ ] Ease-out for entrances, 250 ms
 - [ ] Dropdowns at 150–250 ms
 - [ ] Stagger list rows by 30 ms
-- [ ] Scale to 0.97 on press
+- [x] Scale to 0.97 on press (2026-12-13)
 - [ ] Stretch moving knobs 12%
 - [ ] Stagger details as they settle
 - [ ] Arcs for object movement
 - [ ] Pulse to confirm success
 - [ ] Ease-in-out for moves
-- [ ] Start popovers at 0.95 scale
-- [ ] Enter from the trigger, not the center
-- [ ] Exit back to the trigger, not the center
+- [x] Start popovers at 0.95 scale (menus and tooltips, 2026-12-13)
+- [x] Enter from the trigger, not the center (menus and tooltips, 2026-12-13)
+- [x] Exit back to the trigger, not the center (menus and tooltips, 2026-12-13)
 - [ ] No bounce on everyday UI
 - [ ] Don't tween while held
-- [ ] Exits 20% shorter than entrances
+- [ ] Exits 20% shorter than entrances (done for menus and tooltips; dialogs and sheets still close instantly: animating them out made the next tap or Escape get swallowed in tests, most likely because a closing dialog keeps catching input until its animation ends; needs a fix that releases input first)
 - [ ] Overlap old and new states
 - [ ] Use masks for reveals and color changes
 - [ ] Crossfade icons with scale and blur
