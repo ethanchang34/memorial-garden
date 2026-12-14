@@ -136,6 +136,61 @@ Model: [MONETIZATION.md](MONETIZATION.md) (no coins).
 - [ ] Tradition review with people from each tradition (DESIGN §6.12)
 - [ ] Responsive pass on real devices (iOS Safari done by the owner 2026-12-09; Android Chrome left) + all test viewports in DESIGN §7.1
 
+## Ideas to evaluate (owner list, 2026-12-13)
+
+Not started. Each needs research first, then an owner decision on whether it helps the site.
+
+### Tools to look into
+
+- [ ] tasteskill.dev (a GitHub repo): what it is and whether it would improve the site
+- [ ] emilkowalski/skills: what it is and whether it would improve the site
+- [ ] Impeccable
+- [ ] Figma MCP
+- [ ] Playwright CLI, so the agent can inspect, test, fix and keep testing until things are polished
+- [ ] Hyperframes, for making promotional videos for social media
+- [ ] Sellbird or something similar, for selling to businesses: finding businesses, sending emails, and replying to emails automatically
+
+### UI transitions (from a TikTok list; "similar to asking for Apple style")
+
+- [ ] Number pop-in (check whether the site shows numbers this would suit)
+- [ ] Text state swaps (soft blur)
+- [ ] Confetti burst on share
+- [ ] "Gooey plus" reveal (meaning to be confirmed)
+- [ ] Icon swap
+- [ ] Error state shake (invalid email, invalid form fields)
+- [ ] Input clear with dissolve
+- [ ] Skeleton loader and reveal
+- [ ] Text reveal
+- [ ] Shimmer text
+- [ ] Dropdown menu morph
+- [ ] Toast open and close
+- [ ] Like button (the Favorite button)
+- [ ] "Learn more" hover
+- [ ] Checkbox check
+
+### Motion rules
+
+- [ ] Ease-out for entrances, 250 ms
+- [ ] Dropdowns at 150–250 ms
+- [ ] Stagger list rows by 30 ms
+- [ ] Scale to 0.97 on press
+- [ ] Stretch moving knobs 12%
+- [ ] Stagger details as they settle
+- [ ] Arcs for object movement
+- [ ] Pulse to confirm success
+- [ ] Ease-in-out for moves
+- [ ] Start popovers at 0.95 scale
+- [ ] Enter from the trigger, not the center
+- [ ] Exit back to the trigger, not the center
+- [ ] No bounce on everyday UI
+- [ ] Don't tween while held
+- [ ] Exits 20% shorter than entrances
+- [ ] Overlap old and new states
+- [ ] Use masks for reveals and color changes
+- [ ] Crossfade icons with scale and blur
+- [ ] Rubber band past drag boundaries
+- [ ] Reuse the same layout id across a shared object
+
 ## Later
 
 - Family caretakers + invite links + automatic owner handoff (DESIGN §6.13)
