@@ -143,18 +143,19 @@ Not started. Each needs research first, then an owner decision on whether it hel
 ### Tools to look into
 
 - [ ] tasteskill.dev (a GitHub repo): what it is and whether it would improve the site
-- [ ] emilkowalski/skills: what it is and whether it would improve the site
+- [x] emilkowalski/skills: installed for this project only in `.kiro/skills/` (2026-12-13); next, use it to audit the whole site against the transitions list and motion rules below
 - [ ] Impeccable
 - [ ] Figma MCP
-- [ ] Playwright CLI, so the agent can inspect, test, fix and keep testing until things are polished
+- [x] Playwright CLI: not needed; the agent already uses Playwright directly for screenshots, review videos and the e2e suite
+- [ ] A "Tools and choices" page explaining the system design: each tool used and why (owner request)
 - [ ] Hyperframes, for making promotional videos for social media
-- [ ] Sellbird or something similar, for selling to businesses: finding businesses, sending emails, and replying to emails automatically
+- [ ] Sellbird or something similar, for selling to businesses: finding businesses, sending emails, and replying to emails automatically (decide closer to launch: who to sell to, and a separate sending domain)
 
 ### UI transitions (from a TikTok list; "similar to asking for Apple style")
 
 - [ ] Number pop-in (check whether the site shows numbers this would suit)
 - [ ] Text state swaps (soft blur)
-- [ ] Confetti burst on share
+- [ ] Petals drifting up on share (owner pick instead of confetti, which felt too celebratory for a memorial)
 - [ ] "Gooey plus" reveal (meaning to be confirmed)
 - [ ] Icon swap
 - [ ] Error state shake (invalid email, invalid form fields)
@@ -168,7 +169,7 @@ Not started. Each needs research first, then an owner decision on whether it hel
 - [ ] "Learn more" hover
 - [ ] Checkbox check
 
-### Motion rules
+### Motion rules (apply to the whole site, owner decision)
 
 - [ ] Ease-out for entrances, 250 ms
 - [ ] Dropdowns at 150–250 ms
