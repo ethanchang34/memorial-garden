@@ -156,7 +156,7 @@ Not started. Each needs research first, then an owner decision on whether it hel
 - [ ] Number pop-in (check whether the site shows numbers this would suit)
 - [x] Text state swaps (soft blur): Copy link → Copied (2026-12-14)
 - [x] Petals drifting up on share (owner pick instead of confetti, which felt too celebratory for a memorial): on Copy link, and along the whole bottom of the window when a draft is first shared (2026-12-14)
-- [ ] "Gooey plus" reveal: a + that splits into a fan of actions. Possible use: one + on the garden that splits into Write a note, Record a memo and Add a photo (proposed 2026-12-14, waiting on the owner)
+- [ ] "Gooey plus" reveal: a + that splits into a fan of actions. Not doing for now (owner, 2026-12-15): on the music button it would lose the "Music" and "Sound effects" labels, and for notes, memos and photos it would repeat the "add" slot each string already starts with. Revisit if a place with several actions appears.
 - [x] Icon swap: the music button between on and off, and the search clear × appearing (2026-12-14)
 - [x] Error state shake (invalid email, invalid form fields): every invalid input and text box, and form messages fade in (2026-12-14)
 - [x] Input clear with dissolve: the search box's own 44px × clear button (2026-12-14)
@@ -171,7 +171,7 @@ Not started. Each needs research first, then an owner decision on whether it hel
 
 ### Motion rules (apply to the whole site, owner decision)
 
-- [x] Ease-out for entrances, 250 ms (lists and garden page 2026-12-14; dialogs still open in 320–360 ms, owner to decide)
+- [x] Ease-out for entrances, 250 ms (lists and garden page 2026-12-14; dialogs, phone sheets and the life story drawer 2026-12-15, owner decision; they were 320–380 ms)
 - [x] Dropdowns at 150–250 ms (menus 200 ms before 2026-12-14; the morph runs 280 ms so it can be seen, close 180 ms)
 - [x] Stagger list rows by 30 ms (search results, My gardens, menu rows, 2026-12-14)
 - [x] Scale to 0.97 on press (2026-12-13)
