@@ -53,8 +53,8 @@
   --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
 
   --animate-fade-in: fade-in 260ms var(--ease-soft);
-  --animate-dialog-in: dialog-in 320ms var(--ease-soft);
-  --animate-sheet-in: sheet-in 360ms var(--ease-soft);
+  --animate-dialog-in: dialog-in 250ms var(--ease-soft);
+  --animate-sheet-in: sheet-in 250ms var(--ease-soft);
   --animate-tooltip-in: popover-in 160ms var(--ease-soft);
   --animate-tooltip-out: popover-out 128ms var(--ease-soft) both;
   --animate-popover-in: popover-in 200ms var(--ease-soft);
@@ -89,8 +89,8 @@
       transform: translateY(100%);
     }
   }
-  --animate-drawer-left: drawer-left 380ms var(--ease-soft);
-  --animate-drawer-right: drawer-right 380ms var(--ease-soft);
+  --animate-drawer-left: drawer-left 250ms var(--ease-soft);
+  --animate-drawer-right: drawer-right 250ms var(--ease-soft);
   @keyframes drawer-left {
     from {
       transform: translateX(-100%);
