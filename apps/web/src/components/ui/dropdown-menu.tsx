@@ -6,11 +6,23 @@ import { cn } from '@/lib/utils';
 export const DropdownMenu = DropdownMenuPrimitive.Root;
 export const DropdownMenuTrigger = DropdownMenuPrimitive.Trigger;
 
+function isGrowing(element: Element) {
+  return element
+    .getAnimations()
+    .some(
+      (animation) =>
+        animation instanceof CSSAnimation &&
+        animation.animationName === 'ui-menu-morph-in' &&
+        animation.playState === 'running',
+    );
+}
+
 export function DropdownMenuContent({
   className,
   sideOffset = 8,
   align = 'end',
   collisionPadding = 8,
+  onPointerUpCapture,
   ...props
 }: ComponentProps<typeof DropdownMenuPrimitive.Content>) {
   return (
@@ -20,9 +32,13 @@ export function DropdownMenuContent({
         align={align}
         collisionPadding={collisionPadding}
         className={cn(
-          'border-border bg-popover text-popover-foreground shadow-lift data-[state=open]:animate-popover-in data-[state=closed]:animate-popover-out z-50 max-w-(--radix-dropdown-menu-content-available-width) min-w-[min(14rem,var(--radix-dropdown-menu-content-available-width))] origin-(--radix-dropdown-menu-content-transform-origin) rounded-lg border p-1.5',
+          'ui-menu border-border bg-popover text-popover-foreground shadow-lift data-[state=open]:animate-popover-in data-[state=closed]:animate-popover-out z-50 max-w-(--radix-dropdown-menu-content-available-width) min-w-[min(14rem,var(--radix-dropdown-menu-content-available-width))] origin-(--radix-dropdown-menu-content-transform-origin) rounded-lg border p-1.5',
           className,
         )}
+        onPointerUpCapture={(event) => {
+          if (isGrowing(event.currentTarget)) event.stopPropagation();
+          onPointerUpCapture?.(event);
+        }}
         {...props}
       />
     </DropdownMenuPrimitive.Portal>

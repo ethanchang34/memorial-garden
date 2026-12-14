@@ -22,7 +22,7 @@ export function HomePage() {
   return (
     <>
       <section className="hero" aria-labelledby="hero-heading">
-        <div className="hero-copy">
+        <div className="hero-copy" data-text-reveal="">
           <p className="eyebrow">{t('home.eyebrow')}</p>
           <h1 id="hero-heading">{t('home.heading')}</h1>
           <p className="hero-description">{t('home.description')}</p>

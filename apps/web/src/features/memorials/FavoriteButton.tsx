@@ -8,7 +8,6 @@ import type { Memorial } from '@/core/memorial';
 import { useSession } from '@/features/auth/session';
 import { useAuthActions } from '@/features/auth/useAuthActions';
 import { favoritesKey } from '@/features/browse/useBrowse';
-import { cn } from '@/lib/utils';
 
 export function FavoriteButton({ memorial }: { memorial: Memorial }) {
   const { t } = useTranslation();
@@ -56,6 +55,7 @@ export function FavoriteButton({ memorial }: { memorial: Memorial }) {
       });
       return;
     }
+    if (toggle.isPending) return;
     toggle.mutate(!on);
   }
 
@@ -65,10 +65,16 @@ export function FavoriteButton({ memorial }: { memorial: Memorial }) {
       size="small"
       aria-pressed={on}
       onClick={onClick}
-      disabled={Boolean(userId) && (favorite.isPending || toggle.isPending)}
+      disabled={Boolean(userId) && favorite.isPending}
       data-favorite=""
     >
-      <Heart aria-hidden="true" className={cn(on && 'fill-rose text-rose')} />
+      <span className="relative grid size-5 place-items-center" aria-hidden="true">
+        {on ? (
+          <Heart key="on" data-heart-on="" className="fill-rose text-rose" />
+        ) : (
+          <Heart key="off" />
+        )}
+      </span>
       {t('memorial.favorite.button')}
     </Button>
   );

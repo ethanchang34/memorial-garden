@@ -1,4 +1,5 @@
 import { Music, Sparkles } from 'lucide-react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import {
@@ -13,6 +14,7 @@ export function SoundToggle() {
   const { t } = useTranslation();
   const music = useSoundEnabled('music');
   const effects = useSoundEnabled('effects');
+  const [swapped, setSwapped] = useState(false);
 
   return (
     <DropdownMenu>
@@ -25,7 +27,12 @@ export function SoundToggle() {
           data-sound-toggle=""
           data-music={music ? 'on' : 'off'}
         >
-          <span className="relative grid place-items-center" aria-hidden="true">
+          <span
+            key={music ? 'on' : 'off'}
+            className="relative grid place-items-center"
+            aria-hidden="true"
+            data-icon-swap={swapped ? '' : undefined}
+          >
             <Music />
             {music ? null : (
               <span className="absolute h-6 w-0.5 rotate-45 rounded-full bg-current" />
@@ -36,7 +43,10 @@ export function SoundToggle() {
       <DropdownMenuContent data-sound-toggle="">
         <DropdownMenuCheckboxItem
           checked={music}
-          onCheckedChange={(next) => setSoundEnabled('music', next)}
+          onCheckedChange={(next) => {
+            setSwapped(true);
+            setSoundEnabled('music', next);
+          }}
           onSelect={(event) => event.preventDefault()}
         >
           <Music aria-hidden="true" />

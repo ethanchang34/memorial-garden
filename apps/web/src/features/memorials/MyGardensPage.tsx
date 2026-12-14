@@ -54,7 +54,7 @@ function GardenList() {
     return <p className="text-muted-foreground text-lg">{t('memorial.mine.empty')}</p>;
 
   return (
-    <ul className="flex flex-col gap-3">
+    <ul className="flex flex-col gap-3" data-reveal-list="">
       {memorials.data.map((memorial) => (
         <li key={memorial.id}>
           <Link
