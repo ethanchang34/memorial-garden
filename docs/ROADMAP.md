@@ -163,12 +163,12 @@ Not started. Each needs research first, then an owner decision on whether it hel
 - [x] Input clear with dissolve: the search box's own 44px × clear button (2026-12-14)
 - [ ] Skeleton loader and reveal
 - [x] Text reveal: the home page hero and the top of each garden (2026-12-14)
-- [ ] Shimmer text
+- [x] Shimmer text (skipped: loading messages show for a fraction of a second, audit 2026-12-15)
 - [x] Dropdown menu morph: the music and account menus (every menu built on `DropdownMenuContent`) grow out of their button as a pill, and rows arrive 30 ms apart (2026-12-14). The Contact page topic picker stays the browser's own dropdown, which phones show as their built-in picker
-- [ ] Toast open and close
+- [x] Toast open and close (Sonner's own, audit 2026-12-15)
 - [x] Like button (the Favorite button): the heart fills with a small pop (2026-12-14)
-- [ ] "Learn more" hover
-- [ ] Checkbox check
+- [x] "Learn more" hover (Help answers open smoothly and the arrow turns, 2026-12-15)
+- [x] Checkbox check (menu ticks draw on, 2026-12-15)
 
 - [ ] Phone: a brief hitch remains when a keepsake panel opens (about 100 ms with the CPU slowed 6×, owner: "better than before", acceptable for now). It's the panel building every card at once; open the panel frame first and fill in the cards a frame later if it ever bothers him. Measured in Chrome; his iPhone uses Safari.
 
@@ -180,22 +180,22 @@ Page-by-page check of the rules below and the open transitions: `docs/MOTION_AUD
 - [x] Dropdowns at 150–250 ms (menus 200 ms before 2026-12-14; the morph runs 280 ms so it can be seen, close 180 ms)
 - [x] Stagger list rows by 30 ms (search results, My gardens, menu rows, 2026-12-14)
 - [x] Scale to 0.97 on press (2026-12-13)
-- [ ] Stretch moving knobs 12%
-- [ ] Stagger details as they settle
-- [ ] Arcs for object movement
-- [ ] Pulse to confirm success
-- [ ] Ease-in-out for moves
+- [x] Stretch moving knobs 12% (notification switches, 2026-12-15)
+- [x] Stagger details as they settle (flower picker, notifications list, 2026-12-15)
+- [x] Arcs for object movement (new flower into the vase, 2026-12-15)
+- [x] Pulse to confirm success (new photos and memos land on the string; profile Save check, 2026-12-15)
+- [x] Ease-in-out for moves (already true, audit 2026-12-15)
 - [x] Start popovers at 0.95 scale (menus and tooltips, 2026-12-13)
 - [x] Enter from the trigger, not the center (menus and tooltips, 2026-12-13)
 - [x] Exit back to the trigger, not the center (menus and tooltips, 2026-12-13)
-- [ ] No bounce on everyday UI
-- [ ] Don't tween while held
-- [ ] Exits 20% shorter than entrances (done for menus and tooltips; dialogs and sheets still close instantly: animating them out made the next tap or Escape get swallowed in tests, most likely because a closing dialog keeps catching input until its animation ends; needs a fix that releases input first)
-- [ ] Overlap old and new states
-- [ ] Use masks for reveals and color changes
+- [x] No bounce on everyday UI (already true; garden gestures keep their small overshoot by owner choice, audit 2026-12-15)
+- [x] Don't tween while held (already true, audit 2026-12-15)
+- [x] Exits 20% shorter than entrances (menus and tooltips 2026-12-13; windows and phone sheets fade out in 200 ms via an inert copy, 2026-12-15)
+- [x] Overlap old and new states (Copy link, music icon, Save, 2026-12-15)
+- [x] Use masks for reveals and color changes (Favorite heart, switches, stone cleaning, 2026-12-15)
 - [x] Crossfade icons with scale and blur (music button, 2026-12-14)
-- [ ] Rubber band past drag boundaries
-- [ ] Reuse the same layout id across a shared object
+- [x] Rubber band past drag boundaries (native on the strings, audit 2026-12-15)
+- [x] Reuse the same layout id across a shared object (notes and photos open from their card, 2026-12-15)
 
 ## Later
 

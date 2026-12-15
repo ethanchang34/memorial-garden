@@ -11,6 +11,7 @@ import { useSession } from '@/features/auth/session';
 import { useAuthActions } from '@/features/auth/useAuthActions';
 import { cn } from '@/lib/utils';
 import { KeepsakeString, PaperSlip, type StringItem } from '../objects/KeepsakeString';
+import { useGrowFrom } from '../objects/useGrowFrom';
 import { NoteCard, NoteForm } from './NoteCard';
 import { useNoteActions } from './useNotes';
 
@@ -46,6 +47,7 @@ export function NotesString({
   const { create } = useNoteActions(memorial.id);
   const [writing, setWriting] = useState(false);
   const [readingId, setReadingId] = useState<string | null>(null);
+  const { remember: growFrom, contentRef: growInto, close: shrinkBack } = useGrowFrom();
   const [posted, setPosted] = useState(0);
   const [arrivingId, setArrivingId] = useState<string | null>(null);
   const [arrivingFrom, setArrivingFrom] = useState<DOMRect | null>(null);
@@ -99,6 +101,7 @@ export function NotesString({
           className={slipFocus}
           onClick={(event) => {
             remember(event);
+            growFrom(event.currentTarget);
             setReadingId(note.id);
           }}
           data-note={note.id}
@@ -204,8 +207,11 @@ export function NotesString({
         </DialogContent>
       </Dialog>
 
-      <Dialog open={reading !== null} onOpenChange={(next) => !next && setReadingId(null)}>
-        <DialogContent aria-describedby={undefined} onCloseAutoFocus={returnFocus}>
+      <Dialog
+        open={reading !== null}
+        onOpenChange={(next) => !next && shrinkBack(() => setReadingId(null))}
+      >
+        <DialogContent ref={growInto} aria-describedby={undefined} onCloseAutoFocus={returnFocus}>
           {reading ? (
             <>
               <DialogHeader>

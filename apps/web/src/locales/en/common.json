@@ -32,6 +32,7 @@
     "save": "Save",
     "saving": "Saving…",
     "saved": "Profile saved",
+    "savedButton": "Saved",
     "saveFailed": "We couldn’t save your profile. Please try again.",
     "nameLimit": "You’ve changed your name 5 times today. You can change it again tomorrow.",
     "loadFailed": "We couldn’t load your profile. Please refresh the page.",

@@ -70,6 +70,30 @@ Hand tests for the small UI motions (WORK_LOG 74 to 77). The site has no custom 
 - [ ] Open Notes, Photos and Voice memos on a garden. Each opens without a pause, and the falling leaves (and fireflies in the evening) keep moving behind the panel.
 - [ ] Hover the candles, vase, incense, stone and companion. Each still lifts or brightens as before, and the garden looks the same as before.
 
+## Motion pass (WORK_LOG 85)
+
+Computer:
+
+- [ ] Open a garden's Notes and tap a note. It grows out of the card you tapped (the card looks lifted off the string). Close it: it shrinks back onto its clothespin.
+- [ ] Same with a photo on the Photos string.
+- [ ] As the owner, add a photo. The string scrolls to it, it drops onto the line with a small swing, and the clothespin clips.
+- [ ] Record and save a voice memo. It lands the same way.
+- [ ] Place a flower. In the picker, the flowers appear one after another. After placing, the flower arcs into the vase from the right.
+- [ ] Share → Copy link. "Copy link" blurs out while "Copied" blurs in, in the same spot.
+- [ ] Music menu: tick Music on and off. The old icon blurs out as the new one comes in. The tick next to Music draws itself on.
+- [ ] Favorite a garden. The heart fills from the bottom up, then pops.
+- [ ] Settings → Profile: change your name and Save. The button briefly shows a check and "Saved", then goes back to "Save".
+- [ ] Settings → Notifications: flip a switch. The knob stretches a little as it slides, and the colour fills in behind it.
+- [ ] Notifications page (with a few notifications): rows arrive one after another.
+- [ ] Help page: open a question. The answer opens smoothly and the arrow turns. Close it again.
+- [ ] Close any window (Share, Place a flower, the report form). It fades out quickly instead of vanishing, and you can click straight away on whatever is behind it.
+
+Phone (later):
+
+- [ ] Notes and photos grow out of their card and shrink back.
+- [ ] Phone sheets (Share, Place a flower) slide down and fade when closed.
+- [ ] A new photo or voice memo lands on the string.
+
 ## Phone (later)
 
 - [ ] Open Notes, Photos and Voice memos. No freeze; leaves and fireflies keep moving behind the panel.

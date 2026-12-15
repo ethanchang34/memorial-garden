@@ -1,0 +1,66 @@
+import type { Ref, RefCallback } from 'react';
+
+const FADE_MS = 200;
+const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
+
+function quiet() {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+function ghostOf(element: HTMLElement) {
+  const ghost = element.cloneNode(true) as HTMLElement;
+  ghost.removeAttribute('id');
+  ghost.querySelectorAll('[id]').forEach((node) => node.removeAttribute('id'));
+  ghost.setAttribute('aria-hidden', 'true');
+  ghost.inert = true;
+  ghost.style.pointerEvents = 'none';
+  ghost.style.animation = 'none';
+  ghost.dataset['ghost'] = '';
+  return ghost;
+}
+
+function frames(element: HTMLElement): Keyframe[] {
+  if (element.hasAttribute('data-sheet-overlay')) return [{ opacity: 1 }, { opacity: 0 }];
+  if (window.matchMedia('(min-width: 48rem)').matches)
+    return [
+      { opacity: 1, scale: '1' },
+      { opacity: 0, scale: '0.97' },
+    ];
+  return [
+    { opacity: 1, translate: '0 0' },
+    { opacity: 0, translate: '0 12%' },
+  ];
+}
+
+export function fadeOutOnClose(element: HTMLElement | null) {
+  if (!element) return undefined;
+  return () => {
+    if (!element.isConnected || element.hasAttribute('data-grow') || quiet()) return;
+    const ghost = ghostOf(element);
+    element.parentElement?.insertBefore(ghost, element.nextSibling);
+    ghost
+      .animate(frames(element), { duration: FADE_MS, easing: EASE, fill: 'forwards' })
+      .finished.catch(() => undefined)
+      .finally(() => ghost.remove());
+  };
+}
+
+export function mergeRefs<T>(...refs: (Ref<T> | undefined)[]): RefCallback<T> {
+  return (value) => {
+    const cleanups = refs.map((ref) => {
+      if (typeof ref === 'function') return ref(value);
+      if (ref) ref.current = value;
+      return undefined;
+    });
+    return () => {
+      cleanups.forEach((cleanup, index) => {
+        if (typeof cleanup === 'function') cleanup();
+        else {
+          const ref = refs[index];
+          if (typeof ref === 'function') ref(null);
+          else if (ref) ref.current = null;
+        }
+      });
+    };
+  };
+}

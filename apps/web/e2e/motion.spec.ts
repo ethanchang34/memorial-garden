@@ -113,10 +113,10 @@ test('menus grow out of their button and their rows arrive one after another', a
 test('turning music on or off swaps the icon', async ({ page }) => {
   await page.goto(`/m/${SLUG}`);
   const toggle = page.locator('button[data-sound-toggle]');
-  await expect(toggle.locator('[data-icon-swap]')).toHaveCount(0);
+  await expect(toggle.locator('[data-music-icon] .ui-swap-in')).toHaveCount(0);
   await toggle.click();
   await page.getByRole('menuitemcheckbox', { name: 'Music' }).click();
-  await expect(toggle.locator('[data-icon-swap]')).toHaveCount(1);
+  await expect(toggle.locator('[data-music-icon] .ui-swap-in')).toHaveCount(1);
 });
 
 test('clearing the search dissolves the words and keeps focus in the box', async ({ page }) => {
