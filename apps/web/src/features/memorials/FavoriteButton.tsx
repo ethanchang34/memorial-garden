@@ -8,6 +8,7 @@ import type { Memorial } from '@/core/memorial';
 import { useSession } from '@/features/auth/session';
 import { useAuthActions } from '@/features/auth/useAuthActions';
 import { favoritesKey } from '@/features/browse/useBrowse';
+import { cn } from '@/lib/utils';
 
 export function FavoriteButton({ memorial }: { memorial: Memorial }) {
   const { t } = useTranslation();
@@ -69,11 +70,10 @@ export function FavoriteButton({ memorial }: { memorial: Memorial }) {
       data-favorite=""
     >
       <span className="relative grid size-5 place-items-center" aria-hidden="true">
+        <Heart className={cn('col-start-1 row-start-1', on && 'text-rose')} />
         {on ? (
-          <Heart key="on" data-heart-on="" className="fill-rose text-rose" />
-        ) : (
-          <Heart key="off" />
-        )}
+          <Heart data-heart-on="" className="fill-rose text-rose col-start-1 row-start-1" />
+        ) : null}
       </span>
       {t('memorial.favorite.button')}
     </Button>

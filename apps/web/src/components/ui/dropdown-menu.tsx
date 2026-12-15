@@ -89,7 +89,7 @@ export function DropdownMenuCheckboxItem({
       {children}
       <span className="ml-auto grid size-5 place-items-center" aria-hidden="true">
         <DropdownMenuPrimitive.ItemIndicator>
-          <Check className="text-primary!" />
+          <Check className="ui-tick text-primary!" />
         </DropdownMenuPrimitive.ItemIndicator>
       </span>
     </DropdownMenuPrimitive.CheckboxItem>

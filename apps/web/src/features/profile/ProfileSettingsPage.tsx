@@ -1,14 +1,16 @@
+import { Check } from 'lucide-react';
 import {
   DISPLAY_NAME_MAX_LENGTH,
   displayNameProblem,
   normalizeDisplayName,
   type DisplayNameProblem,
 } from '@memorial-garden/shared';
-import { useId, useState, type FormEvent } from 'react';
+import { useEffect, useId, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
+import { Swap } from '@/components/ui/swap';
 import {
   Dialog,
   DialogClose,
@@ -26,6 +28,8 @@ import { useSession } from '@/features/auth/session';
 import { SignInPrompt } from '@/features/auth/SignInPrompt';
 import { NotificationSettingsForm } from '@/features/notifications/NotificationSettingsForm';
 import { useDeleteMyAccount, useMyProfile, useUpdateDisplayName } from './useMyProfile';
+
+const SAVED_MS = 1600;
 
 export function ProfileSettingsPage() {
   const { t } = useTranslation();
@@ -74,6 +78,13 @@ function DisplayNameFields({ initialValue }: { initialValue: string }) {
   const errorId = useId();
   const [value, setValue] = useState(initialValue);
   const [error, setError] = useState<string | null>(null);
+  const [justSaved, setJustSaved] = useState(false);
+
+  useEffect(() => {
+    if (!justSaved) return undefined;
+    const timer = window.setTimeout(() => setJustSaved(false), SAVED_MS);
+    return () => window.clearTimeout(timer);
+  }, [justSaved]);
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -86,6 +97,7 @@ function DisplayNameFields({ initialValue }: { initialValue: string }) {
     update.mutate(normalizeDisplayName(value), {
       onSuccess: (saved) => {
         setValue(saved.displayName);
+        setJustSaved(true);
         toast(t('profile.saved'));
       },
       onError: (failure) =>
@@ -125,8 +137,19 @@ function DisplayNameFields({ initialValue }: { initialValue: string }) {
         ) : null}
       </div>
       <div>
-        <Button type="submit" disabled={update.isPending}>
-          {update.isPending ? t('profile.saving') : t('profile.save')}
+        <Button type="submit" disabled={update.isPending} data-save="">
+          <Swap id={justSaved ? 'saved' : update.isPending ? 'saving' : 'save'}>
+            {justSaved ? (
+              <span className="inline-flex items-center gap-1.5">
+                <Check aria-hidden="true" className="ui-tick" />
+                {t('profile.savedButton')}
+              </span>
+            ) : update.isPending ? (
+              t('profile.saving')
+            ) : (
+              t('profile.save')
+            )}
+          </Swap>
         </Button>
       </div>
     </form>

@@ -2,6 +2,7 @@ import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { X } from 'lucide-react';
 import type { ComponentProps } from 'react';
 import { useTranslation } from 'react-i18next';
+import { fadeOutOnClose, mergeRefs } from '@/lib/fadeOutOnClose';
 import { cn } from '@/lib/utils';
 
 export const Dialog = DialogPrimitive.Root;
@@ -11,6 +12,7 @@ export const DialogClose = DialogPrimitive.Close;
 export function DialogContent({
   className,
   children,
+  ref,
   ...props
 }: ComponentProps<typeof DialogPrimitive.Content>) {
   const { t } = useTranslation();
@@ -18,10 +20,12 @@ export function DialogContent({
   return (
     <DialogPrimitive.Portal>
       <DialogPrimitive.Overlay
+        ref={fadeOutOnClose}
         data-sheet-overlay=""
         className="bg-ink/30 data-[state=open]:animate-fade-in fixed inset-0 z-50 backdrop-blur-[2px]"
       />
       <DialogPrimitive.Content
+        ref={mergeRefs(fadeOutOnClose, ref)}
         data-sheet=""
         className={cn(
           'border-border bg-popover text-popover-foreground shadow-lift fixed z-50 flex flex-col overflow-hidden border outline-none',

@@ -58,7 +58,7 @@ function NotificationList() {
     );
 
   return (
-    <ul className="flex flex-col gap-2">
+    <ul className="flex flex-col gap-2" data-reveal-list="">
       {notifications.data.map((notification) => (
         <li key={notification.id}>
           <NotificationRow notification={notification} />

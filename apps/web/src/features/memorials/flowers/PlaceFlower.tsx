@@ -172,7 +172,7 @@ export function PlaceFlower({
           <>
             <fieldset className="flex flex-col gap-2">
               <legend className="sr-only">{t('memorial.flowers.typeLabel')}</legend>
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4" data-reveal-list="">
                 {FLOWER_TYPES.map((type) => (
                   <label
                     key={type}

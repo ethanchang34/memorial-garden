@@ -740,10 +740,17 @@ h1 {
   }
 }
 
+@keyframes garden-flower-arc {
+  from {
+    transform: translateX(46px);
+  }
+}
+
 @keyframes garden-flower-new {
   0% {
     transform: translateY(-34px) scale(0.85);
     opacity: 0;
+    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
   }
   25% {
     opacity: 1;
@@ -818,6 +825,10 @@ h1 {
   animation: garden-flower-new 900ms var(--ease-soft) both;
 }
 
+.garden-flower-arc {
+  animation: garden-flower-arc 540ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 .garden-flower-leave {
   transform-box: fill-box;
   transform-origin: 50% 100%;
@@ -838,6 +849,7 @@ h1 {
 
 @media (prefers-reduced-motion: reduce) {
   .garden-flower-sway,
+  .garden-flower-arc,
   .garden-vase-wobble,
   .garden-vase-wobble-out {
     animation: none !important;
@@ -1219,6 +1231,33 @@ h1 {
   animation: keepsake-pin-clip 320ms ease-out 700ms both;
 }
 
+@keyframes keepsake-land {
+  0% {
+    opacity: 0;
+    translate: 0 -46px;
+    rotate: -6deg;
+  }
+  45% {
+    opacity: 1;
+  }
+  70% {
+    translate: 0 4px;
+    rotate: 2deg;
+  }
+  100% {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+}
+
+[data-landing] [data-arrive] {
+  animation: keepsake-land 650ms cubic-bezier(0.65, 0, 0.35, 1) 250ms both;
+}
+
+[data-landing] > .keepsake-pin {
+  animation-delay: 780ms;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .keepsake-swing,
   [data-string][data-state='closed'] .keepsake-swing {
@@ -1227,7 +1266,8 @@ h1 {
   }
 
   [data-tugged] > .keepsake-pin,
-  [data-arriving] > .keepsake-pin {
+  [data-arriving] > .keepsake-pin,
+  [data-landing] [data-arrive] {
     animation: none;
   }
 }
@@ -1884,6 +1924,40 @@ html[data-garden-page] .site-header[data-over-garden] {
   }
 }
 
+@keyframes ui-tick-draw {
+  from {
+    stroke-dashoffset: 24;
+  }
+}
+@keyframes ui-knob-on {
+  50% {
+    scale: 1.12 0.94;
+  }
+}
+@keyframes ui-knob-off {
+  50% {
+    scale: 1.12 0.94;
+  }
+}
+@keyframes ui-heart-fill {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+}
+@keyframes ui-swap-in {
+  from {
+    opacity: 0;
+    scale: 0.92;
+    filter: blur(3px);
+  }
+}
+@keyframes ui-swap-out {
+  to {
+    opacity: 0;
+    scale: 0.92;
+    filter: blur(3px);
+  }
+}
 @keyframes ui-icon-swap {
   from {
     opacity: 0;
@@ -1958,7 +2032,56 @@ html[data-garden-page] .site-header[data-over-garden] {
   }
 }
 
+.ui-switch-fill {
+  clip-path: inset(0 100% 0 0 round 999px);
+}
+.ui-switch[data-on] .ui-switch-fill {
+  clip-path: inset(0 0 0 0 round 999px);
+}
+.ui-switch-knob {
+  transform-origin: left center;
+}
+.ui-switch[data-on] .ui-switch-knob {
+  translate: 1.25rem 0;
+  transform-origin: right center;
+}
+
 @media (prefers-reduced-motion: no-preference) {
+  .help-answer {
+    interpolate-size: allow-keywords;
+  }
+  .help-answer::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition:
+      block-size 260ms var(--ease-soft),
+      content-visibility 260ms allow-discrete;
+  }
+  .help-answer[open]::details-content {
+    block-size: auto;
+  }
+  .help-answer[open] > p {
+    animation: ui-reveal 260ms var(--ease-soft) both;
+  }
+  [data-grow][data-state='open'] {
+    animation: none;
+  }
+  .ui-tick path {
+    stroke-dasharray: 24;
+    animation: ui-tick-draw 260ms var(--ease-soft) 60ms both;
+  }
+  .ui-switch-fill {
+    transition: clip-path 240ms var(--ease-soft);
+  }
+  .ui-switch-knob {
+    transition: translate 240ms var(--ease-soft);
+  }
+  .ui-switch[data-moved] .ui-switch-knob {
+    animation: ui-knob-off 240ms var(--ease-soft);
+  }
+  .ui-switch[data-moved][data-on] .ui-switch-knob {
+    animation-name: ui-knob-on;
+  }
   [data-scroll-reveal] {
     transition:
       opacity 520ms var(--ease-soft) var(--reveal-delay, 0ms),
@@ -1982,6 +2105,12 @@ html[data-garden-page] .site-header[data-over-garden] {
   }
   .ui-dissolve {
     animation: ui-word-dissolve 240ms var(--ease-soft) both;
+  }
+  .ui-swap-in {
+    animation: ui-swap-in 220ms var(--ease-soft) both;
+  }
+  .ui-swap-out {
+    animation: ui-swap-out 180ms var(--ease-soft) both;
   }
   [data-icon-swap] {
     animation: ui-icon-swap 240ms var(--ease-soft) both;
@@ -2047,26 +2176,30 @@ html[data-garden-page] .site-header[data-over-garden] {
   }
   [data-reveal-list] > * {
     animation: ui-reveal 250ms var(--ease-soft) both;
+    animation-delay: var(--reveal-base, 0ms);
+  }
+  [role='dialog'] {
+    --reveal-base: 90ms;
   }
   [data-reveal-list] > :nth-child(2) {
-    animation-delay: 30ms;
+    animation-delay: calc(var(--reveal-base, 0ms) + 30ms);
   }
   [data-reveal-list] > :nth-child(3) {
-    animation-delay: 60ms;
+    animation-delay: calc(var(--reveal-base, 0ms) + 60ms);
   }
   [data-reveal-list] > :nth-child(4) {
-    animation-delay: 90ms;
+    animation-delay: calc(var(--reveal-base, 0ms) + 90ms);
   }
   [data-reveal-list] > :nth-child(5) {
-    animation-delay: 120ms;
+    animation-delay: calc(var(--reveal-base, 0ms) + 120ms);
   }
   [data-reveal-list] > :nth-child(n + 6) {
-    animation-delay: 150ms;
+    animation-delay: calc(var(--reveal-base, 0ms) + 150ms);
   }
   [data-favorite][aria-pressed='true'] [data-heart-on] {
     animation:
-      ui-icon-in 200ms var(--ease-soft) both,
-      ui-heart-pop 360ms var(--ease-soft) both;
+      ui-heart-fill 260ms var(--ease-soft) both,
+      ui-heart-pop 360ms var(--ease-soft) 80ms both;
   }
   [data-text-swap] {
     animation: ui-text-in 220ms var(--ease-soft) both;
@@ -2080,6 +2213,9 @@ html[data-garden-page] .site-header[data-over-garden] {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .ui-swap-out {
+    display: none;
+  }
   .ui-petal {
     display: none;
   }

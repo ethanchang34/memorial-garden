@@ -264,54 +264,56 @@ function Flower({
   );
 
   return (
-    <g
-      className={
-        motion === 'arrive'
-          ? 'garden-flower-new'
-          : motion === 'leave'
-            ? 'garden-flower-leave'
-            : undefined
-      }
-      data-flower={motion === 'leave' ? undefined : stem.type}
-      data-leaving={motion === 'leave' || undefined}
-    >
-      {anchor}
-      <g className="garden-flower-sway" style={{ animationDuration: `${stem.sway}s` }}>
+    <g className={motion === 'arrive' ? 'garden-flower-arc' : undefined}>
+      <g
+        className={
+          motion === 'arrive'
+            ? 'garden-flower-new'
+            : motion === 'leave'
+              ? 'garden-flower-leave'
+              : undefined
+        }
+        data-flower={motion === 'leave' ? undefined : stem.type}
+        data-leaving={motion === 'leave' || undefined}
+      >
         {anchor}
-        <path
-          d={path}
-          stroke={lit(STEM_COLORS.stem)}
-          strokeWidth="1.8"
-          fill="none"
-          strokeLinecap="round"
-        />
-        <path
-          d={path}
-          stroke={lit(STEM_COLORS.light)}
-          strokeOpacity="0.5"
-          strokeWidth="0.6"
-          fill="none"
-          transform="translate(0.6 0)"
-        />
-        {stem.leaves.map((leaf, index) => (
+        <g className="garden-flower-sway" style={{ animationDuration: `${stem.sway}s` }}>
+          {anchor}
+          <path
+            d={path}
+            stroke={lit(STEM_COLORS.stem)}
+            strokeWidth="1.8"
+            fill="none"
+            strokeLinecap="round"
+          />
+          <path
+            d={path}
+            stroke={lit(STEM_COLORS.light)}
+            strokeOpacity="0.5"
+            strokeWidth="0.6"
+            fill="none"
+            transform="translate(0.6 0)"
+          />
+          {stem.leaves.map((leaf, index) => (
+            <g
+              key={index}
+              transform={`translate(${leaf.at[0].toFixed(1)} ${leaf.at[1].toFixed(1)}) rotate(${leaf.angle.toFixed(1)})`}
+            >
+              <path d={leafPath(leaf.length, leaf.length * 0.42)} fill={lit(STEM_COLORS.leaf)} />
+              <path
+                d={`M1 0 Q${(leaf.length * 0.5).toFixed(1)} -0.8 ${(leaf.length * 0.9).toFixed(1)} 0`}
+                stroke={lit(STEM_COLORS.leafLight)}
+                strokeOpacity="0.7"
+                strokeWidth="0.5"
+                fill="none"
+              />
+            </g>
+          ))}
           <g
-            key={index}
-            transform={`translate(${leaf.at[0].toFixed(1)} ${leaf.at[1].toFixed(1)}) rotate(${leaf.angle.toFixed(1)})`}
+            transform={`translate(${hx.toFixed(1)} ${hy.toFixed(1)}) rotate(${stem.tilt.toFixed(1)})`}
           >
-            <path d={leafPath(leaf.length, leaf.length * 0.42)} fill={lit(STEM_COLORS.leaf)} />
-            <path
-              d={`M1 0 Q${(leaf.length * 0.5).toFixed(1)} -0.8 ${(leaf.length * 0.9).toFixed(1)} 0`}
-              stroke={lit(STEM_COLORS.leafLight)}
-              strokeOpacity="0.7"
-              strokeWidth="0.5"
-              fill="none"
-            />
+            <Bloom type={stem.type} size={stem.size} lit={lit} />
           </g>
-        ))}
-        <g
-          transform={`translate(${hx.toFixed(1)} ${hy.toFixed(1)}) rotate(${stem.tilt.toFixed(1)})`}
-        >
-          <Bloom type={stem.type} size={stem.size} lit={lit} />
         </g>
       </g>
     </g>

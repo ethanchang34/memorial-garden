@@ -210,8 +210,10 @@ export function KeepsakeString({
   }
 
   const stepRef = useRef(step);
+  const scrollToItemRef = useRef(scrollToItem);
   useEffect(() => {
     stepRef.current = step;
+    scrollToItemRef.current = scrollToItem;
   });
 
   useEffect(() => {
@@ -242,6 +244,13 @@ export function KeepsakeString({
     track.addEventListener('wheel', onWheel, { passive: false });
     return () => track.removeEventListener('wheel', onWheel);
   }, [track]);
+
+  const landingIndex = items.findIndex((item) => item.arriving && !item.arrivingFrom);
+  const landingKey = landingIndex >= 0 ? items[landingIndex]!.key : null;
+  useEffect(() => {
+    if (landingKey === null || !track) return;
+    scrollToItemRef.current(landingIndex);
+  }, [landingKey, track, landingIndex]);
 
   const arriving = items.find((item) => item.arriving && item.arrivingFrom);
   useEffect(() => {
@@ -349,6 +358,7 @@ export function KeepsakeString({
                     )}
                     data-tugged={tugged === item.key || undefined}
                     data-arriving={item.arriving || undefined}
+                    data-landing={(item.arriving && !item.arrivingFrom) || undefined}
                     onClick={() => setTugged(item.key)}
                     style={
                       {

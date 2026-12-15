@@ -19,6 +19,8 @@ import { useSession } from '@/features/auth/session';
 import { cn } from '@/lib/utils';
 import { KeepsakeString, PaperSlip, type StringItem } from '../objects/KeepsakeString';
 import { ReportForm } from '../report/ReportForm';
+import { useArrival } from '../objects/useArrival';
+import { useGrowFrom } from '../objects/useGrowFrom';
 import { useSetStonePhoto } from '../useMemorials';
 import { useDeletePhoto, usePhotoUrl, useSetPhotoHidden, useUploadPhoto } from './usePhotos';
 
@@ -56,6 +58,9 @@ export function PhotosString({
   const [chosen, setChosen] = useState<File | null>(null);
   const [viewingId, setViewingId] = useState<string | null>(null);
   const viewing = photos.find((photo) => photo.id === viewingId) ?? null;
+  const photoIds = useMemo(() => photos.map((photo) => photo.id), [photos]);
+  const arrival = useArrival(photoIds);
+  const grow = useGrowFrom();
 
   const items: StringItem[] =
     loading || photos.length === 0
@@ -81,11 +86,15 @@ export function PhotosString({
         ]
       : photos.map((photo) => ({
           key: photo.id,
+          arriving: photo.id === arrival.arrived,
           node: (
             <button
               type="button"
               className={slipFocus}
-              onClick={() => setViewingId(photo.id)}
+              onClick={(event) => {
+                grow.remember(event.currentTarget);
+                setViewingId(photo.id);
+              }}
               data-photo={photo.id}
               aria-label={
                 photo.caption
@@ -151,13 +160,19 @@ export function PhotosString({
         ) : null
       }
     >
-      <AddPhotoDialog memorial={memorial} file={chosen} onDone={() => setChosen(null)} />
+      <AddPhotoDialog
+        memorial={memorial}
+        file={chosen}
+        onAdded={arrival.expect}
+        onDone={() => setChosen(null)}
+      />
       <PhotoViewer
         memorial={memorial}
         photo={viewing}
         isOwner={isOwner}
         privateCopy={privateCopy}
-        onClose={() => setViewingId(null)}
+        contentRef={grow.contentRef}
+        onClose={() => grow.close(() => setViewingId(null))}
       />
     </KeepsakeString>
   );
@@ -193,10 +208,12 @@ function PhotoImage({
 function AddPhotoDialog({
   memorial,
   file,
+  onAdded,
   onDone,
 }: {
   memorial: Memorial;
   file: File | null;
+  onAdded: () => void;
   onDone: () => void;
 }) {
   const { t } = useTranslation();
@@ -219,6 +236,7 @@ function AddPhotoDialog({
       { file, caption: photoCaption(caption) },
       {
         onSuccess: () => {
+          onAdded();
           toast(t('memorial.photos.added'));
           close();
         },
@@ -271,12 +289,14 @@ export function PhotoViewer({
   photo,
   isOwner,
   privateCopy,
+  contentRef,
   onClose,
 }: {
   memorial: Memorial;
   photo: Photo | null;
   isOwner: boolean;
   privateCopy: boolean;
+  contentRef?: (element: HTMLElement | null) => void;
   onClose: () => void;
 }) {
   const { t } = useTranslation();
@@ -298,7 +318,7 @@ export function PhotoViewer({
       }}
     >
       {photo ? (
-        <DialogContent className="max-w-3xl" data-keep-open="">
+        <DialogContent ref={contentRef} className="max-w-3xl" data-keep-open="">
           <DialogHeader>
             <DialogTitle>{photo.caption ?? t('memorial.photos.untitled')}</DialogTitle>
             <DialogDescription className="sr-only">

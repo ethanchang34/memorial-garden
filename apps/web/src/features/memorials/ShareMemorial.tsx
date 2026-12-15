@@ -3,6 +3,7 @@ import { useId, useRef, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
+import { Swap } from '@/components/ui/swap';
 import {
   Dialog,
   DialogContent,
@@ -192,9 +193,9 @@ export function ShareMemorial({ memorial, open, justShared, onOpenChange }: Shar
             ) : null}
             <Button onClick={() => void copy()} className="relative overflow-visible">
               {petals > 0 ? <Petals key={petals} /> : null}
-              <span key={copied ? 'copied' : 'copy'} data-text-swap={copied ? '' : undefined}>
+              <Swap id={copied ? 'copied' : 'copy'}>
                 {copied ? t('memorial.share.copiedButton') : t('memorial.share.copy')}
-              </span>
+              </Swap>
             </Button>
           </DialogFooter>
           {justShared ? (
