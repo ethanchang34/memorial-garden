@@ -108,6 +108,7 @@ export function ShareMemorial({ memorial, open, justShared, onOpenChange }: Shar
   const input = useRef<HTMLInputElement>(null);
   const [copied, setCopied] = useState(false);
   const [petals, setPetals] = useState(0);
+  const [sheetPetals, setSheetPetals] = useState(0);
   const url = memorialUrl(memorial.slug);
   const data: ShareData = {
     title: memorial.fullName,
@@ -118,6 +119,7 @@ export function ShareMemorial({ memorial, open, justShared, onOpenChange }: Shar
   async function shareNatively() {
     try {
       await navigator.share(data);
+      setSheetPetals((count) => count + 1);
       onOpenChange(false);
     } catch (error) {
       if (error instanceof DOMException && error.name === 'AbortError') return;
@@ -146,7 +148,10 @@ export function ShareMemorial({ memorial, open, justShared, onOpenChange }: Shar
           if (opensShareSheetFirst(data)) void shareNatively();
           else onOpenChange(true);
         }}
+        className="relative overflow-visible"
+        data-share-button=""
       >
+        {sheetPetals > 0 ? <Petals key={sheetPetals} /> : null}
         <Share2 className="size-4" aria-hidden="true" />
         {t('memorial.share.button')}
       </Button>
