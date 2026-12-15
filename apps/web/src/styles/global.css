@@ -1847,24 +1847,6 @@ body:has([data-garden]) .site-header[data-over-garden] {
     filter: blur(3px);
   }
 }
-@keyframes ui-field-shake {
-  0%,
-  100% {
-    translate: 0;
-  }
-  20% {
-    translate: -6px;
-  }
-  40% {
-    translate: 5px;
-  }
-  60% {
-    translate: -3px;
-  }
-  80% {
-    translate: 2px;
-  }
-}
 @keyframes ui-petal-rise {
   0% {
     opacity: 0;
@@ -1906,39 +1888,50 @@ body:has([data-garden]) .site-header[data-over-garden] {
     filter: blur(3px);
   }
 }
+@keyframes ui-alert-in {
+  from {
+    opacity: 0;
+    translate: 0 -4px;
+  }
+}
+@keyframes ui-late-in {
+  from {
+    opacity: 0;
+  }
+}
+[data-late] {
+  animation: ui-late-in 200ms var(--ease-soft) 500ms both;
+}
+@keyframes ui-menu-row {
+  from {
+    opacity: 0;
+    translate: 0 -8px;
+  }
+}
 @keyframes ui-menu-morph-in {
   from {
-    pointer-events: none;
     opacity: 0;
-    translate: 0 calc(-1 * (var(--radix-dropdown-menu-trigger-height) + 8px));
     clip-path: inset(
       0 0 calc(100% - var(--radix-dropdown-menu-trigger-height))
         calc(100% - var(--radix-dropdown-menu-trigger-width)) round
         calc(var(--radix-dropdown-menu-trigger-height) / 2)
     );
   }
-  35% {
+  30% {
     opacity: 1;
-  }
-  99% {
-    pointer-events: none;
   }
   to {
     opacity: 1;
-    translate: 0 0;
     clip-path: inset(-80px round 96px);
   }
 }
 @keyframes ui-menu-morph-out {
   from {
-    pointer-events: none;
     opacity: 1;
-    translate: 0 0;
     clip-path: inset(-80px round 96px);
   }
   to {
     opacity: 0;
-    translate: 0 calc(-1 * (var(--radix-dropdown-menu-trigger-height) + 8px));
     clip-path: inset(
       0 0 calc(100% - var(--radix-dropdown-menu-trigger-height))
         calc(100% - var(--radix-dropdown-menu-trigger-width)) round
@@ -1948,6 +1941,15 @@ body:has([data-garden]) .site-header[data-over-garden] {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  [data-scroll-reveal] {
+    transition:
+      opacity 520ms var(--ease-soft) var(--reveal-delay, 0ms),
+      translate 520ms var(--ease-soft) var(--reveal-delay, 0ms);
+  }
+  [data-scroll-reveal]:not([data-shown]) {
+    opacity: 0;
+    translate: 0 16px;
+  }
   [data-text-reveal] > * {
     animation: ui-text-rise 420ms var(--ease-soft) both;
   }
@@ -1972,27 +1974,30 @@ body:has([data-garden]) .site-header[data-over-garden] {
   .ui-menu[data-side='bottom'][data-align='end'][data-state='closed'] {
     animation: ui-menu-morph-out 180ms cubic-bezier(0.32, 0.72, 0, 1) both;
   }
+  .ui-menu[data-state='closed'] {
+    pointer-events: none;
+  }
   .ui-menu[data-state='open'] > * {
-    animation: ui-reveal 200ms var(--ease-soft) both;
-    animation-delay: 40ms;
-  }
-  .ui-menu[data-state='open'] > :nth-child(2) {
-    animation-delay: 70ms;
-  }
-  .ui-menu[data-state='open'] > :nth-child(3) {
+    animation: ui-menu-row 220ms var(--ease-soft) both;
     animation-delay: 100ms;
   }
-  .ui-menu[data-state='open'] > :nth-child(4) {
+  .ui-menu[data-state='open'] > :nth-child(2) {
     animation-delay: 130ms;
   }
-  .ui-menu[data-state='open'] > :nth-child(5) {
+  .ui-menu[data-state='open'] > :nth-child(3) {
     animation-delay: 160ms;
   }
-  .ui-menu[data-state='open'] > :nth-child(6) {
+  .ui-menu[data-state='open'] > :nth-child(4) {
     animation-delay: 190ms;
   }
-  .ui-menu[data-state='open'] > :nth-child(n + 7) {
+  .ui-menu[data-state='open'] > :nth-child(5) {
     animation-delay: 220ms;
+  }
+  .ui-menu[data-state='open'] > :nth-child(6) {
+    animation-delay: 250ms;
+  }
+  .ui-menu[data-state='open'] > :nth-child(n + 7) {
+    animation-delay: 280ms;
   }
 }
 
@@ -2029,12 +2034,8 @@ body:has([data-garden]) .site-header[data-over-garden] {
   [data-text-swap] {
     animation: ui-text-in 220ms var(--ease-soft) both;
   }
-  input[aria-invalid='true'],
-  textarea[aria-invalid='true'] {
-    animation: ui-field-shake 320ms var(--ease-soft);
-  }
   p[role='alert'] {
-    animation: ui-reveal 200ms var(--ease-soft) both;
+    animation: ui-alert-in 300ms var(--ease-soft) both;
   }
   .ui-petal {
     animation: ui-petal-rise 1700ms var(--ease-soft) both;

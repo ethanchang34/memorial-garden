@@ -8,6 +8,7 @@ import { SearchForm } from '@/features/browse/SearchForm';
 import { GardenScene } from '@/features/garden/GardenScene';
 import { searchQuery, type Memorial } from '@/core/memorial';
 import { useFavorites, useGardensNeedingLove } from '@/features/browse/useBrowse';
+import { useScrollReveal } from '@/lib/useScrollReveal';
 
 const STEPS = ['create', 'visit', 'tend'] as const;
 const PROMISES = ['free', 'quiet', 'private'] as const;
@@ -18,6 +19,8 @@ export function HomePage() {
   const { t } = useTranslation();
   const [finding, setFinding] = useState(false);
   const navigate = useNavigate();
+  const revealHow = useScrollReveal<HTMLElement>();
+  const revealPromise = useScrollReveal<HTMLElement>();
 
   return (
     <>
@@ -62,6 +65,8 @@ export function HomePage() {
       <Favorites />
       <NeedsLove />
       <section
+        ref={revealHow}
+        data-scroll-reveal=""
         aria-labelledby="how-heading"
         className="mx-auto flex w-[min(100%-2rem,1280px)] flex-col gap-5 py-10"
       >
@@ -84,6 +89,8 @@ export function HomePage() {
         </ol>
       </section>
       <section
+        ref={revealPromise}
+        data-scroll-reveal=""
         aria-labelledby="promise-heading"
         className="mx-auto flex w-[min(100%-2rem,1280px)] flex-col gap-5 py-10"
       >
@@ -118,8 +125,11 @@ function MemorialRow({
   memorials: Memorial[];
   scroll?: boolean;
 }) {
+  const reveal = useScrollReveal<HTMLElement>();
   return (
     <section
+      ref={reveal}
+      data-scroll-reveal=""
       aria-labelledby={id}
       className="mx-auto flex w-[min(100%-2rem,1280px)] flex-col gap-5 py-10"
     >

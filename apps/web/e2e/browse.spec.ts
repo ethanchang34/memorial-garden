@@ -227,8 +227,27 @@ test.describe('finding a garden', () => {
         page.getByRole('region', { name: 'These gardens would love a visit' }),
       ).toBeVisible();
       await page.getByRole('button', { name: 'Find someone' }).click();
-      const create = (await page.getByRole('link', { name: 'Create a memorial' }).boundingBox())!;
-      const search = (await page.getByRole('search').boundingBox())!;
+      await expect
+        .poll(() =>
+          page
+            .locator('.hero-actions')
+            .evaluate(
+              (el) =>
+                el.getAnimations().filter((animation) => animation.playState === 'running').length,
+            ),
+        )
+        .toBe(0);
+      const boxes = await page.evaluate(() =>
+        [
+          document.querySelector('.hero-actions a[href="/memorials/new"]')!,
+          document.querySelector('.hero-actions [role="search"]')!,
+        ].map((element) => {
+          const box = element.getBoundingClientRect();
+          return { x: box.x, y: box.y, width: box.width, height: box.height };
+        }),
+      );
+      const create = boxes[0]!;
+      const search = boxes[1]!;
       const apart =
         search.y >= create.y + create.height ||
         search.x >= create.x + create.width ||

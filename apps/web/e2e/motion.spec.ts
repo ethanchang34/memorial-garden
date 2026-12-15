@@ -107,7 +107,7 @@ test('menus grow out of their button and their rows arrive one after another', a
   const delays = await rows.evaluateAll((items) =>
     items.map((item) => getComputedStyle(item).animationDelay),
   );
-  expect(delays).toEqual(['0.04s', '0.07s']);
+  expect(delays).toEqual(['0.1s', '0.13s']);
 });
 
 test('turning music on or off swaps the icon', async ({ page }) => {
@@ -172,4 +172,76 @@ test('opening a menu never picks the row that grows out under your finger', asyn
     'true',
   );
   await expect(toggle).toHaveAttribute('data-music', 'on');
+});
+
+test('opening a menu leaves the page scrollbar alone', async ({ page, supabase }) => {
+  await supabase.signIn();
+  await page.goto(`/m/${SLUG}`);
+  const before = await page.evaluate(() => document.documentElement.clientWidth);
+  await page.getByRole('button', { name: /Alex/ }).click();
+  await expect(page.getByRole('menu')).toBeVisible();
+  expect(await page.evaluate(() => getComputedStyle(document.body).overflow)).not.toBe('hidden');
+  expect(await page.evaluate(() => document.documentElement.clientWidth)).toBe(before);
+});
+
+test('closing a menu by tapping its button again changes nothing in it', async ({ page }) => {
+  await page.goto(`/m/${SLUG}`);
+  const toggle = page.locator('button[data-sound-toggle]');
+  await toggle.click();
+  await expect(page.getByRole('menu')).toBeVisible();
+  await toggle.click();
+  await expect(page.getByRole('menu')).toHaveCount(0);
+  await expect(toggle).toHaveAttribute('data-music', 'on');
+  await toggle.click();
+  await expect(page.getByRole('menuitemcheckbox', { name: 'Music' })).toHaveAttribute(
+    'aria-checked',
+    'true',
+  );
+});
+
+test('every failed save nudges the field again', async ({ page, supabase }) => {
+  await supabase.signIn();
+  await page.goto('/settings/profile');
+  const input = page.getByLabel('Display name');
+  const nudges = () =>
+    input.evaluate(
+      (element) =>
+        element.getAnimations().filter((animation) => animation.id === 'ui-nudge').length,
+    );
+  await input.fill('Free $$$');
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect(input).toHaveAttribute('aria-invalid', 'true');
+  await expect.poll(nudges).toBe(1);
+  await expect.poll(nudges).toBe(0);
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect.poll(nudges).toBe(1);
+  await expect.poll(nudges).toBe(0);
+  await input.fill('Free @@@');
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect.poll(nudges).toBe(1);
+});
+
+test('home sections below the hero rise in as they come into view', async ({ page }) => {
+  await page.goto('/');
+  const how = page.locator('section[aria-labelledby="how-heading"]');
+  await how.scrollIntoViewIfNeeded();
+  await expect(how).toHaveAttribute('data-shown', '');
+  await expect.poll(() => how.evaluate((element) => getComputedStyle(element).opacity)).toBe('1');
+});
+
+test('My gardens only shows loading boxes when loading is slow', async ({ page, supabase }) => {
+  await supabase.signIn();
+  await page.route('**/rest/v1/memorials*', async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    await route.fallback();
+  });
+  await page.goto('/memorials');
+  const loading = page.locator('[data-loading]');
+  await expect(loading).toHaveCount(1);
+  expect(
+    await loading.evaluate((element) => Number(getComputedStyle(element).opacity)),
+  ).toBeLessThan(0.5);
+  await expect
+    .poll(() => loading.evaluate((element) => getComputedStyle(element).opacity))
+    .toBe('1');
 });
