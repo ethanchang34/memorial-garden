@@ -24,9 +24,10 @@ test.describe('finding a garden', () => {
   test('Find someone on the home page searches by name, ignoring accents', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: 'Find someone' }).click();
-    const box = page.getByRole('searchbox', { name: 'Search for a garden by name' });
+    const box = page.getByRole('combobox', { name: 'Search for a garden by name' });
     await expect(box).toBeFocused();
     await box.fill('martinez');
+    await expect(page.getByRole('option')).toHaveCount(1);
     await box.press('Enter');
 
     await expect(page).toHaveURL(/\/browse\?q=martinez$/);
@@ -39,13 +40,55 @@ test.describe('finding a garden', () => {
     await expect(page).toHaveURL(/\/m\/rosa-martinez-2024$/);
   });
 
-  test('results show as you type, without pressing Search', async ({ page, supabase }) => {
+  test('the home page suggests gardens under the box while you type', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: 'Find someone' }).click();
-    let box = page.getByRole('searchbox', { name: 'Search for a garden by name' });
+    const box = page.getByRole('combobox', { name: 'Search for a garden by name' });
+    await expect(box).toHaveAttribute('aria-expanded', 'false');
+    await box.pressSequentially('ro', { delay: 40 });
+    const list = page.getByRole('listbox', { name: 'Matching gardens' });
+    await expect(list.getByRole('option')).toHaveCount(1);
+    await expect(list.getByRole('option')).toContainText('Rosa Martínez');
+    await expect(box).toHaveAttribute('aria-expanded', 'true');
+    await expect(page).toHaveURL('/');
+    await expect(box).toBeFocused();
+
+    await box.press('ArrowDown');
+    await expect(list.getByRole('option').first()).toHaveAttribute('aria-selected', 'true');
+    await box.press('Escape');
+    await expect(list).toBeHidden();
+    await box.press('ArrowDown');
+    await expect(list).toBeVisible();
+    await box.press('Enter');
+    await expect(page).toHaveURL(/\/m\/rosa-martinez-2024$/);
+    await expect(page.getByRole('heading', { name: 'Rosa Martínez', level: 1 })).toBeVisible();
+
+    await page.goBack();
+    await expect(page).toHaveURL('/');
+    await page.getByRole('button', { name: 'Find someone' }).click();
+    const again = page.getByRole('combobox', { name: 'Search for a garden by name' });
+    await again.fill('ro');
+    await page.getByRole('option', { name: /Rosa Martínez/ }).click();
+    await expect(page).toHaveURL(/\/m\/rosa-martinez-2024$/);
+  });
+
+  test('the home page shows at most five suggestions', async ({ page, supabase }) => {
+    for (let index = 0; index < 7; index += 1)
+      supabase.memorials.push(
+        memorialRow({ slug: `rosa-${index}`, full_name: `Rosa ${index}`, died_date: '2020-01-01' }),
+      );
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Find someone' }).click();
+    await page.getByRole('combobox', { name: 'Search for a garden by name' }).fill('rosa');
+    await expect(page.getByRole('option')).toHaveCount(5);
+  });
+
+  test('results show as you type, without pressing Search', async ({ page, supabase }) => {
+    await page.goto('/browse');
+    const box = page.getByRole('searchbox', { name: 'Search for a garden by name' });
+    await expect(box).toBeFocused();
     await box.pressSequentially('ro', { delay: 40 });
     await expect(page).toHaveURL(/\/browse\?q=ro$/);
-    box = page.getByRole('searchbox', { name: 'Search for a garden by name' });
     await expect(box).toBeFocused();
     await expect(box).toHaveValue('ro');
     await expect(page.locator('[data-memorial-card]')).toHaveCount(1);
@@ -65,8 +108,6 @@ test.describe('finding a garden', () => {
     await box.fill('');
     await expect(page).toHaveURL(/\/browse$/);
     await expect(page.locator('[data-memorial-card]')).toHaveCount(0);
-    await page.goBack();
-    await expect(page).toHaveURL('/');
   });
 
   test('search results show a small drawing of each garden\u2019s stone', async ({

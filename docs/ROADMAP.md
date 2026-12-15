@@ -40,7 +40,7 @@ Each milestone is shippable on its own. Check items off as you go.
 - [ ] Serve public photos from a Cloudflare-proxied `media.` custom domain once the domain exists (needed for the CSAM Scanning Tool)
 - [x] "Place by the stone" (built 2026-12-09: owner only, one at a time, rippled-edge print leaning on the stone): open a photo from the Photos string and choose to place it at the grave; it appears in the garden as a small framed photo card standing on the ground, leaning against the headstone. Design the card art, its slot (clear of the vase, candles and incense), how many can be placed, and removing it
 - [x] Browse + search by name (memorial cards linking to each garden)
-- [x] Search as you type (2026-12-12)
+- [x] Search as you type (2026-12-12); home page suggestions under the box instead of jumping to the search page (2026-12-15)
 - [x] Photo of the person in search results (the photo by the stone, from a small preview made at upload; the stone drawing when there is none) (2026-12-13)
 - [x] Edit a memorial (`/m/:slug/edit`) and write the life story (`memorials.life_story`); drafts' slugs follow the name
 - [x] Share screen after publishing + Share button (native share sheet on phones)
