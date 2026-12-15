@@ -5,6 +5,7 @@ Agent skills used only for this project. Kiro loads `.kiro/skills/*/SKILL.md` fr
 | Skills | Source | License | Version |
 | --- | --- | --- | --- |
 | animate, animation-performance, animation-vocabulary, apple-design, ask-emil, ask-sonner, break-ui, choreograph, emil-design-eng, find-animation-opportunities, fix-layout-shift, gestures, improve-animations, interrupt-ui, learn-taste, mobile-native, pick-ui-library, prototype, remove-animations, review-animations | Emil Kowalski, https://github.com/emilkowalski/skills | MIT (`EMIL_LICENSE`) | commit in `EMIL_SOURCE` |
+| frontend-design | Anthropic, https://github.com/anthropics/skills (`skills/frontend-design`) | Apache 2.0 (`frontend-design/LICENSE.txt`) | commit in `frontend-design/SOURCE` |
 
 Left out: `animate-expo` and `write-swift` (React Native and Swift, which this site doesn't use).
 
