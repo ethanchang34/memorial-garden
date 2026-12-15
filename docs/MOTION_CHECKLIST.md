@@ -72,6 +72,7 @@ Hand tests for the small UI motions (WORK_LOG 74 to 77). The site has no custom 
 - [ ] The Photos and Notes panels slide up quickly.
 - [ ] Favorite: the heart pops, and the button doesn't fade while saving.
 - [ ] Tap Share on a shared garden. The phone's own share sheet opens.
+- [ ] Share to any app (or Copy) from the sheet. Petals rise from the Share button. Close the sheet without sharing: no petals.
 - [ ] Make a draft and tap Share this garden. The window says "Your garden is shared", and petals rise from its bottom edge.
 - [ ] Settings > Profile with "Admin", then "Free $$$": the box nudges on every save, and the message fades in.
 - [ ] Home search suggestions appear under the box and are easy to tap.

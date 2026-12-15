@@ -60,6 +60,7 @@ test('on a phone with a share sheet, Share opens it straight away', async ({ pag
   });
   expect(shared[0]?.url).toMatch(/\/m\/rosa-martinez-2024$/);
   await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.locator('[data-share-button] [data-petals] .ui-petal')).toHaveCount(9);
 });
 
 test('closing the share sheet without sharing does nothing else', async ({ page, isMobile }) => {
@@ -74,6 +75,7 @@ test('closing the share sheet without sharing does nothing else', async ({ page,
   await page.getByRole('button', { name: 'Share', exact: true }).click();
   await page.waitForTimeout(300);
   await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.locator('[data-share-button] [data-petals]')).toHaveCount(0);
 });
 
 test('on a computer with a share sheet, Share opens the window, and Share… opens the sheet', async ({
