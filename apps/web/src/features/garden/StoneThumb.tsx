@@ -1,6 +1,6 @@
 import { mixHex } from '@/core/timeOfDay';
 import type { StoneCarving, StoneShape } from '@/core/memorial';
-import { HEADSTONE } from './headstone';
+import { depthFaces, HEADSTONE } from './headstone';
 import { Emblem } from './Headstone';
 import { ORCHARD } from './palette';
 import { STONE_SHAPES } from './stoneShapes';
@@ -58,6 +58,23 @@ export function StoneThumb({
         transform={`translate(${depth.x} ${depth.y})`}
         fill={mixHex(P.stone, P.stoneShade, 0.3)}
       />
+      {depthFaces(S.face, depth).map((side) => {
+        const fill = mixHex(
+          mixHex(P.stone, P.stoneShade, 0.32),
+          mixHex(P.stone, P.sun, 0.3),
+          side.light,
+        );
+        return (
+          <path
+            key={side.light}
+            d={side.d}
+            fill={fill}
+            stroke={fill}
+            strokeWidth="0.6"
+            strokeLinejoin="round"
+          />
+        );
+      })}
       <path
         d={S.face}
         fill={face}
