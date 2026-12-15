@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { FULL_DAYS, GROWTH_EASE, grimeLevel } from '@/core/weathering';
 import {
   baseLine,
+  castShadow,
   depthFaces,
   flattenPath,
   HEADSTONE,
@@ -88,5 +89,14 @@ describe('depthFaces', () => {
 
   it('draws the base line along the bottom and up the side', () => {
     expect(baseLine('M0 10 L0 0 L10 0 L10 10Z', { x: 6, y: -5 })).toBe('M0 10 L10 10 L16 5');
+  });
+});
+
+describe('castShadow', () => {
+  it('starts exactly at the bottom corners of the stone', () => {
+    expect(castShadow(HEADSTONE.face)).toBe('M332 392 L468 392 L452 399.5 L306 399.5Z');
+    expect(castShadow('M342 392 L342 218 L458 218 L458 392Z')).toBe(
+      'M342 392 L458 392 L442 399.5 L316 399.5Z',
+    );
   });
 });
