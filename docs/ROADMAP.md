@@ -170,7 +170,11 @@ Not started. Each needs research first, then an owner decision on whether it hel
 - [ ] "Learn more" hover
 - [ ] Checkbox check
 
+- [ ] Phone: a brief hitch remains when a keepsake panel opens (about 100 ms with the CPU slowed 6×, owner: "better than before", acceptable for now). It's the panel building every card at once; open the panel frame first and fill in the cards a frame later if it ever bothers him. Measured in Chrome; his iPhone uses Safari.
+
 ### Motion rules (apply to the whole site, owner decision)
+
+Page-by-page check of the rules below and the open transitions: `docs/MOTION_AUDIT.md` (2026-12-15), with suggested fixes and feature ideas for the owner to pick from.
 
 - [x] Ease-out for entrances, 250 ms (lists and garden page 2026-12-14; dialogs, phone sheets and the life story drawer 2026-12-15, owner decision; they were 320–380 ms)
 - [x] Dropdowns at 150–250 ms (menus 200 ms before 2026-12-14; the morph runs 280 ms so it can be seen, close 180 ms)
