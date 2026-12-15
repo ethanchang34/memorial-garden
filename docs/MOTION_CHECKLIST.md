@@ -50,6 +50,14 @@ Hand tests for the small UI motions (WORK_LOG 74 to 77). The site has no custom 
 - [ ] Start typing again right after clicking ×. The new text shows normally.
 - [ ] Results rise into place one after another as you type.
 
+### Home search suggestions
+
+- [ ] On the home page, tap Find someone and type "ro". The page stays put, and matching gardens appear in a list under the box (picture, name, years), one after another.
+- [ ] Click a suggestion. It opens that garden.
+- [ ] Type again and press Enter (or click Search). It goes to the full results page.
+- [ ] Use the down and up arrows to move through the list, then Enter to open the highlighted garden. Escape closes the list.
+- [ ] Clicking elsewhere closes the list.
+
 ### Pages
 
 - [x] On the home page, the small heading, the big title and the text under it rise in one after another.
@@ -66,6 +74,7 @@ Hand tests for the small UI motions (WORK_LOG 74 to 77). The site has no custom 
 - [ ] Tap Share on a shared garden. The phone's own share sheet opens.
 - [ ] Make a draft and tap Share this garden. The window says "Your garden is shared", and petals rise from its bottom edge.
 - [ ] Settings > Profile with "Admin", then "Free $$$": the box nudges on every save, and the message fades in.
+- [ ] Home search suggestions appear under the box and are easy to tap.
 - [ ] Search: the × is easy to hit with a thumb. Tapping it dissolves the words, and the keyboard stays up.
 - [ ] Home page: the hero rises in, and the sections below rise in as you scroll.
 - [ ] A garden fades in, and the name and years rise in line by line.

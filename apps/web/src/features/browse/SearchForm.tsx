@@ -1,24 +1,30 @@
 import { Search, X } from 'lucide-react';
-import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { SEARCH_MAX_LENGTH } from '@/core/memorial';
+import { useDateFormat } from '@/app/useDateFormat';
+import { SEARCH_MAX_LENGTH, searchQuery, type Memorial } from '@/core/memorial';
 import { cn } from '@/lib/utils';
+import { CardPicture } from './MemorialCard';
+import { useMemorialSearch } from './useBrowse';
 
 export const SEARCH_TYPING_PAUSE_MS = 300;
 const DISSOLVE_MS = 240;
 const DISSOLVE_STAGGER_MS = 40;
+const SUGGESTION_LIMIT = 5;
 
 export function SearchForm({
   initial = '',
   autoFocus = false,
   onSearch,
+  suggest = false,
 }: {
   initial?: string;
   autoFocus?: boolean;
   onSearch?: (query: string) => void;
+  suggest?: boolean;
 }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -27,6 +33,15 @@ export function SearchForm({
   const sent = useRef(initial);
   const field = useRef<HTMLInputElement>(null);
   const [dissolving, setDissolving] = useState<string | null>(null);
+  const listId = useId();
+  const [typed, setTyped] = useState(initial);
+  const [focused, setFocused] = useState(false);
+  const [dismissed, setDismissed] = useState(false);
+  const [active, setActive] = useState(-1);
+  const found = useMemorialSearch(suggest ? searchQuery(typed) : null);
+  const suggestions =
+    suggest && searchQuery(typed) !== null ? (found.data ?? []).slice(0, SUGGESTION_LIMIT) : [];
+  const open = focused && !dismissed && suggestions.length > 0 && value.trim() !== '';
 
   useEffect(() => {
     const input = field.current;
@@ -40,6 +55,12 @@ export function SearchForm({
     sent.current = initial;
     setValue(initial);
   }, [initial]);
+
+  useEffect(() => {
+    if (!suggest) return undefined;
+    const timer = window.setTimeout(() => setTyped(value.trim()), SEARCH_TYPING_PAUSE_MS);
+    return () => window.clearTimeout(timer);
+  }, [value, suggest]);
 
   useEffect(() => {
     if (!onSearch) return undefined;
@@ -68,6 +89,35 @@ export function SearchForm({
     field.current?.focus();
   }
 
+  function goTo(memorial: Memorial) {
+    void navigate(`/m/${memorial.slug}`);
+  }
+
+  function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (!suggest) return;
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      if (suggestions.length === 0) return;
+      event.preventDefault();
+      setDismissed(false);
+      const step = event.key === 'ArrowDown' ? 1 : -1;
+      setActive((current) => {
+        const next = current + step;
+        if (next < -1) return suggestions.length - 1;
+        if (next >= suggestions.length) return -1;
+        return next;
+      });
+    } else if (event.key === 'Enter' && open && active >= 0) {
+      const chosen = suggestions[active];
+      if (!chosen) return;
+      event.preventDefault();
+      goTo(chosen);
+    } else if (event.key === 'Escape' && open) {
+      event.preventDefault();
+      setDismissed(true);
+      setActive(-1);
+    }
+  }
+
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const next = value.trim();
@@ -78,7 +128,7 @@ export function SearchForm({
   }
 
   return (
-    <form role="search" onSubmit={onSubmit} className="flex w-full max-w-md gap-2">
+    <form role="search" onSubmit={onSubmit} className="relative flex w-full max-w-md gap-2">
       <label htmlFor={inputId} className="sr-only">
         {t('home.findLabel')}
       </label>
@@ -95,7 +145,24 @@ export function SearchForm({
           onChange={(event) => {
             setDissolving(null);
             setValue(event.target.value);
+            setDismissed(false);
+            setActive(-1);
           }}
+          onKeyDown={onKeyDown}
+          onFocus={() => setFocused(true)}
+          onBlur={() => {
+            setFocused(false);
+            setActive(-1);
+          }}
+          {...(suggest
+            ? {
+                role: 'combobox',
+                'aria-autocomplete': 'list' as const,
+                'aria-expanded': open,
+                'aria-controls': listId,
+                'aria-activedescendant': open && active >= 0 ? `${listId}-${active}` : undefined,
+              }
+            : {})}
           className={cn(
             'pr-12 [&::-webkit-search-cancel-button]:appearance-none',
             dissolving !== null && 'placeholder:text-transparent',
@@ -133,10 +200,72 @@ export function SearchForm({
           </button>
         ) : null}
       </div>
+      {suggest ? (
+        <ul
+          id={listId}
+          role="listbox"
+          aria-label={t('home.suggestionsLabel')}
+          hidden={!open}
+          className="border-border bg-popover text-popover-foreground shadow-lift absolute top-full right-0 left-0 z-30 mt-2 flex flex-col gap-0.5 rounded-lg border p-1.5"
+          data-suggestions=""
+        >
+          {open
+            ? suggestions.map((memorial, index) => (
+                <Suggestion
+                  key={memorial.id}
+                  id={`${listId}-${index}`}
+                  memorial={memorial}
+                  active={index === active}
+                  onChoose={() => goTo(memorial)}
+                  onHover={() => setActive(index)}
+                />
+              ))
+            : null}
+        </ul>
+      ) : null}
       <Button type="submit" variant="secondary">
         <Search aria-hidden="true" />
         <span className="max-[359px]:sr-only">{t('home.findSubmit')}</span>
       </Button>
     </form>
+  );
+}
+
+function Suggestion({
+  id,
+  memorial,
+  active,
+  onChoose,
+  onHover,
+}: {
+  id: string;
+  memorial: Memorial;
+  active: boolean;
+  onChoose: () => void;
+  onHover: () => void;
+}) {
+  const format = useDateFormat();
+  return (
+    <li
+      id={id}
+      role="option"
+      aria-selected={active}
+      onMouseDown={(event) => event.preventDefault()}
+      onClick={onChoose}
+      onMouseMove={onHover}
+      className={cn(
+        'min-h-touch flex cursor-pointer items-center gap-3 rounded-md px-2 py-1.5',
+        active && 'bg-accent text-accent-foreground',
+      )}
+      data-suggestion=""
+    >
+      <CardPicture memorial={memorial} size="small" />
+      <span className="flex min-w-0 flex-col">
+        <span className="font-display truncate text-lg">{memorial.fullName}</span>
+        <span className="text-muted-foreground text-sm">
+          {format.lifespan(memorial.born, memorial.died)}
+        </span>
+      </span>
+    </li>
   );
 }

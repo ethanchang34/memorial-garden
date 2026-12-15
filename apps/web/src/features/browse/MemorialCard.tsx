@@ -4,8 +4,15 @@ import { useServices } from '@/app/services';
 import { useDateFormat } from '@/app/useDateFormat';
 import type { Memorial } from '@/core/memorial';
 import { StoneThumb } from '@/features/garden/StoneThumb';
+import { cn } from '@/lib/utils';
 
-function CardPicture({ memorial }: { memorial: Memorial }) {
+export function CardPicture({
+  memorial,
+  size = 'large',
+}: {
+  memorial: Memorial;
+  size?: 'large' | 'small';
+}) {
   const services = useServices();
   const [failed, setFailed] = useState(false);
   const photo = memorial.stonePhotoId;
@@ -17,7 +24,10 @@ function CardPicture({ memorial }: { memorial: Memorial }) {
         loading="lazy"
         decoding="async"
         onError={() => setFailed(true)}
-        className="border-border size-16 shrink-0 rounded-lg border object-cover"
+        className={cn(
+          'border-border shrink-0 rounded-lg border object-cover',
+          size === 'large' ? 'size-16' : 'size-10',
+        )}
         data-card-photo={photo}
       />
     );
@@ -25,7 +35,7 @@ function CardPicture({ memorial }: { memorial: Memorial }) {
     <StoneThumb
       shape={memorial.stoneShape}
       carving={memorial.stoneCarving}
-      className="h-16 w-14 shrink-0"
+      className={size === 'large' ? 'h-16 w-14 shrink-0' : 'h-10 w-9 shrink-0'}
     />
   );
 }

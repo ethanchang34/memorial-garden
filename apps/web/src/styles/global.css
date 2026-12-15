@@ -1977,6 +1977,25 @@ body:has([data-garden]) .site-header[data-over-garden] {
   .ui-menu[data-state='closed'] {
     pointer-events: none;
   }
+  [data-suggestions]:not([hidden]) {
+    animation: ui-reveal 200ms var(--ease-soft) both;
+  }
+  [data-suggestions] > li {
+    animation: ui-menu-row 220ms var(--ease-soft) both;
+    animation-delay: 60ms;
+  }
+  [data-suggestions] > li:nth-child(2) {
+    animation-delay: 90ms;
+  }
+  [data-suggestions] > li:nth-child(3) {
+    animation-delay: 120ms;
+  }
+  [data-suggestions] > li:nth-child(4) {
+    animation-delay: 150ms;
+  }
+  [data-suggestions] > li:nth-child(5) {
+    animation-delay: 180ms;
+  }
   .ui-menu[data-state='open'] > * {
     animation: ui-menu-row 220ms var(--ease-soft) both;
     animation-delay: 100ms;
