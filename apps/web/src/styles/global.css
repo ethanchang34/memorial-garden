@@ -981,21 +981,21 @@ h1 {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  [data-garden]:has([data-overlay='candle'] button:hover) [data-slot='candle'],
-  [data-garden]:has([data-overlay='flower'] button:hover) [data-slot='vase'],
-  [data-garden]:has([data-overlay='incense'] button:hover) [data-slot='incense'],
-  [data-garden]:has([data-overlay='photo'] button:hover) [data-slot='photo'],
-  [data-garden]:has([data-overlay='companion'] button:hover) [data-slot='companion'] {
+  [data-garden][data-hover~='candle'] [data-slot='candle'],
+  [data-garden][data-hover~='flower'] [data-slot='vase'],
+  [data-garden][data-hover~='incense'] [data-slot='incense'],
+  [data-garden][data-hover~='photo'] [data-slot='photo'],
+  [data-garden][data-hover~='companion'] [data-slot='companion'] {
     transform: translateY(-1px) scale(var(--lift-scale));
     filter: drop-shadow(0 3px 3px color-mix(in srgb, var(--color-ink) 22%, transparent));
   }
 }
 
-[data-garden]:has([data-overlay='candle'] button:focus-visible) [data-slot='candle'],
-[data-garden]:has([data-overlay='flower'] button:focus-visible) [data-slot='vase'],
-[data-garden]:has([data-overlay='incense'] button:focus-visible) [data-slot='incense'],
-[data-garden]:has([data-overlay='photo'] button:focus-visible) [data-slot='photo'],
-[data-garden]:has([data-overlay='companion'] button:focus-visible) [data-slot='companion'] {
+[data-garden][data-focus~='candle'] [data-slot='candle'],
+[data-garden][data-focus~='flower'] [data-slot='vase'],
+[data-garden][data-focus~='incense'] [data-slot='incense'],
+[data-garden][data-focus~='photo'] [data-slot='photo'],
+[data-garden][data-focus~='companion'] [data-slot='companion'] {
   transform: translateY(-1px) scale(var(--lift-scale));
   filter: drop-shadow(0 3px 3px color-mix(in srgb, var(--color-ink) 22%, transparent));
 }
@@ -1005,16 +1005,16 @@ h1 {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  [data-garden]:has([data-overlay='stone'] button:hover) [data-slot='stone'] {
+  [data-garden][data-hover~='stone'] [data-slot='stone'] {
     filter: brightness(1.05);
   }
 }
 
-[data-garden]:has([data-overlay='stone'] button:focus-visible) [data-slot='stone'] {
+[data-garden][data-focus~='stone'] [data-slot='stone'] {
   filter: brightness(1.05);
 }
 
-[data-garden]:has([data-overlay='stone'] button:active) [data-slot='stone'] {
+[data-garden][data-press~='stone'] [data-slot='stone'] {
   filter: brightness(0.97);
   transition-duration: 140ms;
 }
@@ -1024,19 +1024,19 @@ h1 {
     transform: none !important;
   }
 
-  [data-garden]:has([data-overlay] button:hover) [data-slot],
-  [data-garden]:has([data-overlay] button:focus-visible) [data-slot] {
+  [data-garden][data-hover] [data-slot],
+  [data-garden][data-focus] [data-slot] {
     filter: brightness(1.1);
   }
 }
 
-[data-garden]:has([data-overlay='flower'] button:active) [data-slot='vase'],
-[data-garden]:has([data-overlay='candle'] button:active) [data-slot='candle'],
-[data-garden]:has([data-overlay='incense'] button:active) [data-slot='incense'],
-[data-garden]:has([data-overlay='photo'] button:active) [data-slot='photo'],
-[data-garden]:has([data-overlay='companion'] button:active) [data-slot='companion'],
-[data-garden]:has([data-overlay='candle'] [data-holding]) [data-slot='candle'],
-[data-garden]:has([data-overlay='incense'] [data-holding]) [data-slot='incense'] {
+[data-garden][data-press~='flower'] [data-slot='vase'],
+[data-garden][data-press~='candle'] [data-slot='candle'],
+[data-garden][data-press~='incense'] [data-slot='incense'],
+[data-garden][data-press~='photo'] [data-slot='photo'],
+[data-garden][data-press~='companion'] [data-slot='companion'],
+[data-garden][data-hold~='candle'] [data-slot='candle'],
+[data-garden][data-hold~='incense'] [data-slot='incense'] {
   transform: translateY(0.5px) scale(calc(2 - var(--lift-scale)));
   filter: drop-shadow(0 1px 1px color-mix(in srgb, var(--color-ink) 30%, transparent));
   transition-duration: 140ms;
@@ -1078,11 +1078,11 @@ h1 {
   }
 }
 
-[data-garden]:has([data-overlay='candle'] [data-ack]) [data-glow] > * {
+[data-garden][data-ack~='candle'] [data-glow] > * {
   animation: garden-glow-ack 2s cubic-bezier(0.2, 0.7, 0.3, 1);
 }
 
-[data-garden]:has([data-overlay='incense'] [data-ack]) [data-slot='incense'] .garden-ember {
+[data-garden][data-ack~='incense'] [data-slot='incense'] .garden-ember {
   transform-box: fill-box;
   transform-origin: center;
   animation:
@@ -1094,24 +1094,24 @@ h1 {
   transition: stroke-width 1.6s ease-out;
 }
 
-[data-garden]:has([data-overlay='incense'] [data-ack]) [data-slot='incense'] .garden-smoke {
+[data-garden][data-ack~='incense'] [data-slot='incense'] .garden-smoke {
   stroke-width: 2.6;
   transition-duration: 300ms;
 }
 
-[data-garden]:has([data-overlay='stone'] [data-ack]) [data-slot='stone'] {
+[data-garden][data-ack~='stone'] [data-slot='stone'] {
   animation: garden-stone-ack 2s cubic-bezier(0.2, 0.7, 0.3, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-garden]:has([data-overlay] button:active) [data-slot],
-  [data-garden]:has([data-overlay] [data-holding]) [data-slot] {
+  [data-garden][data-press] [data-slot],
+  [data-garden][data-hold] [data-slot] {
     filter: brightness(0.92);
   }
 
-  [data-garden]:has([data-overlay='candle'] [data-ack]) [data-glow] > *,
-  [data-garden]:has([data-overlay='incense'] [data-ack]) [data-slot='incense'] .garden-ember,
-  [data-garden]:has([data-overlay='stone'] [data-ack]) [data-slot='stone'] {
+  [data-garden][data-ack~='candle'] [data-glow] > *,
+  [data-garden][data-ack~='incense'] [data-slot='incense'] .garden-ember,
+  [data-garden][data-ack~='stone'] [data-slot='stone'] {
     animation: none;
     filter: brightness(1.15);
   }
@@ -1297,23 +1297,41 @@ h1 {
   }
 }
 
+.garden-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  will-change: transform;
+}
+
 .garden-frame {
   height: calc(80svh + var(--header-height));
 }
 
-:root:has([data-garden], [data-garden-loading]) {
+@property --removed-body-scroll-bar-size {
+  syntax: '*';
+  inherits: false;
+}
+
+[data-garden] {
+  pointer-events: auto;
+}
+
+html[data-garden-page] {
   scroll-padding-top: var(--header-height);
 }
 
-body:has([data-garden], [data-garden-loading]) [data-draft-notice] {
+html[data-garden-page] body [data-draft-notice] {
   margin-top: calc(var(--header-height) + 1rem);
 }
 
-body:has([data-garden], [data-garden-loading]) {
+html[data-garden-page] body {
   background: color-mix(in srgb, var(--color-bg) 86%, var(--color-gold));
 }
 
-body:has([data-garden], [data-garden-loading]) .site-header {
+html[data-garden-page] body .site-header {
   position: fixed;
   inset: 0 0 auto;
   z-index: 40;
@@ -1326,7 +1344,7 @@ body:has([data-garden], [data-garden-loading]) .site-header {
     box-shadow 250ms var(--ease-soft);
 }
 
-body:has([data-garden]) .site-header[data-over-garden] {
+html[data-garden-page] .site-header[data-over-garden] {
   background: linear-gradient(
     to bottom,
     color-mix(in srgb, var(--color-ink) 30%, transparent),

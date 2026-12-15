@@ -1,0 +1,58 @@
+import { expect, memorialRow, test } from './fixtures';
+
+const SLUG = 'rosa-martinez-2024';
+
+test.beforeEach(({ supabase }) => {
+  supabase.memorials.push(
+    memorialRow({ slug: SLUG, full_name: 'Rosa Martínez', died_date: '2024-07-19' }),
+  );
+});
+
+for (const name of ['Notes', 'Photos', 'Voice memos']) {
+  test(`falling leaves keep moving while ${name} is open`, async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-11-10T22:30:00'));
+    await page.goto(`/m/${SLUG}`);
+    await page.getByRole('button', { name, exact: true }).click();
+    await expect(page.getByRole('dialog', { name })).toBeVisible();
+    const running = () =>
+      page.evaluate(
+        () =>
+          document
+            .getAnimations()
+            .filter(
+              (animation) =>
+                animation.playState === 'running' &&
+                animation.effect instanceof KeyframeEffect &&
+                animation.effect.target instanceof Element &&
+                animation.effect.target.closest('[data-layer="ambient"]'),
+            ).length,
+      );
+    await expect.poll(running).toBeGreaterThan(0);
+    const leaves = page.locator('[data-layer="ambient"] .garden-leaf-fall');
+    await expect(leaves.first()).toBeAttached();
+  });
+}
+
+test('only garden pages mark the page as a garden page', async ({ page }) => {
+  await page.goto(`/m/${SLUG}`);
+  await expect(page.locator('[data-garden]')).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('data-garden-page', '');
+  await page.goto('/');
+  await expect(page.locator('html')).not.toHaveAttribute('data-garden-page');
+});
+
+test('hovering or focusing a garden object marks it on the garden', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'hover is for computers');
+  await page.goto(`/m/${SLUG}`);
+  const garden = page.locator('[data-garden]');
+  const candle = page.locator('[data-overlay="candle"] button');
+  await candle.hover();
+  await expect(garden).toHaveAttribute('data-hover', 'candle');
+  await page.mouse.move(5, 5);
+  await expect(garden).not.toHaveAttribute('data-hover');
+  await page.keyboard.press('Tab');
+  await candle.focus();
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Tab');
+  await expect(garden).toHaveAttribute('data-focus', /\w/);
+});

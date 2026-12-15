@@ -8,7 +8,7 @@ export function OgImagePage() {
   const [now] = useState(() => GOLDEN_HOUR);
   return (
     <div className="fixed inset-0 z-[100] bg-black" data-og="">
-      <div className="h-[630px] w-[1200px]">
+      <div className="relative h-[630px] w-[1200px]">
         <GardenScene
           name=""
           dates=""

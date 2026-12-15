@@ -65,7 +65,14 @@ Hand tests for the small UI motions (WORK_LOG 74 to 77). The site has no custom 
 - [x] A garden fades in, and the name, years and buttons rise in line by line.
 - [ ] My gardens shows no empty boxes while it loads (on a slow connection, faint boxes appear after half a second), then the rows rise in one after another.
 
+### Garden speed
+
+- [ ] Open Notes, Photos and Voice memos on a garden. Each opens without a pause, and the falling leaves (and fireflies in the evening) keep moving behind the panel.
+- [ ] Hover the candles, vase, incense, stone and companion. Each still lifts or brightens as before, and the garden looks the same as before.
+
 ## Phone (later)
+
+- [ ] Open Notes, Photos and Voice memos. No freeze; leaves and fireflies keep moving behind the panel.
 
 - [ ] Pressing any button dips it slightly, and it springs back when you let go.
 - [ ] Both menus (music and your name) open fully on screen, grow out of their button, and never change Music or Sound effects by themselves.

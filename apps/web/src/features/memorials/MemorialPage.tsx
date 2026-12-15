@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router';
 import { toast } from 'sonner';
 import { useDateFormat } from '@/app/useDateFormat';
+import { useGardenPage } from '@/features/garden/useGardenPage';
+import { useGardenStates } from '@/features/garden/useGardenStates';
 import { Button } from '@/components/ui/button';
 import type { HoldState } from '@/components/ui/hold-button';
 import { NO_CANDLES } from '@/core/candles';
@@ -60,6 +62,9 @@ export function MemorialPage() {
 }
 
 function MemorialView({ memorial }: { memorial: Memorial }) {
+  useGardenPage();
+  const gardenFrame = useRef<HTMLElement>(null);
+  useGardenStates(gardenFrame);
   const { t } = useTranslation();
   const format = useDateFormat();
   const session = useSession();
@@ -262,7 +267,11 @@ function MemorialView({ memorial }: { memorial: Memorial }) {
           </Button>
         </div>
       ) : null}
-      <figure className="garden-frame relative min-h-72 w-full overflow-hidden" data-garden="">
+      <figure
+        ref={gardenFrame}
+        className="garden-frame relative min-h-72 w-full overflow-hidden"
+        data-garden=""
+      >
         <GardenScene
           name={memorial.fullName}
           dates={format.lifespan(memorial.born, memorial.died)}
@@ -354,6 +363,7 @@ function MemorialView({ memorial }: { memorial: Memorial }) {
 }
 
 function GardenSkeleton({ label }: { label: string }) {
+  useGardenPage();
   return (
     <div className="flex flex-col" data-garden-loading="">
       <div
