@@ -5,6 +5,7 @@ import { mixHex } from '@/core/timeOfDay';
 import { FULL_DAYS, GROWTH_EASE } from '@/core/weathering';
 import {
   baseLine,
+  castShadow,
   depthFaces,
   HEADSTONE,
   hash,
@@ -251,7 +252,7 @@ export function Headstone({
           opacity="0.7"
         />
       </g>
-      <path d={plinth.cast} fill={p.shadow} opacity="0.12" />
+      <path d={castShadow(S.face)} fill={p.shadow} opacity="0.12" />
 
       <path
         d={S.face}

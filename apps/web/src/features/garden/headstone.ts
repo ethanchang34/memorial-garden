@@ -10,7 +10,6 @@ export const HEADSTONE = {
     front: 'M300 400 L480 400 L480 416 L300 416Z',
     side: 'M480 400 L500 384 L500 400 L480 416Z',
     lip: 'M300 400 L480 400 L480 402.5 L300 402.5Z',
-    cast: 'M332 392 L468 392 L452 399.5 L306 399.5Z',
   },
   nameCenter: 290,
   nameBox: { maxWidth: 96, maxSize: 17, minSize: 10, comfortableSize: 14, maxLines: 3 },
@@ -134,6 +133,15 @@ export function depthFaces(face: string, depth: Point): DepthFace[] {
     .map(([light, quads]) => ({ light, d: quads.join(' ') }));
   depthCache.set(key, faces);
   return faces;
+}
+
+export function castShadow(face: string): string {
+  const points = flattenPath(face).flat();
+  const bottom = Math.max(...points.map((pt) => pt.y));
+  const row = points.filter((pt) => Math.abs(pt.y - bottom) < 0.5);
+  const left = Math.min(...row.map((pt) => pt.x));
+  const right = Math.max(...row.map((pt) => pt.x));
+  return `M${left} ${bottom} L${right} ${bottom} L${right - 16} 399.5 L${left - 26} 399.5Z`;
 }
 
 export function baseLine(face: string, depth: Point): string {
