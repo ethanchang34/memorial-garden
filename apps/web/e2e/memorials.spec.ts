@@ -225,7 +225,7 @@ test.describe('garden scene', () => {
       await expect(scene).toHaveAttribute('data-phase', phase);
       await expect(scene.getByText('Rosa Martínez')).toBeAttached();
       await expect(scene.getByText('1932 – 2024')).toBeAttached();
-      const count = await scene.locator('[data-firefly]').count();
+      const count = await page.locator('[data-garden] [data-firefly]').count();
       expect(count).toBeGreaterThanOrEqual(fireflies[0]);
       expect(count).toBeLessThanOrEqual(fireflies[1]);
       if (process.env['GARDEN_SHOTS']) {
