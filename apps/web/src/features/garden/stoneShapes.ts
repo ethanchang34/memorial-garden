@@ -25,7 +25,6 @@ export type StoneShapeSpec = {
   nameCenter: number;
   nameBox: NameBox;
   emblem: { x: number; y: number; scale: number } | null;
-  side: boolean;
   top: number;
   dateSize?: number;
 };
@@ -41,7 +40,6 @@ export const STONE_SHAPES: Record<StoneShape, StoneShapeSpec> = {
     nameCenter: HEADSTONE.nameCenter,
     nameBox: NAME,
     emblem: { x: 400, y: 222, scale: 1 },
-    side: true,
     top: 188,
   },
   slab: {
@@ -52,7 +50,6 @@ export const STONE_SHAPES: Record<StoneShape, StoneShapeSpec> = {
     nameCenter: 286,
     nameBox: NAME,
     emblem: { x: 400, y: 222, scale: 1 },
-    side: true,
     top: 188,
   },
   tablet: {
@@ -63,7 +60,6 @@ export const STONE_SHAPES: Record<StoneShape, StoneShapeSpec> = {
     nameCenter: 286,
     nameBox: NAME,
     emblem: { x: 400, y: 222, scale: 1 },
-    side: true,
     top: 188,
   },
   serpentine: {
@@ -76,19 +72,19 @@ export const STONE_SHAPES: Record<StoneShape, StoneShapeSpec> = {
     nameCenter: 292,
     nameBox: NAME,
     emblem: { x: 400, y: 232, scale: 0.9 },
-    side: true,
     top: 188,
   },
   gothic: {
-    face: 'M332 392 L332 250 Q334 214 400 184 Q466 214 468 250 L468 392Z',
-    groove: 'M343 389 L343 252 Q345 222 400 196 Q455 222 457 252 L457 389',
-    crown: 'M332 300 L332 250 Q334 214 400 184 Q466 214 468 250 L468 286',
+    face: 'M332 392 L332 282 Q332.0 260.6 340.4 240.8 Q348.9 221.1 364.4 206.3 Q379.9 191.5 400.0 184.0 Q420.1 191.5 435.6 206.3 Q451.1 221.1 459.6 240.8 Q468.0 260.6 468.0 282.0 L468 392Z',
+    groove:
+      'M343 389 L343 284 Q343.0 265.3 350.0 247.9 Q357.0 230.6 370.0 217.1 Q382.9 203.6 400.0 196.0 Q417.1 203.6 430.0 217.1 Q443.0 230.6 450.0 247.9 Q457.0 265.3 457.0 284.0 L457 389',
+    crown:
+      'M332 310 L332 282 Q332.0 260.6 340.4 240.8 Q348.9 221.1 364.4 206.3 Q379.9 191.5 400.0 184.0 Q420.1 191.5 435.6 206.3 Q451.1 221.1 459.6 240.8 Q468.0 260.6 468.0 282.0 L468 296',
     foot: HEADSTONE.foot,
     nameCenter: 296,
     nameBox: NAME,
     emblem: { x: 400, y: 236, scale: 0.9 },
-    side: true,
-    top: 187,
+    top: 184,
   },
   cross: {
     face: 'M332 392 L332 300 L380 300 L380 254 L346 254 L346 228 L380 228 L380 188 L420 188 L420 228 L454 228 L454 254 L420 254 L420 300 L468 300 L468 392Z',
@@ -99,7 +95,6 @@ export const STONE_SHAPES: Record<StoneShape, StoneShapeSpec> = {
     nameCenter: 336,
     nameBox: { maxWidth: 100, maxSize: 14, minSize: 9, comfortableSize: 12, maxLines: 2 },
     emblem: null,
-    side: false,
     top: 188,
   },
   celtic: {
@@ -111,7 +106,6 @@ export const STONE_SHAPES: Record<StoneShape, StoneShapeSpec> = {
     nameCenter: 336,
     nameBox: { maxWidth: 100, maxSize: 14, minSize: 9, comfortableSize: 12, maxLines: 2 },
     emblem: null,
-    side: false,
     top: 186,
   },
   pillar: {
@@ -123,7 +117,6 @@ export const STONE_SHAPES: Record<StoneShape, StoneShapeSpec> = {
     nameBox: { maxWidth: 66, maxSize: 14, minSize: 9, comfortableSize: 12, maxLines: 4 },
     emblem: { x: 400, y: 224, scale: 0.75 },
     dateSize: 8.5,
-    side: false,
     top: 185,
   },
   stele: {
@@ -134,7 +127,6 @@ export const STONE_SHAPES: Record<StoneShape, StoneShapeSpec> = {
     nameCenter: 296,
     nameBox: { maxWidth: 84, maxSize: 16, minSize: 10, comfortableSize: 13, maxLines: 3 },
     emblem: { x: 400, y: 254, scale: 0.85 },
-    side: false,
     top: 194,
   },
 };

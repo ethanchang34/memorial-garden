@@ -1,12 +1,10 @@
 export const HEADSTONE = {
   depth: { x: 6, y: -5 },
   face: 'M332 392 L332 246 Q332 188 400 188 Q468 188 468 246 L468 392Z',
-  side: 'M468 246 L474 241 L474 387 L468 392Z',
   groove: 'M343 389 L343 248 Q343 199 400 199 Q457 199 457 248 L457 389',
   crown: 'M332 300 L332 246 Q332 188 400 188 Q468 188 468 246 L468 286',
   foot: 'M331 391 L469 391',
   ledge: 'M302 399.5 L478 399.5 L497 385',
-  baseLine: 'M332 392 L468 392 L474 387',
   plinth: {
     top: 'M300 400 L480 400 L500 384 L320 384Z',
     front: 'M300 400 L480 400 L480 416 L300 416Z',
@@ -21,8 +19,30 @@ export const HEADSTONE = {
 export type Point = { x: number; y: number };
 export type PathSample = Point & { nx: number; ny: number; t: number };
 
+function arcPoints(from: Point, to: Point, radius: number, large: boolean, sweep: boolean) {
+  const mx = (from.x - to.x) / 2;
+  const my = (from.y - to.y) / 2;
+  const r = Math.max(radius, Math.hypot(mx, my));
+  const k =
+    (large === sweep ? -1 : 1) *
+    Math.sqrt(Math.max(0, (r * r - mx * mx - my * my) / (mx * mx + my * my || 1)));
+  const cx = (from.x + to.x) / 2 + k * my;
+  const cy = (from.y + to.y) / 2 - k * mx;
+  const start = Math.atan2(from.y - cy, from.x - cx);
+  let span = Math.atan2(to.y - cy, to.x - cx) - start;
+  if (sweep && span < 0) span += Math.PI * 2;
+  if (!sweep && span > 0) span -= Math.PI * 2;
+  const steps = Math.max(4, Math.ceil(Math.abs(span) / (Math.PI / 16)));
+  const points: Point[] = [];
+  for (let k2 = 1; k2 <= steps; k2 += 1) {
+    const a = start + (span * k2) / steps;
+    points.push({ x: cx + r * Math.cos(a), y: cy + r * Math.sin(a) });
+  }
+  return points;
+}
+
 export function flattenPath(d: string): Point[][] {
-  const tokens = d.match(/[MLQZ]|-?\d*\.?\d+/g) ?? [];
+  const tokens = d.match(/[MLQAZ]|-?\d*\.?\d+/g) ?? [];
   const runs: Point[][] = [];
   let run: Point[] = [];
   let cur: Point = { x: 0, y: 0 };
@@ -31,7 +51,7 @@ export function flattenPath(d: string): Point[][] {
   let i = 0;
   const num = () => Number(tokens[i++]);
   while (i < tokens.length) {
-    if (/[MLQZ]/.test(tokens[i]!)) cmd = tokens[i++]!;
+    if (/[MLQAZ]/.test(tokens[i]!)) cmd = tokens[i++]!;
     if (cmd === 'M') {
       if (run.length > 1) runs.push(run);
       cur = { x: num(), y: num() };
@@ -51,6 +71,15 @@ export function flattenPath(d: string): Point[][] {
         run.push({ x: a * cur.x + b * c.x + t * t * e.x, y: a * cur.y + b * c.y + t * t * e.y });
       }
       cur = e;
+    } else if (cmd === 'A') {
+      const r = num();
+      num();
+      num();
+      const large = num();
+      const sweep = num();
+      const e = { x: num(), y: num() };
+      run.push(...arcPoints(cur, e, r, large === 1, sweep === 1));
+      cur = e;
     } else {
       run.push(start);
       cur = start;
@@ -58,6 +87,62 @@ export function flattenPath(d: string): Point[][] {
   }
   if (run.length > 1) runs.push(run);
   return runs;
+}
+
+export type DepthFace = { d: string; light: number };
+
+const LIGHT_STEPS = 10;
+
+function signedArea(run: Point[]): number {
+  let area = 0;
+  for (let k = 0; k < run.length - 1; k += 1)
+    area += run[k]!.x * run[k + 1]!.y - run[k + 1]!.x * run[k]!.y;
+  return area / 2;
+}
+
+function round(n: number): number {
+  return Math.round(n * 100) / 100;
+}
+
+const depthCache = new Map<string, DepthFace[]>();
+
+export function depthFaces(face: string, depth: Point): DepthFace[] {
+  const key = `${depth.x},${depth.y} ${face}`;
+  const cached = depthCache.get(key);
+  if (cached) return cached;
+  const groups = new Map<number, string[]>();
+  for (const run of flattenPath(face)) {
+    const turn = signedArea(run) > 0 ? -1 : 1;
+    for (let k = 0; k < run.length - 1; k += 1) {
+      const a = run[k]!;
+      const b = run[k + 1]!;
+      const length = Math.hypot(b.x - a.x, b.y - a.y);
+      if (length < 0.01) continue;
+      const nx = (-(b.y - a.y) / length) * turn;
+      const ny = ((b.x - a.x) / length) * turn;
+      if (nx * depth.x + ny * depth.y <= 0.001) continue;
+      const up = Math.max(0, -ny);
+      const light = Math.round((up / (up + Math.max(0, nx) || 1)) * LIGHT_STEPS) / LIGHT_STEPS;
+      const quad = `M${round(a.x)} ${round(a.y)} L${round(b.x)} ${round(b.y)} L${round(b.x + depth.x)} ${round(b.y + depth.y)} L${round(a.x + depth.x)} ${round(a.y + depth.y)}Z`;
+      const list = groups.get(light) ?? [];
+      list.push(quad);
+      groups.set(light, list);
+    }
+  }
+  const faces = [...groups.entries()]
+    .sort(([a], [b]) => a - b)
+    .map(([light, quads]) => ({ light, d: quads.join(' ') }));
+  depthCache.set(key, faces);
+  return faces;
+}
+
+export function baseLine(face: string, depth: Point): string {
+  const points = flattenPath(face).flat();
+  const bottom = Math.max(...points.map((pt) => pt.y));
+  const row = points.filter((pt) => Math.abs(pt.y - bottom) < 0.5);
+  const left = Math.min(...row.map((pt) => pt.x));
+  const right = Math.max(...row.map((pt) => pt.x));
+  return `M${left} ${bottom} L${right} ${bottom} L${right + depth.x} ${bottom + depth.y}`;
 }
 
 export function resample(points: Point[], step: number): PathSample[] {

@@ -4,6 +4,8 @@ import { layoutStoneName, type MeasureText } from '@/core/stoneName';
 import { mixHex } from '@/core/timeOfDay';
 import { FULL_DAYS, GROWTH_EASE } from '@/core/weathering';
 import {
+  baseLine,
+  depthFaces,
   HEADSTONE,
   hash,
   MOSS_START_DAYS,
@@ -251,15 +253,36 @@ export function Headstone({
       </g>
       <path d={plinth.cast} fill={p.shadow} opacity="0.12" />
 
-      <path d={S.face} transform={`translate(${depth.x} ${depth.y})`} fill={url('hs-depth')} />
-      {S.side ? <path d={HEADSTONE.side} fill={url('hs-depth')} /> : null}
+      <path
+        d={S.face}
+        transform={`translate(${depth.x} ${depth.y})`}
+        fill={mixHex(p.stone, p.stoneShade, 0.3)}
+      />
+      {depthFaces(S.face, depth).map((side) => {
+        const fill = mixHex(
+          mixHex(p.stone, p.stoneShade, 0.32),
+          mixHex(p.stone, p.sun, 0.34),
+          side.light,
+        );
+        return (
+          <path
+            key={side.light}
+            d={side.d}
+            fill={fill}
+            stroke={fill}
+            strokeWidth="0.6"
+            strokeLinejoin="round"
+            data-stone-depth={side.light}
+          />
+        );
+      })}
       <path d={S.face} fill={url('hs-face')} data-stone-face={shape} />
       <g clipPath={url('stone-clip')}>
         <rect x="300" y="160" width="200" height="260" fill={p.stone} filter={url('hs-grain')} />
         <rect x="300" y="160" width="200" height="260" fill={url('hs-top')} />
       </g>
       <path
-        d={S.side ? HEADSTONE.baseLine : S.foot}
+        d={baseLine(S.face, depth)}
         fill="none"
         stroke={mixHex(p.stoneShade, p.shadow, 0.35)}
         strokeWidth="1.2"
