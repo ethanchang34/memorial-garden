@@ -1,65 +1,76 @@
 # Motion checklist
 
-Hand tests for the small UI motions (WORK_LOG 74 and 75). Try each on a phone and a computer. Then turn on reduced motion and run the last section.
+Hand tests for the small UI motions (WORK_LOG 74 to 77). The site has no custom tooltips; the only one is the browser's own label when you hover the music button.
 
-Reduced motion:
+## Computer
 
-- iPhone: Settings > Accessibility > Motion > Reduce Motion
-- Mac: System Settings > Accessibility > Display > Reduce motion
-- Windows: Settings > Accessibility > Visual effects > Animation effects (off)
+### Menus
 
-## Buttons and tooltips
+- [ ] Opening the music menu or your name menu doesn't hide the page's scrollbar or shift the page sideways.
+- [ ] Tap the music button (top right, in a garden). A pill the size of the button appears just under it and grows into the menu.
+- [ ] Music and Sound effects slide in one after the other, after the menu has opened.
+- [ ] Open and close the music menu many times, quickly and slowly, by tapping the button and by clicking outside. Music and Sound effects never change by themselves.
+- [ ] Tick Music on, then off. The music icon blurs and grows between the two looks.
+- [ ] Your name menu grows the same way, its rows arrive one by one, and no row (including Notifications) flashes.
+- [ ] Closing your name menu doesn't make the button's hover highlight flicker.
+- [ ] Pick a row, such as Your gardens. It takes you there.
 
-- [ ] Pressing any button dips it slightly and it springs back on release.
-- [ ] On a computer, hovering an icon button shows its tooltip growing out of the button. Moving straight to the next button shows the next tooltip at once.
+### Dialogs
 
-## Menus
+- [x] Share, Place a flower, the report form and the "are you sure" windows open quickly and smoothly.
 
-- [ ] Tap the music button (top right). The menu starts as a pill over the button and grows down into the menu.
-- [ ] The two rows (Music, Sound effects) appear one after the other, not together.
-- [ ] Close it (tap outside, or Escape on a computer). It shrinks back into the button.
-- [ ] Tick Music on, then off. The music icon blurs and grows between the two looks instead of snapping.
-- [ ] Sign in and tap your name (top right). Same pill-to-menu growth, and the rows arrive one by one.
-- [ ] Pick a menu row (for example Your gardens). It goes there with no stuck or doubled menu.
-- [ ] On a narrow phone (or the smallest window), both menus still open fully on screen.
-
-## Favorite
+### Favorite
 
 - [ ] Signed in, open a shared garden and tap Favorite. The heart fills in with one small pop.
 - [ ] The button doesn't fade or flicker while it saves.
 - [ ] Tap again to unfavorite. The heart empties with no pop.
-- [ ] Tap several times quickly. It ends in a sensible state, and the home page's favorites list matches the heart.
+- [ ] Tap several times quickly. The heart settles on on or off, and the favorites list on the home page agrees with it.
 
-## Share and petals
+### Share and petals
 
-- [ ] Open a shared garden, tap Share (on a computer you get the share window; on a phone the phone's share sheet opens instead, so use the computer for this).
+- [ ] Open a shared garden and tap Share. The site's share window opens (not the Mac share menu), with Copy link.
 - [ ] Tap Copy link. Petals drift up from the button and fade, and "Copy link" eases into "Copied".
 - [ ] Tap Copy link again. A fresh set of petals plays.
-- [ ] Close the window and open Share again. No petals until you copy.
-- [ ] Make a new draft garden and tap Share this garden. The window says "Your garden is shared" and petals rise from along its whole bottom edge.
-- [ ] Petals never cover the link text or the buttons in a way that's hard to read.
+- [ ] Tap Share… in the window. The Mac share menu opens.
+- [ ] Close the window and open Share again. No petals appear until you copy.
+- [ ] Make a draft garden and tap Share this garden. The window says "Your garden is shared", and petals rise from along its whole bottom edge.
+- [ ] The petals never make the link or the buttons hard to read.
 
-## Forms
+### Forms
 
-- [ ] Settings > Profile: type the display name "Admin" and Save. The box gives one short side-to-side nudge and the message under it fades in.
-- [ ] Type "Free $$$" and Save. Same nudge, new message.
-- [ ] Contact page: enter a bad email, leave the subject and message empty, and send. Each problem field nudges once.
+- [ ] In Settings > Profile, set the display name to "Admin" and save. The box gives a short side-to-side nudge, and the message under it fades in.
+- [ ] Save again without changing it. It nudges again.
+- [ ] Change it to "Free $$$" and save. It nudges again and shows the new message.
+- [ ] On the Contact page, enter a bad email, leave the subject and message empty, and send. Each problem field nudges. Send again: they nudge again.
 
-## Search
+### Search
 
-- [ ] Home page: tap Find someone and type. The clear button (×) fades in at the right of the box once there is text.
-- [ ] The × is easy to hit with a thumb.
-- [ ] Type two words and tap ×. The words blur and fade away one at a time, the box is empty, and the keyboard stays up (on a phone).
-- [ ] Start typing again right after tapping ×. The new text shows normally, with no leftover faded words.
+- [ ] Type in a search box. A clear button (×) fades in at the right once there's text, and it's easy to click.
+- [ ] Type two words and click ×. The words blur and fade away one at a time, and the box empties.
+- [ ] Start typing again right after clicking ×. The new text shows normally.
 - [ ] Results rise into place one after another as you type.
 
-## Pages
+### Pages
 
-- [ ] Home page: the small heading, the big title and the text under it rise in one after another.
-- [ ] Open a garden: the page eases in, and the name, years and buttons under the garden rise in line by line.
-- [ ] My gardens: the list rows rise in one after another.
+- [x] On the home page, the small heading, the big title and the text under it rise in one after another.
+- [ ] Below the hero, Your favorites, How it works and A gentle place rise in as you scroll to them (any already on screen rise in just after the hero).
+- [x] A garden fades in, and the name, years and buttons rise in line by line.
+- [ ] My gardens shows no empty boxes while it loads (on a slow connection, faint boxes appear after half a second), then the rows rise in one after another.
 
-## Reduced motion on
+## Phone (later)
 
-- [ ] None of the above move: menus just appear, no petals, no heart pop, no nudge, no rising text, no word dissolve (the search box empties at once).
-- [ ] Everything still works: menus open and close, Favorite saves, Copy link copies, × clears the box.
+- [ ] Pressing any button dips it slightly, and it springs back when you let go.
+- [ ] Both menus (music and your name) open fully on screen, grow out of their button, and never change Music or Sound effects by themselves.
+- [ ] The Photos and Notes panels slide up quickly.
+- [ ] Favorite: the heart pops, and the button doesn't fade while saving.
+- [ ] Tap Share on a shared garden. The phone's own share sheet opens.
+- [ ] Make a draft and tap Share this garden. The window says "Your garden is shared", and petals rise from its bottom edge.
+- [ ] Settings > Profile with "Admin", then "Free $$$": the box nudges on every save, and the message fades in.
+- [ ] Search: the × is easy to hit with a thumb. Tapping it dissolves the words, and the keyboard stays up.
+- [ ] Home page: the hero rises in, and the sections below rise in as you scroll.
+- [ ] A garden fades in, and the name and years rise in line by line.
+- [ ] My gardens shows no empty boxes during a normal load.
+
+## Reduced motion (optional)
+
+Turn on Reduce Motion (iPhone: Settings > Accessibility > Motion; Mac: System Settings > Accessibility > Display). Nothing above should move, and everything should still work.

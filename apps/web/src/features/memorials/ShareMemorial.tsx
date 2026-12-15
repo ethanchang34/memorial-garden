@@ -29,6 +29,10 @@ function canShareNatively(data: ShareData): boolean {
   return typeof navigator.share === 'function' && (navigator.canShare?.(data) ?? true);
 }
 
+function opensShareSheetFirst(data: ShareData): boolean {
+  return canShareNatively(data) && window.matchMedia('(pointer: coarse)').matches;
+}
+
 type Petal = {
   x: number;
   y: number;
@@ -139,7 +143,7 @@ export function ShareMemorial({ memorial, open, justShared, onOpenChange }: Shar
         variant="secondary"
         size="small"
         onClick={() => {
-          if (canShareNatively(data)) void shareNatively();
+          if (opensShareSheetFirst(data)) void shareNatively();
           else onOpenChange(true);
         }}
       >

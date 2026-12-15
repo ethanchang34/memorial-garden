@@ -34,7 +34,8 @@ test('without a share sheet, Share opens the link with a copy button', async ({
   );
 });
 
-test('with a share sheet, Share opens it straight away', async ({ page }) => {
+test('on a phone with a share sheet, Share opens it straight away', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'phones only');
   await page.addInitScript(() => {
     const shared: ShareData[] = [];
     Object.assign(window, { sharedData: shared });
@@ -61,7 +62,8 @@ test('with a share sheet, Share opens it straight away', async ({ page }) => {
   await expect(page.getByRole('dialog')).toHaveCount(0);
 });
 
-test('closing the share sheet without sharing does nothing else', async ({ page }) => {
+test('closing the share sheet without sharing does nothing else', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'phones only');
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'share', {
       configurable: true,
@@ -72,6 +74,38 @@ test('closing the share sheet without sharing does nothing else', async ({ page 
   await page.getByRole('button', { name: 'Share', exact: true }).click();
   await page.waitForTimeout(300);
   await expect(page.getByRole('dialog')).toHaveCount(0);
+});
+
+test('on a computer with a share sheet, Share opens the window, and Share… opens the sheet', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'computers only');
+  await page.addInitScript(() => {
+    const shared: ShareData[] = [];
+    Object.assign(window, { sharedData: shared });
+    Object.defineProperty(navigator, 'share', {
+      configurable: true,
+      value: (data: ShareData) => {
+        shared.push(data);
+        return Promise.resolve();
+      },
+    });
+    Object.defineProperty(navigator, 'canShare', { configurable: true, value: () => true });
+  });
+  await page.goto(`/m/${SLUG}`);
+  await page.getByRole('button', { name: 'Share', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Share this garden' });
+  await expect(dialog.getByRole('button', { name: 'Copy link' })).toBeVisible();
+  expect(
+    await page.evaluate(() => (window as unknown as { sharedData: ShareData[] }).sharedData),
+  ).toHaveLength(0);
+  await dialog.getByRole('button', { name: 'Share…' }).click();
+  await expect
+    .poll(() =>
+      page.evaluate(() => (window as unknown as { sharedData: ShareData[] }).sharedData.length),
+    )
+    .toBe(1);
 });
 
 test('drafts have no Share button', async ({ page, supabase }) => {

@@ -36,7 +36,7 @@ function GardenList() {
 
   if (memorials.isPending)
     return (
-      <div className="flex flex-col gap-3" data-loading="">
+      <div className="flex flex-col gap-3" data-loading="" data-late="">
         {[0, 1].map((index) => (
           <div
             key={index}
