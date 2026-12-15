@@ -361,7 +361,14 @@ export function GardenScene({
             id={id}
           />
         ) : null}
-
+      </svg>
+      <svg
+        viewBox={viewBox(view)}
+        preserveAspectRatio="xMidYMax slice"
+        aria-hidden="true"
+        className="garden-layer"
+        data-layer="canopy"
+      >
         <g aria-hidden="true" data-canopy="">
           <Leaves leaves={canopy.leaves.filter((leaf) => leaf.layer === 0)} p={p} />
           {canopy.boughs.map((d, index) => (
@@ -377,7 +384,14 @@ export function GardenScene({
           <Leaves leaves={canopy.leaves.filter((leaf) => leaf.layer === 1)} p={p} />
           <Leaves leaves={canopy.leaves.filter((leaf) => leaf.layer === 2)} p={p} />
         </g>
-
+      </svg>
+      <svg
+        viewBox={viewBox(view)}
+        preserveAspectRatio="xMidYMax slice"
+        aria-hidden="true"
+        className="garden-layer"
+        data-layer="ambient"
+      >
         <FallingLeaves
           count={view.width > 900 ? 4 : 3}
           colors={[0.45, 0.7, 0.9].map((tone) => {
@@ -403,6 +417,14 @@ export function GardenScene({
             bottom: 470,
           }}
         />
+      </svg>
+      <svg
+        viewBox={viewBox(view)}
+        preserveAspectRatio="xMidYMax slice"
+        aria-hidden="true"
+        className="garden-layer"
+        data-layer="grain"
+      >
         <rect
           x={view.x}
           y={view.y}
