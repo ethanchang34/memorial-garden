@@ -351,112 +351,6 @@ h1 {
   }
 }
 
-@keyframes garden-firefly-flash {
-  0% {
-    opacity: 0;
-    transform: translate(0, 0);
-  }
-  10% {
-    opacity: 1;
-  }
-  27% {
-    opacity: 0.9;
-  }
-  66% {
-    opacity: 0;
-    transform: translate(var(--firefly-dx), var(--firefly-dy));
-  }
-  100% {
-    opacity: 0;
-    transform: translate(var(--firefly-dx), var(--firefly-dy));
-  }
-}
-
-@keyframes garden-firefly-double {
-  0% {
-    opacity: 0;
-    transform: translate(0, 0);
-  }
-  7% {
-    opacity: 1;
-  }
-  16% {
-    opacity: 0.15;
-  }
-  30% {
-    opacity: 0.95;
-  }
-  69% {
-    opacity: 0;
-    transform: translate(var(--firefly-dx), var(--firefly-dy));
-  }
-  100% {
-    opacity: 0;
-    transform: translate(var(--firefly-dx), var(--firefly-dy));
-  }
-}
-
-.garden-firefly {
-  opacity: 0;
-  animation: garden-firefly-flash 4s ease-in-out infinite;
-}
-
-.garden-firefly-double {
-  animation-name: garden-firefly-double;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .garden-firefly {
-    animation: none !important;
-    opacity: 0.45;
-  }
-}
-
-@keyframes garden-leaf-fall {
-  0% {
-    opacity: 0;
-    transform: translate(0, 0);
-  }
-  6% {
-    opacity: 1;
-  }
-  82% {
-    opacity: 1;
-    transform: translate(var(--leaf-drift), var(--leaf-fall));
-  }
-  90%,
-  100% {
-    opacity: 0;
-    transform: translate(var(--leaf-drift), var(--leaf-fall));
-  }
-}
-
-@keyframes garden-leaf-sway {
-  0% {
-    transform: translateX(-14px) rotate(-38deg);
-  }
-  100% {
-    transform: translateX(14px) rotate(38deg);
-  }
-}
-
-.garden-leaf-fall {
-  opacity: 0;
-  animation: garden-leaf-fall 14s linear infinite;
-}
-
-.garden-leaf-sway {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: garden-leaf-sway 3s ease-in-out infinite alternate;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .garden-leaf-fall {
-    display: none;
-  }
-}
-
 @keyframes garden-flame {
   0%,
   100% {
@@ -1329,6 +1223,39 @@ h1 {
 @media (max-width: 639px) {
   :root {
     --header-height: 4rem;
+  }
+}
+
+.garden-ambient {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.garden-ambient-group {
+  position: absolute;
+  inset: 0;
+}
+.garden-ambient-item {
+  position: absolute;
+  will-change: transform, opacity;
+  transition-property: none;
+}
+.garden-ambient-item > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.garden-leaf-sway {
+  inset: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .garden-ambient .garden-firefly {
+    opacity: 0.45;
+  }
+  .garden-ambient .garden-leaf-fall {
+    display: none;
   }
 }
 

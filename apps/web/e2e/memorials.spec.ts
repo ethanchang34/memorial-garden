@@ -257,7 +257,7 @@ test.describe('garden scene', () => {
     await page.goto('/m/rosa-martinez-2024');
     const firefly = page.locator('.garden-firefly').first();
     await expect(firefly).toBeAttached();
-    await expect(firefly).toHaveCSS('animation-name', 'none');
+    expect(await firefly.evaluate((el) => el.getAnimations().length)).toBe(0);
     await expect(firefly).toHaveCSS('opacity', '0.45');
     await expect(page.locator('.garden-leaf-fall').first()).toHaveCSS('display', 'none');
   });
@@ -267,10 +267,16 @@ test.describe('garden scene', () => {
     const leaves = page.locator('[data-falling-leaf]');
     await expect(leaves.first()).toBeAttached();
     expect(await leaves.count()).toBeGreaterThanOrEqual(3);
-    await expect(page.locator('.garden-leaf-fall').first()).toHaveCSS(
-      'animation-name',
-      'garden-leaf-fall',
-    );
+    await expect
+      .poll(() =>
+        leaves
+          .first()
+          .evaluate(
+            (el) =>
+              el.getAnimations().filter((animation) => animation.playState === 'running').length,
+          ),
+      )
+      .toBeGreaterThan(0);
   });
 });
 
