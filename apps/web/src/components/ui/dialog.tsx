@@ -4,6 +4,7 @@ import type { ComponentProps } from 'react';
 import { useTranslation } from 'react-i18next';
 import { fadeOutOnClose, mergeRefs } from '@/lib/fadeOutOnClose';
 import { cn } from '@/lib/utils';
+import { SheetHandle } from './sheet-handle';
 
 export const Dialog = DialogPrimitive.Root;
 export const DialogTrigger = DialogPrimitive.Trigger;
@@ -35,10 +36,7 @@ export function DialogContent({
         )}
         {...props}
       >
-        <span
-          aria-hidden="true"
-          className="bg-stone absolute top-3 left-1/2 h-1.5 w-12 -translate-x-1/2 rounded-full md:hidden"
-        />
+        <SheetHandle />
         <div
           className="-m-1 flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain p-1"
           data-sheet-body=""
@@ -46,6 +44,7 @@ export function DialogContent({
           {children}
         </div>
         <DialogPrimitive.Close
+          data-sheet-close=""
           className="size-touch text-muted-foreground focus-visible:outline-ring can-hover:hover:bg-accent can-hover:hover:text-foreground press absolute top-3 right-3 grid place-items-center rounded-full transition-[background-color,color,scale] duration-150 focus-visible:outline-3 focus-visible:outline-offset-3"
           aria-label={t('common.close')}
         >

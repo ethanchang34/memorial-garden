@@ -4,6 +4,7 @@ import type { ComponentProps } from 'react';
 import { useTranslation } from 'react-i18next';
 import { fadeOutOnClose, mergeRefs } from '@/lib/fadeOutOnClose';
 import { cn } from '@/lib/utils';
+import { SheetHandle } from './sheet-handle';
 
 export const Drawer = DialogPrimitive.Root;
 export const DrawerTrigger = DialogPrimitive.Trigger;
@@ -39,12 +40,10 @@ export function DrawerContent({ side, className, children, ref, ...props }: Draw
         )}
         {...props}
       >
-        <span
-          aria-hidden="true"
-          className="bg-stone absolute top-3 left-1/2 h-1.5 w-12 -translate-x-1/2 rounded-full md:hidden"
-        />
+        <SheetHandle />
         {children}
         <DialogPrimitive.Close
+          data-sheet-close=""
           className="size-touch text-muted-foreground focus-visible:outline-ring can-hover:hover:bg-accent can-hover:hover:text-foreground press absolute top-3 right-3 grid place-items-center rounded-full transition-[background-color,color,scale] duration-150 focus-visible:outline-3 focus-visible:outline-offset-3"
           aria-label={t('common.close')}
         >
