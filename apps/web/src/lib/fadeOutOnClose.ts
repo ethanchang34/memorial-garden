@@ -43,7 +43,13 @@ function frames(element: HTMLElement): Keyframe[] {
 export function fadeOutOnClose(element: HTMLElement | null) {
   if (!element) return undefined;
   return () => {
-    if (!element.isConnected || element.hasAttribute('data-grow') || quiet()) return;
+    if (
+      !element.isConnected ||
+      element.hasAttribute('data-grow') ||
+      element.hasAttribute('data-dismissed') ||
+      quiet()
+    )
+      return;
     const ghost = ghostOf(element);
     element.parentElement?.insertBefore(ghost, element.nextSibling);
     ghost

@@ -94,6 +94,15 @@ Phone (later):
 - [ ] Phone sheets (Share, Place a flower) slide down and fade when closed.
 - [ ] A new photo or voice memo lands on the string.
 
+## Phone sheets (WORK_LOG 87)
+
+- [ ] Open the life story on a phone. Drag the grey bar down slowly past about half the sheet and let go: it slides away and closes.
+- [ ] Drag it down a little and let go: it springs back up.
+- [ ] Flick it down quickly, even a short way: it closes.
+- [ ] Drag it up: it stretches only slightly and springs back.
+- [ ] Try the same on Place a flower and on a note you're reading.
+- [ ] The × button still closes each sheet.
+
 ## Phone (later)
 
 - [ ] Open Notes, Photos and Voice memos. No freeze; leaves and fireflies keep moving behind the panel.
