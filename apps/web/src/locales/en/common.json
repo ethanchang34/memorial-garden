@@ -1130,6 +1130,7 @@
       "current": "Today",
       "stone": "A. Stone",
       "paper": "B. Paper",
+      "paperstone": "B2. Paper on stone",
       "marker": "C. Markers"
     }
   }

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-const LOOKS = ['current', 'stone', 'paper', 'marker'] as const;
+const LOOKS = ['current', 'stone', 'paper', 'paperstone', 'marker'] as const;
 type Look = (typeof LOOKS)[number];
 const KEY = 'memorial-garden:look';
 
