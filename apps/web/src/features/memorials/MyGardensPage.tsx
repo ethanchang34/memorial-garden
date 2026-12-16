@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { useDateFormat } from '@/app/useDateFormat';
 import { Button } from '@/components/ui/button';
 import { useSession } from '@/features/auth/session';
 import { SignInPrompt } from '@/features/auth/SignInPrompt';
+import { MemorialCard } from '@/features/browse/MemorialCard';
 import { useMyMemorials } from './useMemorials';
 
 export function MyGardensPage() {
@@ -31,7 +31,6 @@ export function MyGardensPage() {
 
 function GardenList() {
   const { t } = useTranslation();
-  const format = useDateFormat();
   const memorials = useMyMemorials();
 
   if (memorials.isPending)
@@ -57,18 +56,12 @@ function GardenList() {
     <ul className="flex flex-col gap-3" data-reveal-list="">
       {memorials.data.map((memorial) => (
         <li key={memorial.id}>
-          <Link
-            to={`/m/${memorial.slug}`}
-            className="min-h-touch border-border bg-card shadow-soft focus-visible:outline-ring can-hover:hover:shadow-lift flex flex-col gap-1 rounded-xl border p-5 transition-shadow focus-visible:outline-3 focus-visible:outline-offset-2"
-          >
-            <span className="font-display text-xl [overflow-wrap:anywhere]">
-              {memorial.fullName}
-            </span>
-            <span className="text-muted-foreground">
-              {format.lifespan(memorial.born, memorial.died)} ·{' '}
-              {t(`memorial.status.${memorial.status}`)}
-            </span>
-          </Link>
+          <MemorialCard
+            memorial={memorial}
+            badge={
+              memorial.status === 'published' ? undefined : t(`memorial.status.${memorial.status}`)
+            }
+          />
         </li>
       ))}
     </ul>

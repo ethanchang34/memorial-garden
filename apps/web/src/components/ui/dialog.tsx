@@ -29,7 +29,7 @@ export function DialogContent({
         ref={mergeRefs(fadeOutOnClose, ref)}
         data-sheet=""
         className={cn(
-          'border-border bg-popover text-popover-foreground shadow-lift fixed z-50 flex flex-col overflow-hidden border outline-none',
+          'border-border bg-popover text-popover-foreground shadow-lift fixed z-50 flex flex-col overflow-hidden border outline-none md:overflow-visible',
           'px-safe data-[state=open]:animate-sheet-in inset-x-0 bottom-0 max-h-[85dvh] rounded-t-xl pt-8 pb-[max(1.5rem,env(safe-area-inset-bottom))]',
           'md:data-[state=open]:animate-dialog-in md:inset-x-auto md:top-1/2 md:bottom-auto md:left-1/2 md:max-h-[85dvh] md:w-[min(32rem,calc(100%-2rem))] md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-xl md:p-8',
           className,

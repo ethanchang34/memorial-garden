@@ -114,7 +114,7 @@ export function PhotosString({
                   </span>
                 ) : null}
                 {photo.hidden ? (
-                  <span className="bg-muted text-foreground self-start rounded-full px-2 py-0.5 text-xs">
+                  <span className="bg-muted text-foreground self-start rounded-sm px-2 py-0.5 text-xs">
                     {t('memorial.photos.hiddenLabel')}
                   </span>
                 ) : null}

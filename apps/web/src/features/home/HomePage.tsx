@@ -66,10 +66,7 @@ export function HomePage() {
         </h2>
         <ol className="grid gap-4 sm:grid-cols-3">
           {STEPS.map((step, index) => (
-            <li
-              key={step}
-              className="border-border bg-card shadow-soft flex flex-col gap-2 rounded-xl border p-5"
-            >
+            <li key={step} className="paper-slip flex flex-col gap-2 p-5">
               <span className="text-primary font-display text-2xl" aria-hidden="true">
                 {index + 1}
               </span>

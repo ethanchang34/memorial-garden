@@ -26,7 +26,7 @@ export function NotificationSettingsForm() {
     <section
       id="notifications"
       aria-labelledby="notification-settings-heading"
-      className="border-border bg-card shadow-soft flex scroll-mt-24 flex-col gap-4 rounded-xl border p-6"
+      className="paper-panel flex scroll-mt-24 flex-col gap-4 p-6"
     >
       <div className="flex flex-col gap-1">
         <h2 id="notification-settings-heading" className="text-xl">

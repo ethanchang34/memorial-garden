@@ -122,7 +122,7 @@ function StorageCard() {
   return (
     <section
       aria-labelledby="storage-heading"
-      className="border-border bg-card shadow-soft flex flex-col gap-4 rounded-xl border p-5"
+      className="paper-panel flex flex-col gap-4 p-5"
       data-storage=""
     >
       <h2 id="storage-heading" className="text-xl">
@@ -202,12 +202,9 @@ function ReportCard({ item }: { item: ReportedNote }) {
   const format = useDateFormat();
   const resolve = useResolveReports();
   return (
-    <article
-      className="border-border bg-card shadow-soft flex flex-col gap-4 rounded-xl border p-5"
-      data-report={item.noteId}
-    >
+    <article className="paper-panel flex flex-col gap-4 p-5" data-report={item.noteId}>
       <div className="text-muted-foreground flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm">
-        <span className="bg-muted text-foreground rounded-full px-2.5 py-0.5 font-medium">
+        <span className="bg-muted text-foreground rounded-sm px-2.5 py-0.5 font-medium">
           {t('admin.reports.reportCount', { count: item.reportCount })}
         </span>
         <span>{t('admin.reports.on', { name: item.memorialName })}</span>
@@ -417,12 +414,9 @@ function MediaReportCard({ item }: { item: ReportedMedia }) {
   const resolve = useResolveMediaReports();
 
   return (
-    <article
-      className="border-border bg-card shadow-soft flex flex-col gap-4 rounded-xl border p-5"
-      data-media-report={item.id}
-    >
+    <article className="paper-panel flex flex-col gap-4 p-5" data-media-report={item.id}>
       <div className="text-muted-foreground flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm">
-        <span className="bg-muted text-foreground rounded-full px-2.5 py-0.5 font-medium">
+        <span className="bg-muted text-foreground rounded-sm px-2.5 py-0.5 font-medium">
           {t('admin.reports.reportCount', { count: item.reportCount })}
         </span>
         <span className="text-foreground font-medium">{t(`admin.media.kinds.${item.kind}`)}</span>
@@ -525,12 +519,9 @@ function MemorialReportCard({ item }: { item: ReportedMemorial }) {
   const format = useDateFormat();
   const resolve = useResolveMemorialReports();
   return (
-    <article
-      className="border-border bg-card shadow-soft flex flex-col gap-4 rounded-xl border p-5"
-      data-memorial-report={item.id}
-    >
+    <article className="paper-panel flex flex-col gap-4 p-5" data-memorial-report={item.id}>
       <div className="text-muted-foreground flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm">
-        <span className="bg-muted text-foreground rounded-full px-2.5 py-0.5 font-medium">
+        <span className="bg-muted text-foreground rounded-sm px-2.5 py-0.5 font-medium">
           {t('admin.reports.reportCount', { count: item.reportCount })}
         </span>
         <span>
@@ -600,12 +591,9 @@ function NameReportCard({ item }: { item: ReportedName }) {
   const { t } = useTranslation();
   const resolve = useResolveNameReports();
   return (
-    <article
-      className="border-border bg-card shadow-soft flex flex-col gap-4 rounded-xl border p-5"
-      data-name-report={item.profileId}
-    >
+    <article className="paper-panel flex flex-col gap-4 p-5" data-name-report={item.profileId}>
       <div className="text-muted-foreground flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm">
-        <span className="bg-muted text-foreground rounded-full px-2.5 py-0.5 font-medium">
+        <span className="bg-muted text-foreground rounded-sm px-2.5 py-0.5 font-medium">
           {t('admin.reports.reportCount', { count: item.reportCount })}
         </span>
         {item.status !== 'active' ? (

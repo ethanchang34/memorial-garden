@@ -40,13 +40,13 @@ export function CardPicture({
   );
 }
 
-export function MemorialCard({ memorial }: { memorial: Memorial }) {
+export function MemorialCard({ memorial, badge }: { memorial: Memorial; badge?: string }) {
   const format = useDateFormat();
 
   return (
     <Link
       to={`/m/${memorial.slug}`}
-      className="min-h-touch border-border bg-card shadow-soft focus-visible:outline-ring can-hover:hover:shadow-lift flex items-center gap-4 rounded-xl border p-4 transition-shadow focus-visible:outline-3 focus-visible:outline-offset-2"
+      className="paper-slip min-h-touch focus-visible:outline-ring can-hover:hover:-translate-y-0.5 flex items-center gap-4 transition-transform focus-visible:outline-3 focus-visible:outline-offset-2"
       data-memorial-card=""
     >
       <CardPicture memorial={memorial} />
@@ -55,7 +55,11 @@ export function MemorialCard({ memorial }: { memorial: Memorial }) {
         <span className="text-muted-foreground">
           {format.lifespan(memorial.born, memorial.died)}
         </span>
-        {memorial.epitaph ? (
+        {badge ? (
+          <span className="mt-1 self-start" data-card-badge="">
+            {badge}
+          </span>
+        ) : memorial.epitaph ? (
           <span className="text-muted-foreground line-clamp-1 text-sm italic">
             {memorial.epitaph}
           </span>

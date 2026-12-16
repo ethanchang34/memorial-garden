@@ -147,7 +147,7 @@ function MemoSlip({
       </span>
       {src ? <MemoPlayer memo={memo} src={src} label={name} /> : null}
       {memo.hidden ? (
-        <span className="bg-muted text-foreground self-start rounded-full px-2 py-0.5 text-xs">
+        <span className="bg-muted text-foreground self-start rounded-sm px-2 py-0.5 text-xs">
           {t('memorial.memos.hiddenLabel')}
         </span>
       ) : null}

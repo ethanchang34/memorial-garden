@@ -28,7 +28,7 @@ export function GuidesPage() {
           <li key={guide.key}>
             <Link
               to={`/guides/${guide.slug}`}
-              className="border-border bg-card shadow-soft focus-visible:outline-ring can-hover:hover:shadow-lift min-h-touch flex flex-col gap-1 rounded-xl border p-5 transition-shadow focus-visible:outline-3 focus-visible:outline-offset-2"
+              className="paper-slip focus-visible:outline-ring min-h-touch flex flex-col gap-1 p-5 transition-shadow focus-visible:outline-3 focus-visible:outline-offset-2"
               data-guide={guide.key}
             >
               <span className="font-display text-xl">{t(`guides.items.${guide.key}.title`)}</span>
@@ -77,7 +77,7 @@ function GuideArticle({ guideKey, sections }: { guideKey: string; sections: read
           ))}
         </section>
       ))}
-      <aside className="border-border bg-card shadow-soft flex flex-col items-start gap-4 rounded-xl border p-6">
+      <aside className="paper-panel flex flex-col items-start gap-4 p-6">
         <p className="text-muted-foreground leading-relaxed">{t('guides.closing')}</p>
         <Button asChild variant="secondary">
           <Link to="/memorials/new">{t('guides.create')}</Link>
