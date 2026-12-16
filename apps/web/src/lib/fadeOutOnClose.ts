@@ -20,8 +20,16 @@ function ghostOf(element: HTMLElement) {
 }
 
 function frames(element: HTMLElement): Keyframe[] {
-  if (element.hasAttribute('data-sheet-overlay')) return [{ opacity: 1 }, { opacity: 0 }];
-  if (window.matchMedia('(min-width: 48rem)').matches)
+  if (element.hasAttribute('data-sheet-overlay') || element.hasAttribute('data-drawer-overlay'))
+    return [{ opacity: 1 }, { opacity: 0 }];
+  const side = element.dataset['side'];
+  const wide = window.matchMedia('(min-width: 48rem)').matches;
+  if (side && wide)
+    return [
+      { opacity: 1, translate: '0 0' },
+      { opacity: 0, translate: side === 'left' ? '-12% 0' : '12% 0' },
+    ];
+  if (wide)
     return [
       { opacity: 1, scale: '1' },
       { opacity: 0, scale: '0.97' },

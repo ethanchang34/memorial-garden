@@ -34,11 +34,14 @@ test('Copy link and Copied overlap while they swap', async ({
   await page.goto(`/m/${SLUG}`);
   await page.getByRole('button', { name: 'Share', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Share this garden' });
-  await dialog.getByRole('button', { name: 'Copy link' }).click();
+  const copy = dialog.getByRole('button', { name: 'Copy link' });
+  const width = (await copy.boundingBox())!.width;
+  await copy.click();
   const button = dialog.getByRole('button', { name: 'Copied' });
   await expect(button.locator('.ui-swap-out')).toHaveText('Copy link');
   await expect(button.locator('.ui-swap-in')).toHaveText('Copied');
   await expect(button.locator('.ui-swap-out')).toHaveCount(0);
+  expect((await button.boundingBox())!.width).toBeCloseTo(width, 0);
 });
 
 test('a switch knob stretches only after it has been tapped', async ({ page, supabase }) => {
@@ -131,16 +134,51 @@ test('a new photo lands on the string', async ({ page, supabase }) => {
   await sheet.getByRole('button', { name: 'Add photo' }).click();
   await expect(string.locator('li[data-landing]')).toHaveCount(1);
   await expect(string.locator('li[data-landing] [data-photo]')).toBeVisible();
+  const cell = string
+    .locator('li')
+    .filter({ has: page.locator('[data-photo]') })
+    .last();
   await expect(string.locator('li[data-landing]')).toHaveCount(0, { timeout: 4000 });
+  await expect(cell).not.toHaveClass(/keepsake-follow/);
+  expect(await cell.evaluate((el) => el.getAnimations().length)).toBe(0);
 });
 
-test('saving your name shows a check on the button for a moment', async ({ page, supabase }) => {
+test('saving your name shows a check without changing the button size, and Save waits for a change', async ({
+  page,
+  supabase,
+}) => {
   await supabase.signIn();
   await page.goto('/settings/profile');
-  await page.getByLabel('Display name').fill('Rosa M.');
-  await page.getByRole('button', { name: 'Save' }).click();
   const button = page.locator('button[data-save]');
-  await expect(button).toContainText('Saved');
-  await expect(button.locator('svg.ui-tick')).toBeVisible();
-  await expect(button).toHaveText('Save', { timeout: 4000 });
+  await expect(button).toBeDisabled();
+  const size = (await button.boundingBox())!;
+  await page.getByLabel('Display name').fill('Rosa M.');
+  await expect(button).toBeEnabled();
+  await button.click();
+  await expect(button).toHaveAccessibleName('Saved');
+  await expect(button.locator('.ui-swap-in svg.ui-tick')).toBeVisible();
+  const during = (await button.boundingBox())!;
+  expect(during.height).toBeCloseTo(size.height, 0);
+  expect(during.width).toBeCloseTo(size.width, 0);
+  await expect(button).toBeDisabled();
+  await expect(page.getByText('Profile saved')).toHaveCount(1);
+  await expect(button).toHaveAccessibleName('Save', { timeout: 4000 });
+  await expect(button).toBeDisabled();
+});
+
+test('the life story fades out when it closes', async ({ page, supabase }) => {
+  supabase.memorials.push(
+    memorialRow({ slug: SLUG, full_name: 'Rosa Martínez', died_date: '2024-07-19' }),
+  );
+  await page.goto(`/m/${SLUG}`);
+  await page
+    .getByRole('button', { name: 'Life story', exact: true })
+    .filter({ visible: true })
+    .click();
+  const story = page.getByRole('dialog', { name: 'Life story' });
+  await expect(story).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(story).toHaveCount(0);
+  await expect(page.locator('[data-side][data-ghost]')).toHaveCount(1);
+  await expect(page.locator('[data-side][data-ghost]')).toHaveCount(0);
 });

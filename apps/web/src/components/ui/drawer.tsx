@@ -2,6 +2,7 @@ import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { X } from 'lucide-react';
 import type { ComponentProps } from 'react';
 import { useTranslation } from 'react-i18next';
+import { fadeOutOnClose, mergeRefs } from '@/lib/fadeOutOnClose';
 import { cn } from '@/lib/utils';
 
 export const Drawer = DialogPrimitive.Root;
@@ -14,13 +15,18 @@ type DrawerContentProps = ComponentProps<typeof DialogPrimitive.Content> & {
   side: 'left' | 'right';
 };
 
-export function DrawerContent({ side, className, children, ...props }: DrawerContentProps) {
+export function DrawerContent({ side, className, children, ref, ...props }: DrawerContentProps) {
   const { t } = useTranslation();
 
   return (
     <DialogPrimitive.Portal>
-      <DialogPrimitive.Overlay className="bg-ink/15 data-[state=open]:animate-fade-in fixed inset-0 z-50" />
+      <DialogPrimitive.Overlay
+        ref={fadeOutOnClose}
+        className="bg-ink/15 data-[state=open]:animate-fade-in fixed inset-0 z-50"
+        data-drawer-overlay=""
+      />
       <DialogPrimitive.Content
+        ref={mergeRefs(fadeOutOnClose, ref)}
         data-side={side}
         className={cn(
           'border-border bg-popover text-popover-foreground shadow-lift fixed z-50 flex flex-col gap-4 border outline-none',

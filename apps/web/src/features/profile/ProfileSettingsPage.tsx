@@ -27,6 +27,7 @@ import { ProfileError } from '@/core/profile';
 import { useSession } from '@/features/auth/session';
 import { SignInPrompt } from '@/features/auth/SignInPrompt';
 import { NotificationSettingsForm } from '@/features/notifications/NotificationSettingsForm';
+import { cn } from '@/lib/utils';
 import { useDeleteMyAccount, useMyProfile, useUpdateDisplayName } from './useMyProfile';
 
 const SAVED_MS = 1600;
@@ -77,6 +78,14 @@ function DisplayNameFields({ initialValue }: { initialValue: string }) {
   const helpId = useId();
   const errorId = useId();
   const [value, setValue] = useState(initialValue);
+  const [savedName, setSavedName] = useState(initialValue);
+  const unchanged = normalizeDisplayName(value) === savedName;
+  const savedLabel = (
+    <span className="inline-flex items-center gap-1.5">
+      <Check aria-hidden="true" className="ui-tick size-4!" />
+      {t('profile.savedButton')}
+    </span>
+  );
   const [error, setError] = useState<string | null>(null);
   const [justSaved, setJustSaved] = useState(false);
 
@@ -97,6 +106,7 @@ function DisplayNameFields({ initialValue }: { initialValue: string }) {
     update.mutate(normalizeDisplayName(value), {
       onSuccess: (saved) => {
         setValue(saved.displayName);
+        setSavedName(saved.displayName);
         setJustSaved(true);
         toast(t('profile.saved'));
       },
@@ -137,18 +147,18 @@ function DisplayNameFields({ initialValue }: { initialValue: string }) {
         ) : null}
       </div>
       <div>
-        <Button type="submit" disabled={update.isPending} data-save="">
-          <Swap id={justSaved ? 'saved' : update.isPending ? 'saving' : 'save'}>
-            {justSaved ? (
-              <span className="inline-flex items-center gap-1.5">
-                <Check aria-hidden="true" className="ui-tick" />
-                {t('profile.savedButton')}
-              </span>
-            ) : update.isPending ? (
-              t('profile.saving')
-            ) : (
-              t('profile.save')
-            )}
+        <Button
+          type="submit"
+          disabled={update.isPending || unchanged}
+          className={cn(justSaved && 'disabled:opacity-100')}
+          data-save=""
+        >
+          <Swap
+            id={justSaved ? 'saved' : update.isPending ? 'saving' : 'save'}
+            className="leading-none"
+            reserve={[t('profile.save'), t('profile.saving'), savedLabel]}
+          >
+            {justSaved ? savedLabel : update.isPending ? t('profile.saving') : t('profile.save')}
           </Swap>
         </Button>
       </div>

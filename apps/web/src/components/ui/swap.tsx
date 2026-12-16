@@ -9,11 +9,13 @@ export function Swap({
   id,
   children,
   className,
+  reserve,
   ...rest
 }: {
   id: string;
   children: ReactNode;
   className?: string;
+  reserve?: readonly ReactNode[];
 } & Omit<ComponentProps<'span'>, 'id' | 'children' | 'className'>) {
   const [shown, setShown] = useState<Layer>({ id, node: children });
   const [leaving, setLeaving] = useState<Layer | null>(null);
@@ -33,6 +35,16 @@ export function Swap({
 
   return (
     <span className={cn('inline-grid place-items-center', className)} {...rest}>
+      {reserve?.map((node, index) => (
+        <span
+          key={`reserve-${index}`}
+          aria-hidden="true"
+          className="invisible col-start-1 row-start-1"
+          data-swap-reserve=""
+        >
+          {node}
+        </span>
+      ))}
       {leaving ? (
         <span
           key={`out-${leaving.id}`}

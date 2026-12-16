@@ -193,7 +193,11 @@ export function ShareMemorial({ memorial, open, justShared, onOpenChange }: Shar
             ) : null}
             <Button onClick={() => void copy()} className="relative overflow-visible">
               {petals > 0 ? <Petals key={petals} /> : null}
-              <Swap id={copied ? 'copied' : 'copy'}>
+              <Swap
+                id={copied ? 'copied' : 'copy'}
+                className="leading-none"
+                reserve={[t('memorial.share.copy'), t('memorial.share.copiedButton')]}
+              >
                 {copied ? t('memorial.share.copiedButton') : t('memorial.share.copy')}
               </Swap>
             </Button>

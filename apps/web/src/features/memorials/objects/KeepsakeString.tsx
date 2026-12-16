@@ -245,6 +245,10 @@ export function KeepsakeString({
     return () => track.removeEventListener('wheel', onWheel);
   }, [track]);
 
+  const [settled, setSettled] = useState<ReadonlySet<string>>(() => new Set());
+  const newlyArrived = items.filter((item) => item.arriving && !settled.has(item.key));
+  if (newlyArrived.length > 0)
+    setSettled(new Set([...settled, ...newlyArrived.map((item) => item.key)]));
   const landingIndex = items.findIndex((item) => item.arriving && !item.arrivingFrom);
   const landingKey = landingIndex >= 0 ? items[landingIndex]!.key : null;
   useEffect(() => {
@@ -354,7 +358,7 @@ export function KeepsakeString({
                     key={item.key}
                     className={cn(
                       'relative w-[calc(100%/var(--per-view))] shrink-0 snap-start px-3 pt-5 pb-6',
-                      !item.arriving && 'keepsake-follow',
+                      !item.arriving && !settled.has(item.key) && 'keepsake-follow',
                     )}
                     data-tugged={tugged === item.key || undefined}
                     data-arriving={item.arriving || undefined}

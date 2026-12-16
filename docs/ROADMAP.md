@@ -170,7 +170,7 @@ Not started. Each needs research first, then an owner decision on whether it hel
 - [x] "Learn more" hover (Help answers open smoothly and the arrow turns, 2026-12-15)
 - [x] Checkbox check (menu ticks draw on, 2026-12-15)
 
-- [ ] Phone: a brief hitch remains when a keepsake panel opens (about 100 ms with the CPU slowed 6×, owner: "better than before", acceptable for now). It's the panel building every card at once; open the panel frame first and fill in the cards a frame later if it ever bothers him. Measured in Chrome; his iPhone uses Safari.
+- [ ] Phone: a brief hitch remains when a keepsake panel (and the life story) opens and closes (about 100 ms with the CPU slowed 6×). Owner, 2026-12-15: "non-blocking and a little better than before", wants it cleaned up later as its own item; it also hides the life story's slide-in on his phone. It's the panel building every card at once; open the panel frame first and fill in the cards a frame later if it ever bothers him. Measured in Chrome; his iPhone uses Safari.
 
 ### Motion rules (apply to the whole site, owner decision)
 
