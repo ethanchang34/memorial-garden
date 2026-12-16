@@ -84,3 +84,39 @@ test('a long string builds its first cards first and the rest once it has opened
   await expect(track.locator('[data-note]')).toHaveCount(10);
   await expect(string.locator(':focus')).toHaveCount(1);
 });
+
+test('the string sits right above its arrows, with no gap, as soon as it opens', async ({
+  page,
+  supabase,
+}) => {
+  const memorial = supabase.memorials[0]!;
+  supabase.displayNames['00000000-0000-4000-8000-0000000000b1'] = 'Maria L.';
+  supabase.notes.push(
+    ...Array.from({ length: 6 }, (_, index) =>
+      noteRow({
+        memorial_id: memorial.id,
+        author_id: '00000000-0000-4000-8000-0000000000b1',
+        body: `Memory ${index + 1}`,
+      }),
+    ),
+  );
+  await page.goto(`/m/${SLUG}`);
+  await page
+    .getByRole('button', { name: /^Notes/ })
+    .filter({ visible: true })
+    .click();
+  const string = page.getByRole('dialog', { name: 'Notes' });
+  const gap = () =>
+    string.evaluate((el) => {
+      const track = el.querySelector('[data-string-track]')!.getBoundingClientRect();
+      const slips = [...el.querySelectorAll('[data-string-track] [data-note]')].map(
+        (slip) => slip.getBoundingClientRect().bottom,
+      );
+      return track.bottom - Math.max(...slips);
+    });
+  await expect(string.locator('[data-note]').first()).toBeVisible();
+  for (let check = 0; check < 5; check += 1) {
+    expect(await gap()).toBeLessThan(60);
+    await page.waitForTimeout(150);
+  }
+});
