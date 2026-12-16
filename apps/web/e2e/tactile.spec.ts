@@ -246,11 +246,23 @@ test.describe('tactile feedback', () => {
       await page.goto(`/m/${SLUG}`);
       const string = await openNotes(page);
       const track = string.locator('[data-string-track]');
-      const swing = () => track.evaluate((el) => el.style.getPropertyValue('--swing'));
+      await track.evaluate((el) => {
+        const seen: string[] = [];
+        (window as unknown as { swings: string[] }).swings = seen;
+        new MutationObserver(() => seen.push(el.style.getPropertyValue('--swing'))).observe(el, {
+          attributes: true,
+          attributeFilter: ['style'],
+        });
+      });
+      const swings = () => page.evaluate(() => (window as unknown as { swings: string[] }).swings);
 
       await page.keyboard.press('ArrowRight');
-      await expect.poll(swing).toMatch(/^-\d/);
-      await expect.poll(swing).toBe('0deg');
+      await expect
+        .poll(async () => (await swings()).some((value) => /^-\d/.test(value)))
+        .toBe(true);
+      await expect
+        .poll(() => track.evaluate((el) => el.style.getPropertyValue('--swing')))
+        .toBe('0deg');
     });
 
     test('notes swing as the string pulls out and back in', async ({ page, supabase }) => {
