@@ -1,13 +1,6 @@
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { X } from 'lucide-react';
-import {
-  startTransition,
-  useEffect,
-  useRef,
-  useState,
-  type CSSProperties,
-  type ReactNode,
-} from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pager } from '@/components/ui/pager';
 import { focusFirstSoon } from '@/lib/focusFirstSoon';
@@ -16,8 +9,6 @@ import { cn } from '@/lib/utils';
 const MIN_CELL_PX = 248;
 const MAX_PER_VIEW = 5;
 const OPENING_MS = 900;
-const INITIAL_ITEMS = 4;
-const SETTLED_MS = 700;
 
 export type StringItem = {
   key: string;
@@ -105,17 +96,6 @@ export function KeepsakeString({
   const { t } = useTranslation();
   const [track, setTrack] = useState<HTMLUListElement | null>(null);
   const [perView, setPerView] = useState(1);
-  const [fullyBuilt, setFullyBuilt] = useState(false);
-  const [wasOpen, setWasOpen] = useState(open);
-  if (wasOpen !== open) {
-    setWasOpen(open);
-    if (open) setFullyBuilt(false);
-  }
-  useEffect(() => {
-    if (!open || fullyBuilt) return undefined;
-    const timer = window.setTimeout(() => startTransition(() => setFullyBuilt(true)), SETTLED_MS);
-    return () => window.clearTimeout(timer);
-  }, [open, fullyBuilt]);
   const [position, setPosition] = useState(0);
   const pageCount = Math.max(1, Math.ceil(items.length / perView));
   const fillers = Math.max(0, perView - items.length);
@@ -378,53 +358,44 @@ export function KeepsakeString({
                 className="flex snap-x snap-mandatory [scrollbar-width:none] overflow-x-auto overscroll-x-contain [&::-webkit-scrollbar]:hidden"
                 data-string-track=""
               >
-                {items.map((item, index) =>
-                  !fullyBuilt && index >= INITIAL_ITEMS ? (
-                    <li
-                      key={item.key}
-                      aria-hidden="true"
-                      className="relative w-[calc(100%/var(--per-view))] shrink-0 snap-start"
-                      data-pending=""
-                    />
-                  ) : (
-                    <li
-                      key={item.key}
-                      className={cn(
-                        'relative w-[calc(100%/var(--per-view))] shrink-0 snap-start px-3 pt-5 pb-6',
-                        !item.arriving && !settled.has(item.key) && 'keepsake-follow',
-                      )}
-                      data-tugged={tugged === item.key || undefined}
-                      data-arriving={item.arriving || undefined}
-                      data-landing={(item.arriving && !item.arrivingFrom) || undefined}
-                      onClick={() => setTugged(item.key)}
+                {items.map((item, index) => (
+                  <li
+                    key={item.key}
+                    className={cn(
+                      'relative w-[calc(100%/var(--per-view))] shrink-0 snap-start px-3 pt-5 pb-6',
+                      !item.arriving && !settled.has(item.key) && 'keepsake-follow',
+                    )}
+                    data-tugged={tugged === item.key || undefined}
+                    data-arriving={item.arriving || undefined}
+                    data-landing={(item.arriving && !item.arrivingFrom) || undefined}
+                    onClick={() => setTugged(item.key)}
+                    style={
+                      {
+                        animationDelay: `${Math.min(index, 6) * 70}ms`,
+                        '--follow-from': side === 'left' ? '-56px' : '56px',
+                      } as CSSProperties
+                    }
+                  >
+                    <Twine />
+                    <Clothespin />
+                    <div
+                      className="keepsake-swing relative mx-auto w-full max-w-[min(17rem,82vw)]"
                       style={
                         {
                           animationDelay: `${Math.min(index, 6) * 70}ms`,
-                          '--follow-from': side === 'left' ? '-56px' : '56px',
+                          '--swing-in': side === 'left' ? 1 : -1,
                         } as CSSProperties
                       }
                     >
-                      <Twine />
-                      <Clothespin />
                       <div
-                        className="keepsake-swing relative mx-auto w-full max-w-[min(17rem,82vw)]"
-                        style={
-                          {
-                            animationDelay: `${Math.min(index, 6) * 70}ms`,
-                            '--swing-in': side === 'left' ? 1 : -1,
-                          } as CSSProperties
-                        }
+                        className="keepsake-sway"
+                        style={{ animationDelay: `${-((index * 1.7) % 5.5)}s` }}
                       >
-                        <div
-                          className="keepsake-sway"
-                          style={{ animationDelay: `${-((index * 1.7) % 5.5)}s` }}
-                        >
-                          <div data-arrive={item.arriving || undefined}>{item.node}</div>
-                        </div>
+                        <div data-arrive={item.arriving || undefined}>{item.node}</div>
                       </div>
-                    </li>
-                  ),
-                )}
+                    </div>
+                  </li>
+                ))}
                 {Array.from({ length: fillers }, (_, index) => (
                   <li
                     key={`filler-${index}`}

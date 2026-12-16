@@ -171,7 +171,7 @@ Not started. Each needs research first, then an owner decision on whether it hel
 - [x] "Learn more" hover (Help answers open smoothly and the arrow turns, 2026-12-15)
 - [x] Checkbox check (menu ticks draw on, 2026-12-15)
 
-- [x] Phone: smoother keepsake panels and life story (cards built in two steps and focus a frame later, 2026-12-15; skipping off-screen cards was removed after it made the strings flash and sit too high, 2026-12-16). What remains is the dialog library's own work.
+- [x] Phone: smoother keepsake panels and life story (focus a frame later, 2026-12-15; the two-step card build and skipping off-screen cards were removed on 2026-12-16 after they made the strings flash, sit too high, or stop short of the last card). Next: build each string ahead of time so a tap only reveals it, for no visible freeze. What remains is the dialog library's own work.
 
 ### Motion rules (apply to the whole site, owner decision)
 
