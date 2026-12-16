@@ -4,6 +4,7 @@ import { Link, Outlet, useMatch } from 'react-router';
 import { AccountMenu } from '@/features/auth/AccountMenu';
 import { usePendingSignOut } from '@/features/auth/usePendingSignOut';
 import { SoundToggle } from '@/features/sound/SoundToggle';
+import { LookSwitcher } from './LookSwitcher';
 import { useInvalidNudge } from './useInvalidNudge';
 import { useNewVersion } from './useNewVersion';
 
@@ -60,6 +61,7 @@ export function RootLayout() {
       </header>
       <main id="main-content">
         <Outlet />
+        <LookSwitcher />
       </main>
       <footer className="site-footer flex flex-wrap items-center justify-end gap-x-6 gap-y-2">
         <nav aria-label={t('footer.label')} className="flex gap-2">

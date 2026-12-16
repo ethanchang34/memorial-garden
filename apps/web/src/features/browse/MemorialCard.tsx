@@ -40,7 +40,7 @@ export function CardPicture({
   );
 }
 
-export function MemorialCard({ memorial }: { memorial: Memorial }) {
+export function MemorialCard({ memorial, badge }: { memorial: Memorial; badge?: string }) {
   const format = useDateFormat();
 
   return (
@@ -55,7 +55,11 @@ export function MemorialCard({ memorial }: { memorial: Memorial }) {
         <span className="text-muted-foreground">
           {format.lifespan(memorial.born, memorial.died)}
         </span>
-        {memorial.epitaph ? (
+        {badge ? (
+          <span className="mt-1 self-start" data-card-badge="">
+            {badge}
+          </span>
+        ) : memorial.epitaph ? (
           <span className="text-muted-foreground line-clamp-1 text-sm italic">
             {memorial.epitaph}
           </span>

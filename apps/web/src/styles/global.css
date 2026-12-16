@@ -2,6 +2,7 @@
 @import '@fontsource/nunito';
 @import '@fontsource/cinzel/500.css';
 @import 'tailwindcss';
+@import './looks.css';
 
 @theme {
   --color-bg: #f7f5f0;
