@@ -2371,3 +2371,8 @@ a.paper-panel {
     0 1px 0 var(--line),
     0 4px 8px -4px var(--line-strong);
 }
+
+[data-string-track] > li {
+  content-visibility: auto;
+  contain-intrinsic-height: auto 24rem;
+}

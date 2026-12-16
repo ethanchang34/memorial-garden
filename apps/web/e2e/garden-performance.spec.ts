@@ -1,4 +1,4 @@
-import { expect, memorialRow, test } from './fixtures';
+import { expect, memorialRow, noteRow, test } from './fixtures';
 
 const SLUG = 'rosa-martinez-2024';
 
@@ -55,4 +55,32 @@ test('hovering or focusing a garden object marks it on the garden', async ({ pag
   await page.keyboard.press('Shift+Tab');
   await page.keyboard.press('Tab');
   await expect(garden).toHaveAttribute('data-focus', /\w/);
+});
+
+test('a long string builds its first cards first and the rest once it has opened', async ({
+  page,
+  supabase,
+}) => {
+  const memorial = supabase.memorials[0]!;
+  supabase.displayNames['00000000-0000-4000-8000-0000000000b1'] = 'Maria L.';
+  supabase.notes.push(
+    ...Array.from({ length: 10 }, (_, index) =>
+      noteRow({
+        memorial_id: memorial.id,
+        author_id: '00000000-0000-4000-8000-0000000000b1',
+        body: `Memory ${index + 1}`,
+      }),
+    ),
+  );
+  await page.goto(`/m/${SLUG}`);
+  await page
+    .getByRole('button', { name: /^Notes/ })
+    .filter({ visible: true })
+    .click();
+  const string = page.getByRole('dialog', { name: 'Notes' });
+  const track = string.locator('[data-string-track]');
+  await expect(track.locator('li[data-pending]').first()).toBeAttached();
+  await expect(track.locator('li[data-pending]')).toHaveCount(0);
+  await expect(track.locator('[data-note]')).toHaveCount(10);
+  await expect(string.locator(':focus')).toHaveCount(1);
 });

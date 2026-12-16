@@ -3,6 +3,7 @@ import { X } from 'lucide-react';
 import type { ComponentProps } from 'react';
 import { useTranslation } from 'react-i18next';
 import { fadeOutOnClose, mergeRefs } from '@/lib/fadeOutOnClose';
+import { focusFirstSoon } from '@/lib/focusFirstSoon';
 import { cn } from '@/lib/utils';
 import { SheetHandle } from './sheet-handle';
 
@@ -28,6 +29,7 @@ export function DrawerContent({ side, className, children, ref, ...props }: Draw
       />
       <DialogPrimitive.Content
         ref={mergeRefs(fadeOutOnClose, ref)}
+        onOpenAutoFocus={focusFirstSoon}
         data-side={side}
         className={cn(
           'border-border bg-popover text-popover-foreground shadow-lift fixed z-50 flex flex-col gap-4 border outline-none',
