@@ -193,6 +193,9 @@ export function KeepsakeString({
     target.current = next;
     window.clearTimeout(motion.current.targetTimer);
     motion.current.targetTimer = window.setTimeout(() => {
+      const left = (next * track.clientWidth) / perView;
+      if (target.current === next && Math.abs(track.scrollLeft - left) > 1)
+        track.scrollTo({ left, behavior: 'auto' });
       target.current = null;
       sync();
     }, 900);
