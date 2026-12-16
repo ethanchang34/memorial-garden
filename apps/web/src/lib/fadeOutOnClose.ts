@@ -59,6 +59,33 @@ export function fadeOutOnClose(element: HTMLElement | null) {
   };
 }
 
+export function fadeOutOnUnmount(element: HTMLElement | null) {
+  if (!element) return undefined;
+  return () => {
+    if (!element.isConnected || quiet()) return;
+    const box = element.getBoundingClientRect();
+    const opacity = Number(getComputedStyle(element).opacity);
+    if (box.width === 0 || box.height === 0 || opacity < 0.05) return;
+    const ghost = ghostOf(element);
+    ghost.removeAttribute('data-loading');
+    ghost.removeAttribute('data-garden-loading');
+    ghost.removeAttribute('data-late');
+    Object.assign(ghost.style, {
+      position: 'fixed',
+      top: `${box.top}px`,
+      left: `${box.left}px`,
+      width: `${box.width}px`,
+      height: `${box.height}px`,
+      margin: '0',
+    });
+    element.parentElement?.insertBefore(ghost, element.nextSibling);
+    ghost
+      .animate([{ opacity }, { opacity: 0 }], { duration: FADE_MS, easing: EASE, fill: 'forwards' })
+      .finished.catch(() => undefined)
+      .finally(() => ghost.remove());
+  };
+}
+
 export function mergeRefs<T>(...refs: (Ref<T> | undefined)[]): RefCallback<T> {
   return (value) => {
     const cleanups = refs.map((ref) => {

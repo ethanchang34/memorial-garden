@@ -162,7 +162,7 @@ Not started. Each needs research first, then an owner decision on whether it hel
 - [x] Icon swap: the music button between on and off, and the search clear × appearing (2026-12-14)
 - [x] Error state shake (invalid email, invalid form fields): every invalid input and text box, and form messages fade in (2026-12-14)
 - [x] Input clear with dissolve: the search box's own 44px × clear button (2026-12-14)
-- [ ] Skeleton loader and reveal
+- [x] Skeleton loader and reveal: the garden and Your gardens loading shapes fade out over the page as it fades in (2026-12-16)
 - [x] Text reveal: the home page hero and the top of each garden (2026-12-14)
 - [x] Shimmer text (skipped: loading messages show for a fraction of a second, audit 2026-12-15)
 - [x] Dropdown menu morph: the music and account menus (every menu built on `DropdownMenuContent`) grow out of their button as a pill, and rows arrive 30 ms apart (2026-12-14). The Contact page topic picker stays the browser's own dropdown, which phones show as their built-in picker

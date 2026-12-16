@@ -187,3 +187,53 @@ test('the life story fades out when it closes', async ({ page, supabase }) => {
   await expect(page.locator('[data-side][data-ghost]')).toHaveCount(1);
   await expect(page.locator('[data-side][data-ghost]')).toHaveCount(0);
 });
+
+async function countGhosts(page: Page) {
+  await page.addInitScript(() => {
+    const seen = { count: 0 };
+    Object.assign(window, { ghostsSeen: seen });
+    new MutationObserver((records) => {
+      for (const record of records)
+        record.addedNodes.forEach((node) => {
+          if (node instanceof HTMLElement && node.hasAttribute('data-ghost')) seen.count += 1;
+        });
+    }).observe(document, { childList: true, subtree: true });
+  });
+  return () =>
+    page.evaluate(() => (window as unknown as { ghostsSeen: { count: number } }).ghostsSeen.count);
+}
+
+test('a slow garden fades from its loading shape into the garden', async ({ page, supabase }) => {
+  supabase.memorials.push(
+    memorialRow({ slug: SLUG, full_name: 'Rosa Martínez', died_date: '2024-07-19' }),
+  );
+  const ghosts = await countGhosts(page);
+  let release: () => void = () => undefined;
+  const held = new Promise<void>((resolve) => (release = resolve));
+  await page.route('**/rest/v1/memorials?*slug=*', async (route) => {
+    await held;
+    await route.fallback();
+  });
+  await page.goto(`/m/${SLUG}`);
+  await expect(page.locator('[data-garden-loading]')).toBeVisible();
+  release();
+  await expect(page.getByRole('heading', { level: 1, name: 'Rosa Martínez' })).toBeVisible();
+  await expect.poll(ghosts).toBe(1);
+  await expect(page.locator('[data-ghost]')).toHaveCount(0);
+});
+
+test('a quick list of your gardens skips the fade', async ({ page, supabase }) => {
+  await supabase.signIn();
+  supabase.memorials.push(
+    memorialRow({
+      slug: SLUG,
+      full_name: 'Rosa Martínez',
+      died_date: '2024-07-19',
+      owner_id: TEST_USER_ID,
+    }),
+  );
+  const ghosts = await countGhosts(page);
+  await page.goto('/memorials');
+  await expect(page.getByText('Rosa Martínez')).toBeVisible();
+  expect(await ghosts()).toBe(0);
+});
