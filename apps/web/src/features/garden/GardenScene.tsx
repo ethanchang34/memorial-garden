@@ -13,8 +13,7 @@ import type { CompanionStir } from './useCompanionStir';
 import { companionSpot } from './companion';
 import { StonePhotoCard, type StonePhotoImage } from './StonePhotoCard';
 import { buildHedgeRow, type HedgeLobe } from './hedges';
-import { FallingLeaves } from './FallingLeaves';
-import { Fireflies } from './Fireflies';
+import { Ambient } from './Ambient';
 import { seededRandom, smoothPath, type Point } from './geometry';
 import { ORCHARD, type GardenPalette } from './palette';
 import { fitView, GROUND_Y, SCENE_SPAN, viewBox, type View } from './view';
@@ -385,39 +384,34 @@ export function GardenScene({
           <Leaves leaves={canopy.leaves.filter((leaf) => leaf.layer === 2)} p={p} />
         </g>
       </svg>
-      <svg
-        viewBox={viewBox(view)}
-        preserveAspectRatio="xMidYMax slice"
-        aria-hidden="true"
-        className="garden-layer"
-        data-layer="ambient"
-      >
-        <FallingLeaves
-          count={view.width > 900 ? 4 : 3}
-          colors={[0.45, 0.7, 0.9].map((tone) => {
+      <Ambient
+        view={view}
+        leaves={{
+          count: view.width > 900 ? 4 : 3,
+          colors: [0.45, 0.7, 0.9].map((tone) => {
             const fill = leafFill(tone, p);
             return { fill, light: mixHex(fill, p.leafLight, 0.35), vein: p.leafVein };
-          })}
-          area={{
+          }),
+          area: {
             left: view.x + 30,
             right: right - 30,
             top: view.y + canopy.depth * 0.6,
             bottom: 470,
-          }}
-        />
-        <Fireflies
-          count={fireflies}
-          glow={p.fireflyGlow}
-          core={p.firefly}
-          halo={url('firefly')}
-          area={{
+          },
+        }}
+        fireflies={{
+          count: fireflies,
+          glow: p.fireflyGlow,
+          core: p.firefly,
+          halo: url('firefly'),
+          area: {
             left: view.x + 20,
             right: right - 20,
             top: Math.max(view.y + canopy.depth + 20, 250),
             bottom: 470,
-          }}
-        />
-      </svg>
+          },
+        }}
+      />
       <svg
         viewBox={viewBox(view)}
         preserveAspectRatio="xMidYMax slice"

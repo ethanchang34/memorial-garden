@@ -35,6 +35,11 @@ test('Copy link and Copied overlap while they swap', async ({
   await page.getByRole('button', { name: 'Share', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Share this garden' });
   const copy = dialog.getByRole('button', { name: 'Copy link' });
+  await expect(copy).toBeVisible();
+  await dialog.evaluate(async (el) => {
+    await document.fonts.ready;
+    await Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished));
+  });
   const width = (await copy.boundingBox())!.width;
   await copy.click();
   const button = dialog.getByRole('button', { name: 'Copied' });
