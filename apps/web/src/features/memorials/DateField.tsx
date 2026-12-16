@@ -41,7 +41,7 @@ export function DateField({
           <label
             key={precision}
             className={cn(
-              'min-h-touch has-[:focus-visible]:outline-ring flex cursor-pointer items-center rounded-full border px-4 text-sm font-bold transition-colors has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2',
+              'min-h-touch has-[:focus-visible]:outline-ring flex cursor-pointer items-center rounded-md border px-4 text-sm font-bold transition-colors has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2',
               value.precision === precision
                 ? 'border-primary bg-primary text-primary-foreground'
                 : 'border-border bg-secondary text-secondary-foreground can-hover:hover:bg-secondary-hover',

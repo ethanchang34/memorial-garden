@@ -410,7 +410,7 @@ export function KeepsakeString({
               <div className="px-safe flex justify-center">
                 <Pager
                   data-keep-open=""
-                  className="bg-card/90 w-full max-w-xs rounded-full px-1 shadow-sm"
+                  className="bg-card/90 w-full max-w-xs rounded-lg px-1 shadow-sm"
                   page={shownPage}
                   pageCount={pageCount}
                   onPage={goTo}

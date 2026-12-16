@@ -46,7 +46,7 @@ export function MemorialCard({ memorial, badge }: { memorial: Memorial; badge?: 
   return (
     <Link
       to={`/m/${memorial.slug}`}
-      className="min-h-touch border-border bg-card shadow-soft focus-visible:outline-ring can-hover:hover:shadow-lift flex items-center gap-4 rounded-xl border p-4 transition-shadow focus-visible:outline-3 focus-visible:outline-offset-2"
+      className="paper-slip min-h-touch focus-visible:outline-ring can-hover:hover:-translate-y-0.5 flex items-center gap-4 transition-transform focus-visible:outline-3 focus-visible:outline-offset-2"
       data-memorial-card=""
     >
       <CardPicture memorial={memorial} />

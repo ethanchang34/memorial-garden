@@ -122,7 +122,7 @@ export function NotesString({
               {note.body}
             </span>
             {hidden ? (
-              <span className="bg-muted text-foreground mt-auto self-start rounded-full px-2 py-0.5 text-xs">
+              <span className="bg-muted text-foreground mt-auto self-start rounded-sm px-2 py-0.5 text-xs">
                 {t('memorial.notes.hiddenLabel')}
               </span>
             ) : null}
@@ -250,7 +250,7 @@ function NotesFilter({
   const { t } = useTranslation();
   const option = (active: boolean) =>
     cn(
-      'min-h-touch focus-visible:outline-ring press rounded-full px-4 text-sm font-medium transition-[background-color,color,scale] duration-150 focus-visible:outline-3 focus-visible:outline-offset-2',
+      'min-h-touch focus-visible:outline-ring press rounded-md px-4 text-sm font-medium transition-[background-color,color,scale] duration-150 focus-visible:outline-3 focus-visible:outline-offset-2',
       active
         ? 'bg-primary text-primary-foreground shadow-sm'
         : 'text-foreground can-hover:hover:bg-card',
@@ -259,7 +259,7 @@ function NotesFilter({
     <div
       role="group"
       aria-label={t('memorial.notes.filter.label')}
-      className="bg-card/80 flex gap-1 rounded-full p-1 shadow-sm"
+      className="bg-card/80 flex gap-1 rounded-lg p-1 shadow-sm"
       data-notes-filter=""
     >
       <button

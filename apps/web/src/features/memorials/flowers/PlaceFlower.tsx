@@ -330,7 +330,7 @@ function Credits({ credits, canHide, memorialId }: CreditsProps) {
                 </p>
               ) : null}
               {credit.messageHidden ? (
-                <span className="bg-muted self-start rounded-full px-2 py-0.5 text-xs">
+                <span className="bg-muted self-start rounded-sm px-2 py-0.5 text-xs">
                   {t('memorial.notes.hiddenLabel')}
                 </span>
               ) : null}

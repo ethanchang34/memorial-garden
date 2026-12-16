@@ -24,11 +24,7 @@ export function HelpPage() {
       <p className="text-muted-foreground text-lg leading-relaxed">{t('help.intro')}</p>
       <div className="flex flex-col gap-3">
         {QUESTIONS.map((key) => (
-          <details
-            key={key}
-            className="help-answer border-border bg-card shadow-soft group rounded-xl border"
-            data-question={key}
-          >
+          <details key={key} className="paper-panel help-answer group" data-question={key}>
             <summary className="min-h-touch focus-visible:outline-ring flex cursor-pointer list-none items-center gap-3 rounded-xl px-5 py-3 font-bold focus-visible:outline-3 focus-visible:outline-offset-2 [&::-webkit-details-marker]:hidden">
               <span className="flex-1">{t(`help.questions.${key}.q`)}</span>
               <ChevronDown

@@ -98,11 +98,7 @@ export function MemorialForm({
   }
 
   return (
-    <form
-      noValidate
-      onSubmit={onSubmit}
-      className="border-border bg-card shadow-soft flex flex-col gap-6 rounded-xl border p-6"
-    >
+    <form noValidate onSubmit={onSubmit} className="paper-panel flex flex-col gap-6 p-6">
       <div className="flex flex-col gap-2">
         <Label htmlFor={nameId}>{t('memorial.form.fullName')}</Label>
         <Input

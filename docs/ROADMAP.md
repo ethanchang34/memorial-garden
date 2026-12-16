@@ -145,6 +145,7 @@ Not started. Each needs research first, then an owner decision on whether it hel
 - [ ] tasteskill.dev (a GitHub repo): what it is and whether it would improve the site
 - [x] emilkowalski/skills: installed for this project only in `.kiro/skills/` (2026-12-13); next, use it to audit the whole site against the transitions list and motion rules below
 - [x] Anthropic's frontend-design skill: installed for this project only in `.kiro/skills/frontend-design/` (2026-12-15, owner request), for the planned restyle (buttons, cards and lists, home page) so the site looks less generic; it's one instruction file, no program or hooks
+- [x] Restyle so the site looks less generic (owner request): "paper on stone" chosen from three directions plus two variants (2026-12-15)
 - [ ] Impeccable: owner action item, install it in the Claude session on his personal laptop (from inside the repo clone; don't commit its `.impeccable/`, `PRODUCT.md` or `DESIGN.md`) and bring findings back
 - [ ] Figma MCP
 - [x] Playwright CLI: not needed; the agent already uses Playwright directly for screenshots, review videos and the e2e suite

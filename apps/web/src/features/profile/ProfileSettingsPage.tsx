@@ -120,11 +120,7 @@ function DisplayNameFields({ initialValue }: { initialValue: string }) {
   }
 
   return (
-    <form
-      noValidate
-      onSubmit={onSubmit}
-      className="border-border bg-card shadow-soft flex flex-col gap-5 rounded-xl border p-6"
-    >
+    <form noValidate onSubmit={onSubmit} className="paper-panel flex flex-col gap-5 p-6">
       <div className="flex flex-col gap-2">
         <Label htmlFor={inputId}>{t('profile.displayNameLabel')}</Label>
         <Input

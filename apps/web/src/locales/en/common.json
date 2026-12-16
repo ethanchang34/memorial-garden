@@ -1123,15 +1123,5 @@
         "help": "One evening note with that day’s candles, flowers, incense and cleaning."
       }
     }
-  },
-  "dev": {
-    "look": {
-      "label": "Try a look",
-      "current": "Today",
-      "stone": "A. Stone",
-      "paper": "B. Paper",
-      "paperstone": "B2. Paper on stone",
-      "marker": "C. Markers"
-    }
   }
 }
