@@ -163,6 +163,17 @@ export function createSupabaseMemorials(
       throw checkoutError(body.error);
     },
 
+    async setResting(id, resting) {
+      const { error } = await client.rpc('set_memorial_resting', { memorial_id: id, resting });
+      if (error) throw toError(error);
+    },
+
+    async isResting(slug) {
+      const { data, error } = await client.rpc('memorial_is_resting', { slug });
+      if (error) throw toError(error);
+      return data === true;
+    },
+
     async deleteDraft(id) {
       const { error } = await client.rpc('delete_draft', { memorial_id: id });
       if (error) throw toError(error);

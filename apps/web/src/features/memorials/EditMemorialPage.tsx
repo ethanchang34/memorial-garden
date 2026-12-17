@@ -20,7 +20,7 @@ import { NotFoundPage } from '@/features/not-found/NotFoundPage';
 import { MemorialForm } from './MemorialForm';
 import { CompanionPicker } from './companion/CompanionPicker';
 import { StonePicker } from './stone/StonePicker';
-import { useDeleteDraft, useMemorial, useUpdateMemorial } from './useMemorials';
+import { useDeleteDraft, useMemorial, useSetResting, useUpdateMemorial } from './useMemorials';
 
 export function EditMemorialPage() {
   const { slug = '' } = useParams();
@@ -81,7 +81,7 @@ function EditForm({ memorial }: { memorial: Memorial }) {
   return (
     <section className="mx-auto flex w-[min(100%-2rem,40rem)] flex-col gap-6 py-10">
       <h1>{t('memorial.edit.heading')}</h1>
-      {memorial.status === 'published' ? (
+      {memorial.status === 'published' || memorial.status === 'hidden' ? (
         <p className="text-muted-foreground text-lg leading-relaxed">
           {t('memorial.edit.addressKept')}
         </p>
@@ -162,6 +162,71 @@ function EditForm({ memorial }: { memorial: Memorial }) {
         </DialogContent>
       </Dialog>
       {memorial.status === 'draft' ? <DeleteDraft memorial={memorial} /> : null}
+      {memorial.status === 'published' || memorial.status === 'hidden' ? (
+        <RestGarden memorial={memorial} />
+      ) : null}
+    </section>
+  );
+}
+
+function RestGarden({ memorial }: { memorial: Memorial }) {
+  const { t } = useTranslation();
+  const resting = useSetResting(memorial.slug);
+  const [open, setOpen] = useState(false);
+  const isResting = memorial.status === 'hidden';
+
+  function change(next: boolean) {
+    resting.mutate(
+      { id: memorial.id, resting: next },
+      {
+        onSuccess: () => {
+          setOpen(false);
+          toast(next ? t('memorial.edit.rested') : t('memorial.page.sharedAgain'));
+        },
+        onError: () => toast.error(t('memorial.page.restingFailed')),
+      },
+    );
+  }
+
+  return (
+    <section
+      aria-labelledby="rest-garden-heading"
+      className="border-border mt-4 flex flex-col items-start gap-3 border-t pt-6"
+      data-rest-garden=""
+    >
+      <h2 id="rest-garden-heading" className="text-xl">
+        {isResting ? t('memorial.edit.restingHeading') : t('memorial.edit.restHeading')}
+      </h2>
+      <p className="text-muted-foreground leading-relaxed">
+        {isResting ? t('memorial.edit.restingBody') : t('memorial.edit.restBody')}
+      </p>
+      {isResting ? (
+        <Button disabled={resting.isPending} onClick={() => change(false)}>
+          {t('memorial.page.shareAgain')}
+        </Button>
+      ) : (
+        <Dialog open={open} onOpenChange={setOpen}>
+          <DialogTrigger asChild>
+            <Button variant="outline">{t('memorial.edit.rest')}</Button>
+          </DialogTrigger>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>
+                {t('memorial.edit.restConfirmTitle', { name: memorial.fullName })}
+              </DialogTitle>
+              <DialogDescription>{t('memorial.edit.restBody')}</DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <DialogClose asChild>
+                <Button variant="ghost">{t('memorial.edit.restKeep')}</Button>
+              </DialogClose>
+              <Button disabled={resting.isPending} onClick={() => change(true)}>
+                {t('memorial.edit.rest')}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      )}
     </section>
   );
 }

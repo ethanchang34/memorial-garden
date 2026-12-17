@@ -205,6 +205,14 @@ export type Database = {
         Args: { memorial_id: string };
         Returns: string;
       };
+      set_memorial_resting: {
+        Args: { memorial_id: string; resting: boolean };
+        Returns: string;
+      };
+      memorial_is_resting: {
+        Args: { slug: string };
+        Returns: boolean;
+      };
       delete_draft: {
         Args: { memorial_id: string };
         Returns: undefined;

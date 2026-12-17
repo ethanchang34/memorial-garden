@@ -1308,7 +1308,9 @@ html[data-garden-page] {
   scroll-padding-top: var(--header-height);
 }
 
-html[data-garden-page] body [data-draft-notice] {
+html[data-garden-page] body [data-draft-notice],
+html[data-garden-page] body [data-resting-notice],
+html[data-garden-page] body [data-removed-notice] {
   margin-top: calc(var(--header-height) + 1rem);
 }
 

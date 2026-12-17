@@ -72,6 +72,14 @@
       "unsavedLeave": "Leave without saving",
       "link": "Edit memorial",
       "details": "Edit name and dates",
+      "restHeading": "Unshare this garden",
+      "restBody": "Visitors will see that it’s resting. Everything stays, and you can share it again any time for free.",
+      "rest": "Unshare",
+      "restConfirmTitle": "Unshare the garden for {{name}}?",
+      "restKeep": "Keep it shared",
+      "rested": "Your garden is resting.",
+      "restingHeading": "This garden is resting",
+      "restingBody": "Only you can see it. Share it again whenever you’re ready; it’s already paid for.",
       "deleteHeading": "Delete this draft",
       "deleteBody": "The draft hasn’t been shared, so no one else has visited it. Deleting it can’t be undone.",
       "delete": "Delete draft",
@@ -127,6 +135,10 @@
       "sharingClosed": "Sharing opens soon. Your draft is saved.",
       "publishFailed": "We couldn’t share the garden. Please try again.",
       "paymentPending": "Thank you. Sharing your garden…",
+      "restingNotice": "This garden is resting. Only you can see it.",
+      "shareAgain": "Share again",
+      "sharedAgain": "Your garden is shared again.",
+      "restingFailed": "We couldn’t change that. Please try again.",
       "paymentSlow": "Your payment went through. Sharing is taking longer than usual, so check back in a few minutes.",
       "loadFailed": "We couldn’t load this memorial. Please refresh the page.",
       "gardenLabel": "The garden for {{name}}: a gravestone engraved with their name, with a vase and candles beside it",
@@ -155,7 +167,7 @@
     "status": {
       "draft": "Draft",
       "published": "Shared",
-      "hidden": "Hidden",
+      "hidden": "Resting",
       "removed": "Removed"
     },
     "candles": {
@@ -695,6 +707,11 @@
         "body": "A new garden stays private while you build it, until you choose to share it."
       }
     }
+  },
+  "resting": {
+    "heading": "This garden is resting",
+    "description": "Its family has taken it offline for now.",
+    "homeAction": "Go to the home page"
   },
   "notFound": {
     "heading": "This path leads nowhere",

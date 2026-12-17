@@ -30,6 +30,23 @@ test.describe('signed out', () => {
     await expect(page.getByRole('button', { name: 'Share this garden' })).toHaveCount(0);
   });
 
+  test('visitors see a resting garden as resting, not missing', async ({ page, supabase }) => {
+    supabase.memorials.push(
+      memorialRow({
+        slug: 'rosa-2024',
+        status: 'hidden',
+        full_name: 'Rosa',
+        died_date: '2024-01-01',
+      }),
+    );
+    await page.goto('/m/rosa-2024');
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'This garden is resting' }),
+    ).toBeVisible();
+    await expect(page.getByText('Rosa')).toHaveCount(0);
+    await expectResponsiveLayout(page);
+  });
+
   test('unknown memorials show the not-found page', async ({ page }) => {
     await page.goto('/m/nobody-1900');
     await expect(
@@ -224,6 +241,48 @@ test.describe('signed in', () => {
     await page.getByRole('button', { name: 'Share this garden' }).click();
     await expect(page.getByText('We couldn’t share the garden. Please try again.')).toBeVisible();
     await expect(page).toHaveURL(/\/m\/rosa-2024$/);
+  });
+
+  test('the owner unshares a garden and shares it again for free', async ({ page, supabase }) => {
+    const garden = memorialRow({
+      slug: 'rosa-2024',
+      owner_id: TEST_USER_ID,
+      status: 'published',
+      full_name: 'Rosa',
+      died_date: '2024-01-01',
+    });
+    supabase.memorials.push(garden);
+    await page.goto('/m/rosa-2024/edit');
+    await page.getByRole('button', { name: 'Unshare', exact: true }).click();
+    const confirm = page.getByRole('dialog', { name: 'Unshare the garden for Rosa?' });
+    await expect(confirm).toBeVisible();
+    await confirm.getByRole('button', { name: 'Unshare', exact: true }).click();
+    await expect(page.getByText('Your garden is resting.')).toBeVisible();
+    expect(garden.status).toBe('hidden');
+    await expect(page.getByRole('heading', { name: 'This garden is resting' })).toBeVisible();
+
+    await page.goto('/m/rosa-2024');
+    await expect(page.getByText('This garden is resting. Only you can see it.')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Share', exact: true })).toHaveCount(0);
+    await page.getByRole('button', { name: 'Share again' }).click();
+    await expect(page.getByText('Your garden is shared again.')).toBeVisible();
+    expect(garden.status).toBe('published');
+    expect(supabase.calls.some((call) => call.path === '/api/share/checkout')).toBe(false);
+    await expect(page.getByText('This garden is resting. Only you can see it.')).toHaveCount(0);
+  });
+
+  test('your gardens marks a resting garden', async ({ page, supabase }) => {
+    supabase.memorials.push(
+      memorialRow({
+        slug: 'rosa-2024',
+        owner_id: TEST_USER_ID,
+        status: 'hidden',
+        full_name: 'Rosa',
+        died_date: '2024-01-01',
+      }),
+    );
+    await page.goto('/memorials');
+    await expect(page.locator('[data-card-badge]')).toHaveText('Resting');
   });
 
   test('your gardens lists your memorials and is in the account menu', async ({
