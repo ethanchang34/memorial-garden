@@ -100,7 +100,7 @@ Model: [MONETIZATION.md](MONETIZATION.md) (no coins).
 - [x] Share checkout: Stripe Checkout per memorial + verified, idempotent webhook (`memorial_purchases`, `payments.kind = memorial_share`); publish on payment; a refund leaves the garden shared, a chargeback returns it to a draft (built in test mode 2026-12-17, admins only until live mode)
 - [ ] Live payments: live restricted key, live price in `SHARE_PRICES`, live webhook, statement descriptor (after the name, domain and lawyer review)
 - [ ] Refunds from the admin page (needs the Refunds permission on the key)
-- [ ] Unshare and reshare (owner idea 2026-12-17): the owner can take a shared garden offline (`hidden`) and share it again for free, since it's already paid for. Decide what visitors see while it's hidden, and whether hiding pauses visitor gestures
+- [x] Unshare and reshare (owner idea 2026-12-17, built the same day): the owner takes a shared garden offline from the Edit page and shares it again for free from the garden or the Edit page
 - [ ] Hardship codes (hashed, admin-issued, single use)
 - [x] Price shown before building ("Building is free; sharing is a one-time $20")
 - [ ] Premium stone styles and scenes, included in the fee; live preview
