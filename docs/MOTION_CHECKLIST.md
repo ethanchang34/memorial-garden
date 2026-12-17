@@ -107,18 +107,19 @@ Phone (later):
 
 - [ ] With a slow connection (DevTools, Network, "Slow 4G"), open a garden: the grey stone shape fades into the real garden instead of vanishing.
 - [ ] Open Your gardens on the same slow connection: the grey boxes fade into your cards. On a normal connection no boxes appear at all.
-## Candle flames (WORK_LOG 97)
-
-- [ ] On a garden with several candles, the flames look and flicker as before.
-- [ ] Hover the candles on a computer, and press and hold them: the flames lift and sink with the candles and stay on the wicks.
-- [ ] Light a new candle: its flame still pops up after the hold.
-- [ ] On a phone, open Notes or Photos: the flames keep flickering while the panel opens.
 
 ## Number pop-in (WORK_LOG 96)
 
 - [ ] On a garden with notes, write a note: on a computer, the "Notes (n)" label beside the stone rolls up to the new number.
 - [ ] Delete one of your notes: the number rolls down.
 - [ ] With some of the notes yours, open the notes and check the Yours (n) filter does the same.
+
+## Candle flames (WORK_LOG 97)
+
+- [ ] On a garden with several candles, the flames look and flicker as before.
+- [ ] Hover the candles on a computer, and press and hold them: the flames lift and sink with the candles and stay on the wicks.
+- [ ] Light a new candle: its flame still pops up after the hold.
+- [ ] On a phone, open Notes or Photos: the flames keep flickering while the panel opens.
 
 ## Phone (later)
 
