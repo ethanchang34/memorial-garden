@@ -149,7 +149,7 @@ Not started. Each needs research first, then an owner decision on whether it hel
 - [ ] Impeccable: owner action item, install it in the Claude session on his personal laptop (from inside the repo clone; don't commit its `.impeccable/`, `PRODUCT.md` or `DESIGN.md`) and bring findings back
 - [ ] Figma MCP
 - [x] Playwright CLI: not needed; the agent already uses Playwright directly for screenshots, review videos and the e2e suite
-- [ ] A "Tools and choices" page explaining the system design: each tool used and why (owner request)
+- [ ] A "Tools and choices" page explaining the system design: each tool used and why (owner request). Drafted as `docs/DESIGN_DECISIONS.md` (2026-12-16); a page on the site is still to do
 - [ ] Hyperframes, for making promotional videos for social media
 - [ ] Sellbird or something similar, for selling to businesses: finding businesses, sending emails, and replying to emails automatically (decide closer to launch: who to sell to, and a separate sending domain)
 
