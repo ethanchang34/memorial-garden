@@ -97,9 +97,11 @@ Model: [MONETIZATION.md](MONETIZATION.md) (no coins).
 - [x] Every tap replays the petting animation and sound (2026-12-12)
 - [ ] More companions, each with its own habitat (a generic pet bed), then coat patterns and richer animations
 - [x] Drafts: `memorials.status = draft` (owner-only), draft caps (built 2026-11)
-- [ ] Share checkout: Stripe Checkout per memorial + verified, idempotent webhook (`memorial_purchases`, `payments.kind = memorial_share`); publish on payment; 14-day refund unpublishes only on request or chargeback
+- [x] Share checkout: Stripe Checkout per memorial + verified, idempotent webhook (`memorial_purchases`, `payments.kind = memorial_share`); publish on payment; a refund leaves the garden shared, a chargeback returns it to a draft (built in test mode 2026-12-17, admins only until live mode)
+- [ ] Live payments: live restricted key, live price in `SHARE_PRICES`, live webhook, statement descriptor (after the name, domain and lawyer review)
+- [ ] Refunds from the admin page (needs the Refunds permission on the key)
 - [ ] Hardship codes (hashed, admin-issued, single use)
-- [ ] Price shown before building ("Building is free; sharing is a one-time $20")
+- [x] Price shown before building ("Building is free; sharing is a one-time $20")
 - [ ] Premium stone styles and scenes, included in the fee; live preview
 - [ ] Cultural decorations + stone motifs (DESIGN §6.12); free visitation stones
 

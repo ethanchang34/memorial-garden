@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { fadeOutOnUnmount } from '@/lib/fadeOutOnClose';
-import { Link, useParams } from 'react-router';
+import { Link, useParams, useSearchParams } from 'react-router';
 import { toast } from 'sonner';
 import { useDateFormat } from '@/app/useDateFormat';
 import { useGardenPage } from '@/features/garden/useGardenPage';
@@ -44,7 +44,7 @@ import { ShareMemorial } from './ShareMemorial';
 import { CleanStone } from './stone/CleanStone';
 import { useCleanStone, useStone } from './stone/useStone';
 import { MemorialObjects } from './objects/MemorialObjects';
-import { useMemorial, usePublishMemorial } from './useMemorials';
+import { useMemorial, useRefreshMemorial, useShareMemorial } from './useMemorials';
 
 export function MemorialPage() {
   const { slug = '' } = useParams();
@@ -62,6 +62,9 @@ export function MemorialPage() {
   return <MemorialView memorial={memorial.data} />;
 }
 
+const PAYMENT_POLL_MS = 1500;
+const PAYMENT_POLLS = 20;
+
 function MemorialView({ memorial }: { memorial: Memorial }) {
   useGardenPage();
   const gardenFrame = useRef<HTMLElement>(null);
@@ -69,7 +72,10 @@ function MemorialView({ memorial }: { memorial: Memorial }) {
   const { t } = useTranslation();
   const format = useDateFormat();
   const session = useSession();
-  const publish = usePublishMemorial(memorial.slug);
+  const publish = useShareMemorial(memorial.slug);
+  const refreshMemorial = useRefreshMemorial(memorial.slug);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [leavingForCheckout, setLeavingForCheckout] = useState(false);
   useGardenSound(companionSound(memorial.companion));
   const isOwner = session.status === 'signed-in' && session.user.id === memorial.ownerId;
   const candles = useCandles(memorial.id);
@@ -227,9 +233,48 @@ function MemorialView({ memorial }: { memorial: Memorial }) {
       ),
     });
 
+  const paidReturn = isOwner && searchParams.get('shared') === 'paid';
+  const [paymentSlow, setPaymentSlow] = useState(false);
+  const status = memorial.status;
+  const [paidShareShown, setPaidShareShown] = useState(false);
+  if (paidReturn && status === 'published' && !paidShareShown) {
+    setPaidShareShown(true);
+    setJustShared(true);
+    setSharing(true);
+  }
+  useEffect(() => {
+    if (!paidReturn) return undefined;
+    if (status !== 'draft') {
+      setSearchParams(
+        (params) => {
+          params.delete('shared');
+          return params;
+        },
+        { replace: true },
+      );
+      return undefined;
+    }
+    let tries = 0;
+    const timer = window.setInterval(() => {
+      tries += 1;
+      if (tries > PAYMENT_POLLS) {
+        window.clearInterval(timer);
+        setPaymentSlow(true);
+        return;
+      }
+      void refreshMemorial();
+    }, PAYMENT_POLL_MS);
+    return () => window.clearInterval(timer);
+  }, [paidReturn, status, setSearchParams, refreshMemorial]);
+
   function onShare() {
     publish.mutate(memorial.id, {
-      onSuccess: () => {
+      onSuccess: ({ checkoutUrl }) => {
+        if (checkoutUrl) {
+          setLeavingForCheckout(true);
+          window.location.assign(checkoutUrl);
+          return;
+        }
         setJustShared(true);
         setSharing(true);
       },
@@ -250,10 +295,18 @@ function MemorialView({ memorial }: { memorial: Memorial }) {
           data-draft-notice=""
           className="border-border bg-muted mx-auto my-4 flex w-[min(100%-2rem,48rem)] flex-col gap-3 rounded-xl border p-5 sm:flex-row sm:items-center sm:justify-between"
         >
-          <p className="text-base">{t('memorial.page.draftNotice')}</p>
-          <Button onClick={onShare} disabled={publish.isPending}>
-            {t('memorial.page.share')}
-          </Button>
+          {paidReturn ? (
+            <p className="text-base">
+              {paymentSlow ? t('memorial.page.paymentSlow') : t('memorial.page.paymentPending')}
+            </p>
+          ) : (
+            <>
+              <p className="text-base">{t('memorial.page.draftNotice')}</p>
+              <Button onClick={onShare} disabled={publish.isPending || leavingForCheckout}>
+                {t('memorial.page.share')}
+              </Button>
+            </>
+          )}
         </div>
       ) : null}
       {memorial.status === 'removed' && isOwner ? (

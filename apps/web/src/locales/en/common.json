@@ -126,6 +126,8 @@
       "share": "Share this garden",
       "sharingClosed": "Sharing opens soon. Your draft is saved.",
       "publishFailed": "We couldn’t share the garden. Please try again.",
+      "paymentPending": "Thank you. Sharing your garden…",
+      "paymentSlow": "Your payment went through. Sharing is taking longer than usual, so check back in a few minutes.",
       "loadFailed": "We couldn’t load this memorial. Please refresh the page.",
       "gardenLabel": "The garden for {{name}}: a gravestone engraved with their name, with a vase and candles beside it",
       "removedNotice": "This garden was taken down after a report, so visitors can no longer see it. If you think this was a mistake, please contact us.",

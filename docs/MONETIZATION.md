@@ -116,6 +116,13 @@ Owner's idea (2026-11-10): cold-email funeral homes (and pet cremation services,
 
 **To prepare:** a short demo memorial, a one-page explainer for funeral directors, and a way to track which homes were contacted and which codes were redeemed (a spreadsheet is fine at first).
 
+## Stripe setup decisions (2026-12-17, owner)
+
+- **Sandbox first.** Live mode waits for the final name, domain and lawyer review.
+- **Product:** "Share a memorial garden", one-off **$20.00 USD**, tax **included** in the price, so people pay exactly the price shown. Tax code: General – Electronically Supplied Services.
+- **Stripe Managed Payments** (Stripe as merchant of record, handling sales tax and VAT, fraud and disputes) was chosen in onboarding, for about 3.5% on top of the usual fee (roughly $1.58 instead of $0.88 per $20 sale). Selling worldwide means EU and UK VAT is due on digital services, generally from the first sale; this avoids registering in those countries. It's in preview, so confirm Stripe accepted the account for it before going live, and tell the lawyer Stripe is the seller of record.
+- **Keys:** a restricted key with only Checkout Sessions: Write, kept in Cloudflare Pages secrets. The account's full secret key is not used.
+
 ## Open
 
 - Final price ($20 vs $29) from the core-loop test.

@@ -149,6 +149,58 @@ test.describe('signed in', () => {
     await expect(page.getByText('This is a draft. Only you can see it.')).toHaveCount(0);
   });
 
+  test('sharing a draft goes to Stripe Checkout and opens the share window after paying', async ({
+    page,
+    supabase,
+  }) => {
+    const draft = memorialRow({
+      slug: 'rosa-2024',
+      owner_id: TEST_USER_ID,
+      status: 'draft',
+      full_name: 'Rosa',
+      died_date: '2024-01-01',
+    });
+    supabase.memorials.push(draft);
+    supabase.shareCheckout = { url: 'https://checkout.stripe.com/c/pay/cs_test_1' };
+    await page.route('https://checkout.stripe.com/**', (route) =>
+      route.fulfill({ contentType: 'text/html', body: '<title>Pay</title><h1>Stripe</h1>' }),
+    );
+    await page.goto('/m/rosa-2024');
+    await page.getByRole('button', { name: 'Share this garden' }).click();
+    await expect(page).toHaveURL('https://checkout.stripe.com/c/pay/cs_test_1');
+    expect(supabase.calls.find((call) => call.path === '/api/share/checkout')?.body).toEqual({
+      memorialId: draft.id,
+    });
+    expect(supabase.calls.some((call) => call.path === '/rest/v1/rpc/publish_memorial')).toBe(
+      false,
+    );
+
+    await page.goto('/m/rosa-2024?shared=paid');
+    await expect(page.getByText('Thank you. Sharing your garden…')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Share this garden' })).toHaveCount(0);
+    draft.status = 'published';
+    const shared = page.getByRole('dialog', { name: 'Your garden is shared' });
+    await expect(shared).toBeVisible({ timeout: 10_000 });
+    await expect(page).toHaveURL(/\/m\/rosa-2024$/);
+  });
+
+  test('a checkout link that is not Stripe is never followed', async ({ page, supabase }) => {
+    supabase.memorials.push(
+      memorialRow({
+        slug: 'rosa-2024',
+        owner_id: TEST_USER_ID,
+        status: 'draft',
+        full_name: 'Rosa',
+        died_date: '2024-01-01',
+      }),
+    );
+    supabase.shareCheckout = { url: 'https://example.com/pay' };
+    await page.goto('/m/rosa-2024');
+    await page.getByRole('button', { name: 'Share this garden' }).click();
+    await expect(page.getByText('We couldn’t share the garden. Please try again.')).toBeVisible();
+    await expect(page).toHaveURL(/\/m\/rosa-2024$/);
+  });
+
   test('your gardens lists your memorials and is in the account menu', async ({
     page,
     supabase,

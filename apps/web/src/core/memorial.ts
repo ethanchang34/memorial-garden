@@ -103,7 +103,8 @@ export type Memorial = {
   stoneCarving: StoneCarving;
 };
 
-export type MemorialErrorCode = 'draft_limit' | 'sharing_closed' | 'not_a_draft' | 'unknown';
+export type MemorialErrorCode =
+  'draft_limit' | 'sharing_closed' | 'not_a_draft' | 'needs_account' | 'unknown';
 
 export class MemorialError extends Error {
   constructor(readonly code: MemorialErrorCode) {
@@ -118,6 +119,7 @@ export interface MemorialRepository {
   getBySlug(slug: string): Promise<Memorial | null>;
   listMine(ownerId: string): Promise<Memorial[]>;
   publish(id: string): Promise<string>;
+  startShareCheckout(id: string): Promise<string>;
   deleteDraft(id: string): Promise<void>;
   search(query: string): Promise<Memorial[]>;
   listNeedingLove(limit: number): Promise<Memorial[]>;
