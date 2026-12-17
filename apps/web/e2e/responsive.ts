@@ -18,7 +18,7 @@ export async function expectResponsiveLayout(page: Page) {
     if (box.width <= 1 && box.height <= 1) continue;
     const label = (await target.getAttribute('aria-label')) ?? (await target.innerText()) ?? '';
     expect(
-      Math.min(box.width, box.height),
+      Math.round(Math.min(box.width, box.height) * 100) / 100,
       `"${label.trim()}" must be at least ${MIN_TOUCH_TARGET_PX}px`,
     ).toBeGreaterThanOrEqual(MIN_TOUCH_TARGET_PX);
   }

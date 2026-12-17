@@ -1366,9 +1366,11 @@ html[data-garden-page] .site-header[data-over-garden] {
   z-index: 10;
   margin-top: 1rem;
   padding: 2rem clamp(1.25rem, 5vw, 2.5rem);
+  isolation: isolate;
   border-radius: var(--card-r);
-  background: var(--color-card);
-  rotate: -0.4deg;
+  --paper-tilt: -0.4deg;
+}
+[data-memorial-heading]::before {
   box-shadow: var(--groove), var(--shadow-lift);
 }
 [data-memorial-heading]::after {
@@ -1379,7 +1381,7 @@ html[data-garden-page] .site-header[data-over-garden] {
   width: 6rem;
   height: 1.2rem;
   translate: -50% 0;
-  rotate: 2deg;
+  rotate: calc(2deg + var(--paper-tilt));
   background: var(--tape);
 }
 
@@ -2244,8 +2246,23 @@ a.paper-panel {
 }
 .paper-slip {
   position: relative;
+  isolation: isolate;
   border-radius: var(--card-r);
+  --paper-tilt: 0deg;
+}
+.paper-slip::before,
+[data-memorial-heading]::before,
+.hero-copy::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
   background: var(--color-card);
+  rotate: var(--paper-tilt);
+  pointer-events: none;
+}
+.paper-slip::before {
   box-shadow: var(--groove), var(--paper-shadow);
 }
 .paper-slip::after,
@@ -2257,17 +2274,17 @@ a.paper-panel {
   width: 4.5rem;
   height: 1.1rem;
   translate: -50% 0;
-  rotate: -2deg;
+  rotate: calc(-2deg + var(--paper-tilt, 0deg));
   background: var(--tape);
   pointer-events: none;
 }
 :nth-child(odd) > .paper-slip,
 .paper-slip:nth-child(odd) {
-  rotate: -0.4deg;
+  --paper-tilt: -0.4deg;
 }
 :nth-child(even) > .paper-slip,
 .paper-slip:nth-child(even) {
-  rotate: 0.5deg;
+  --paper-tilt: 0.5deg;
 }
 
 [data-memorial-card] {
@@ -2302,10 +2319,12 @@ a.paper-panel {
   justify-self: start;
   max-width: 34rem;
   margin: 0 0 -2rem 1.5rem;
+  isolation: isolate;
   border-radius: var(--card-r);
-  background: var(--color-card);
   padding: 1.75rem 1.75rem 1.5rem;
-  rotate: -1deg;
+  --paper-tilt: -1deg;
+}
+.hero-copy::after {
   box-shadow:
     var(--groove),
     0 1px 0 var(--line),
@@ -2318,7 +2337,7 @@ a.paper-panel {
   left: 2rem;
   width: 5.5rem;
   height: 1.2rem;
-  rotate: 3deg;
+  rotate: calc(3deg + var(--paper-tilt));
   background: var(--tape);
 }
 .hero h1 {
