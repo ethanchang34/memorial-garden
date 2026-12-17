@@ -184,6 +184,31 @@ test.describe('signed in', () => {
     await expect(page).toHaveURL(/\/m\/rosa-2024$/);
   });
 
+  test('coming back from checkout with the back button re-enables Share', async ({
+    page,
+    supabase,
+  }) => {
+    supabase.memorials.push(
+      memorialRow({
+        slug: 'rosa-2024',
+        owner_id: TEST_USER_ID,
+        status: 'draft',
+        full_name: 'Rosa',
+        died_date: '2024-01-01',
+      }),
+    );
+    supabase.shareCheckout = { url: 'https://checkout.stripe.com/c/pay/cs_test_1' };
+    await page.route('https://checkout.stripe.com/**', (route) => route.fulfill({ status: 204 }));
+    await page.goto('/m/rosa-2024');
+    const share = page.getByRole('button', { name: 'Share this garden' });
+    await share.click();
+    await expect(share).toBeDisabled();
+    await page.evaluate(() =>
+      window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })),
+    );
+    await expect(share).toBeEnabled();
+  });
+
   test('a checkout link that is not Stripe is never followed', async ({ page, supabase }) => {
     supabase.memorials.push(
       memorialRow({
