@@ -114,6 +114,13 @@ Phone (later):
 - [ ] Delete one of your notes: the number rolls down.
 - [ ] With some of the notes yours, open the notes and check the Yours (n) filter does the same.
 
+## Candle flames (WORK_LOG 97)
+
+- [ ] On a garden with several candles, the flames look and flicker as before.
+- [ ] Hover the candles on a computer, and press and hold them: the flames lift and sink with the candles and stay on the wicks.
+- [ ] Light a new candle: its flame still pops up after the hold.
+- [ ] On a phone, open Notes or Photos: the flames keep flickering while the panel opens.
+
 ## Phone (later)
 
 - [ ] Open Notes, Photos and Voice memos. No freeze; leaves and fireflies keep moving behind the panel.

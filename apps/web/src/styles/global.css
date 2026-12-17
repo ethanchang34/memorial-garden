@@ -1236,6 +1236,29 @@ h1 {
   position: absolute;
   inset: 0;
 }
+.garden-flames {
+  position: absolute;
+  inset: 0;
+  transition: transform 360ms var(--ease-soft);
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-garden][data-hover~='candle'] .garden-flames {
+    transform: translateY(calc(-1px * var(--fit))) scale(1.025);
+  }
+}
+[data-garden][data-focus~='candle'] .garden-flames {
+  transform: translateY(calc(-1px * var(--fit))) scale(1.025);
+}
+[data-garden][data-press~='candle'] .garden-flames,
+[data-garden][data-hold~='candle'] .garden-flames {
+  transform: translateY(calc(0.5px * var(--fit))) scale(0.975);
+  transition-duration: 140ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .garden-flames {
+    transform: none !important;
+  }
+}
 .garden-ambient-item {
   position: absolute;
   will-change: transform, opacity;

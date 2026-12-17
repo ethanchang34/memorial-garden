@@ -223,3 +223,43 @@ test('owners previewing a draft see no candle control', async ({ page, supabase 
   await expect(page.locator('[data-slot="candle"]')).toHaveAttribute('data-candles', '0');
   await expect(page.getByRole('button', { name: 'Light a candle' })).toHaveCount(0);
 });
+
+test('flames run on their own layer and stay on their wicks when the candles lift', async ({
+  page,
+  supabase,
+}) => {
+  supabase.memorials.push(
+    memorialRow({ slug: SLUG, full_name: 'Rosa Martínez', died_date: '2024-07-19' }),
+  );
+  supabase.candles = { lit: 3, litToday: false };
+  await page.goto(`/m/${SLUG}`);
+  const flames = page.locator('[data-layer="flames"] [data-flame]');
+  await expect(flames).toHaveCount(3);
+  await expect(page.locator('[data-slot="candle"] [data-flame]')).toHaveCount(0);
+  const gap = () =>
+    page.evaluate(() => {
+      const wick = document
+        .querySelector('[data-slot="candle"] path[stroke]')!
+        .getBoundingClientRect();
+      const flame = document.querySelector('[data-layer="flames"] [data-flame]')!;
+      const box = flame.getBoundingClientRect();
+      return { x: box.x + box.width / 2 - wick.x, y: box.bottom - wick.y };
+    });
+  const settle = () =>
+    page.evaluate(() =>
+      Promise.all(
+        document
+          .getAnimations()
+          .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
+          .map((a) => a.finished.catch(() => undefined)),
+      ),
+    );
+  await settle();
+  const rest = await gap();
+  await page.getByRole('button', { name: 'Light a candle' }).focus();
+  await expect(page.locator('[data-garden]')).toHaveAttribute('data-focus', /candle/);
+  await page.waitForTimeout(500);
+  const lift = await gap();
+  expect(Math.abs(lift.x - rest.x)).toBeLessThan(0.5);
+  expect(Math.abs(lift.y - rest.y)).toBeLessThan(0.5);
+});

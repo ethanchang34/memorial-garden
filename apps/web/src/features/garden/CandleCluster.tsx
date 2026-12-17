@@ -105,30 +105,6 @@ export function CandleCluster({ lit, justLit, catchSlot, p, glow, id }: CandleCl
               strokeWidth={1.6 * slot.scale}
               strokeLinecap="round"
             />
-            {isLit ? (
-              <g
-                className={slot.index === newest && justLit ? 'garden-flame-new' : undefined}
-                data-flame=""
-              >
-                <g
-                  className="garden-flame"
-                  style={{ animationDelay: `${-(slot.index * 0.37) % 1.9}s` }}
-                >
-                  <path
-                    d={flamePath(slot.x, wickTop + 2, slot.scale)}
-                    fill={`url(#${id('flame')})`}
-                  />
-                  <ellipse
-                    cx={slot.x}
-                    cy={wickTop - 1.5 * slot.scale}
-                    rx={1.3 * slot.scale}
-                    ry={2.4 * slot.scale}
-                    fill={p.flameHeart}
-                    opacity="0.9"
-                  />
-                </g>
-              </g>
-            ) : null}
             {isNext ? (
               <g className="garden-flame-catch" data-catch-flame="">
                 <path
