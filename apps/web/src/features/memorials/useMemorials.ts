@@ -1,5 +1,6 @@
+import { useCallback } from 'react';
 import type { MemorialInput } from '@memorial-garden/shared';
-import type { Memorial, MemorialLook } from '@/core/memorial';
+import { MemorialError, type Memorial, type MemorialLook } from '@/core/memorial';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useServices } from '@/app/services';
 import { useSession } from '@/features/auth/session';
@@ -51,20 +52,38 @@ export function useCreateMemorial() {
   });
 }
 
-export function usePublishMemorial(slug: string) {
+export type ShareResult = { checkoutUrl: string | null };
+
+export function useShareMemorial(slug: string) {
   const services = useServices();
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (id: string) => {
+    mutationFn: async (id: string): Promise<ShareResult> => {
       if (!services) throw new Error('Unavailable');
-      return services.memorials.publish(id);
+      try {
+        return { checkoutUrl: await services.memorials.startShareCheckout(id) };
+      } catch (error) {
+        if (!(error instanceof MemorialError) || error.code !== 'sharing_closed') throw error;
+        await services.memorials.publish(id);
+        return { checkoutUrl: null };
+      }
     },
-    onSuccess: () =>
-      Promise.all([
-        queryClient.invalidateQueries({ queryKey: memorialKey(slug) }),
-        queryClient.invalidateQueries({ queryKey: ['memorials', 'mine'] }),
-      ]),
+    onSuccess: (result) =>
+      result.checkoutUrl
+        ? undefined
+        : Promise.all([
+            queryClient.invalidateQueries({ queryKey: memorialKey(slug) }),
+            queryClient.invalidateQueries({ queryKey: ['memorials', 'mine'] }),
+          ]),
   });
+}
+
+export function useRefreshMemorial(slug: string) {
+  const queryClient = useQueryClient();
+  return useCallback(
+    () => queryClient.invalidateQueries({ queryKey: memorialKey(slug) }),
+    [queryClient, slug],
+  );
 }
 
 export function useDeleteDraft() {

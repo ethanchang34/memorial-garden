@@ -68,15 +68,16 @@ Sign in with the project Gmail. The OAuth screens are under **Google Auth Platfo
 - [ ] Web DSN set in Cloudflare Pages as `VITE_SENTRY_DSN` (Production only), then redeploy.
 - [ ] (When the API is deployed) API DSN set on the API Worker as `SENTRY_DSN`. Keep DSNs out of local env files so local errors don't reach Sentry.
 
-### Stripe (M4 test mode → M6 live)
+### Stripe (test mode now → live at launch)
 
-- [ ] Sign up at dashboard.stripe.com and turn on 2FA. **Test mode needs no business verification.**
-- [ ] Read Stripe's **Restricted Businesses** list. Our coins have no cash value, can't be transferred, and can't be cashed out, which is the generally allowed category.
-- [ ] In test mode, create the products/prices `500 coins – $5`, `1,000 coins – $9`, `2,000 coins – $17`, and a donation product. Save the price IDs into the `coin_packs` table.
-- [ ] Save the test **secret key** (`sk_test_…`).
-- [ ] Add a webhook endpoint for `checkout.session.completed`, `charge.refunded`, and `charge.dispute.created`, and save the **signing secret** (`whsec_…`). For local development, use `stripe listen` instead.
-- [ ] (M6) **Activate live mode**: legal name, address, SSN (or EIN if you form an LLC), and a bank account for payouts. Statement descriptor: `MEMORIALGARDEN`. Then repeat the products and webhook in live mode.
-- [ ] (M6) Decide on sales tax (Stripe Tax, +0.5%) based on where buyers are.
+- [x] Sign up at dashboard.stripe.com with the project Gmail, real name as the account owner, 2FA on. Chose "Accept online payments" only, "Let Stripe manage tax, fraud and disputes" (Managed Payments, MONETIZATION.md), "Set up in the dashboard", and the sandbox.
+- [x] Sandbox product **Share a memorial garden**, one-off $20.00 USD, tax included. Its price id is in `functions/share.ts` (`SHARE_PRICES.test`); price ids aren't secret.
+- [x] Sandbox restricted key `memorial-garden-preview` ("Building your own integration", custom permissions: **Checkout Sessions: Write** only), saved as the Cloudflare Pages secret `STRIPE_SECRET_KEY` (Preview). Don't use the account's default `sk_` key.
+- [ ] Cloudflare Pages secret `SUPABASE_SECRET_KEY` (Preview): Supabase → Project Settings → API Keys → create a secret key (`sb_secret_…`). Only the webhook uses it, to record payments.
+- [ ] Sandbox webhook (Developers → Webhooks → Add destination): URL `https://<preview-or-site>/api/stripe/webhook`, events `checkout.session.completed`, `charge.refunded`, `charge.dispute.created`. Save its signing secret as the Pages secret `STRIPE_WEBHOOK_SECRET`.
+- [ ] To test on the live site before launch, copy the three secrets to the Production environment too. In test mode only admins can check out, so visitors still see "Sharing opens soon".
+- [ ] (Launch) **Activate live mode**: legal name, address, SSN (or EIN with an LLC), bank account, statement descriptor. Then a live product and price (put its id in `SHARE_PRICES.live`), a live restricted key and a live webhook, as Production secrets.
+- [ ] (Later) Add **Refunds: Write** to the key when admin refunds are built.
 
 ### Launch-time accounts & registrations (M6)
 
@@ -117,20 +118,21 @@ cd memorial-garden
 
 Never commit real values. Copy `apps/web/.env.example` to `apps/web/.env.local` and `apps/api/.env.example` to `apps/api/.dev.vars` (both gitignored) and fill in only what you need. Leave the Sentry DSNs out locally.
 
-| Variable                                    | Where | Secret?                                                                |
-| ------------------------------------------- | ----- | ---------------------------------------------------------------------- |
-| `VITE_SUPABASE_URL`                         | web   | no                                                                     |
-| `VITE_SUPABASE_PUBLISHABLE_KEY`             | web   | no (`sb_publishable_…`, public by design; security rules protect data) |
-| `VITE_TURNSTILE_SITE_KEY`                   | web   | no                                                                     |
-| `SUPABASE_URL`                              | api   | no                                                                     |
-| `SUPABASE_SECRET_KEY`                       | api   | **yes** (`sb_secret_…`, bypasses all security rules)                   |
-| `R2_ACCOUNT_ID`                             | api   | no                                                                     |
-| `R2_ACCESS_KEY_ID` / `R2_SECRET_ACCESS_KEY` | api   | **yes**                                                                |
-| `R2_BUCKET`                                 | api   | no                                                                     |
-| `TURNSTILE_SECRET_KEY`                      | api   | **yes**                                                                |
-| `STRIPE_SECRET_KEY`                         | api   | **yes**                                                                |
-| `STRIPE_WEBHOOK_SECRET`                     | api   | **yes**                                                                |
-| `VITE_SENTRY_DSN`                           | web   | no (Cloudflare Pages, Production only)                                 |
-| `SENTRY_DSN`                                | api   | no (deployed Worker only)                                              |
+| Variable                                    | Where | Secret?                                                                  |
+| ------------------------------------------- | ----- | ------------------------------------------------------------------------ |
+| `VITE_SUPABASE_URL`                         | web   | no                                                                       |
+| `VITE_SUPABASE_PUBLISHABLE_KEY`             | web   | no (`sb_publishable_…`, public by design; security rules protect data)   |
+| `VITE_TURNSTILE_SITE_KEY`                   | web   | no                                                                       |
+| `SUPABASE_URL`                              | api   | no                                                                       |
+| `SUPABASE_SECRET_KEY`                       | api   | **yes** (`sb_secret_…`, bypasses all security rules)                     |
+| `R2_ACCOUNT_ID`                             | api   | no                                                                       |
+| `R2_ACCESS_KEY_ID` / `R2_SECRET_ACCESS_KEY` | api   | **yes**                                                                  |
+| `R2_BUCKET`                                 | api   | no                                                                       |
+| `TURNSTILE_SECRET_KEY`                      | api   | **yes**                                                                  |
+| `STRIPE_SECRET_KEY`                         | Pages | **yes** (restricted `rk_test_…` / `rk_live_…`; the prefix sets the mode) |
+| `STRIPE_WEBHOOK_SECRET`                     | Pages | **yes** (`whsec_…`)                                                      |
+| `SUPABASE_SECRET_KEY` (webhook)             | Pages | **yes** (`sb_secret_…`; only the Stripe webhook reads it)                |
+| `VITE_SENTRY_DSN`                           | web   | no (Cloudflare Pages, Production only)                                   |
+| `SENTRY_DSN`                                | api   | no (deployed Worker only)                                                |
 
 In production, `VITE_*` values go in the Cloudflare Pages project's Variables and Secrets (they are built into the site). API secrets go on the Worker with `wrangler secret put <NAME>`.

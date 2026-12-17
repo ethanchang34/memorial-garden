@@ -72,7 +72,18 @@ function toError(error: { hint?: string | null }): MemorialError {
   return new MemorialError('unknown');
 }
 
-export function createSupabaseMemorials(client: AppSupabaseClient): MemorialRepository {
+const CHECKOUT_ORIGIN = 'https://checkout.stripe.com/';
+
+function checkoutError(code: unknown): MemorialError {
+  if (code === 'sharing_closed' || code === 'not_a_draft' || code === 'needs_account')
+    return new MemorialError(code);
+  return new MemorialError('unknown');
+}
+
+export function createSupabaseMemorials(
+  client: AppSupabaseClient,
+  fetcher: typeof fetch = (...args) => fetch(...args),
+): MemorialRepository {
   return {
     async create(ownerId, input) {
       const { data, error } = await client
@@ -135,6 +146,21 @@ export function createSupabaseMemorials(client: AppSupabaseClient): MemorialRepo
       const { data, error } = await client.rpc('publish_memorial', { memorial_id: id });
       if (error) throw toError(error);
       return data;
+    },
+
+    async startShareCheckout(id) {
+      const { data } = await client.auth.getSession();
+      const access = data.session?.access_token;
+      if (!access) throw new MemorialError('needs_account');
+      const response = await fetcher('/api/share/checkout', {
+        method: 'POST',
+        headers: { authorization: `Bearer ${access}`, 'content-type': 'application/json' },
+        body: JSON.stringify({ memorialId: id }),
+      });
+      const body = (await response.json().catch(() => ({}))) as { url?: unknown; error?: unknown };
+      if (response.ok && typeof body.url === 'string' && body.url.startsWith(CHECKOUT_ORIGIN))
+        return body.url;
+      throw checkoutError(body.error);
     },
 
     async deleteDraft(id) {

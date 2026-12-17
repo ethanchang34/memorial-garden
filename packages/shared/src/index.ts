@@ -7,3 +7,4 @@ export * from './notes';
 export * from './observability';
 export * from './profile';
 export * from './reports';
+export * from './share';

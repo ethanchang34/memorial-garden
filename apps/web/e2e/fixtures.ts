@@ -237,6 +237,7 @@ export type SupabaseMock = {
   displayNames: Record<string, string>;
   calls: { method: string; path: string; body: unknown }[];
   supportFailNext?: 'support_rate_limit';
+  shareCheckout: { url: string } | { error: string };
   unexpected: string[];
 };
 
@@ -311,6 +312,7 @@ async function installSupabaseMock(page: Page): Promise<SupabaseMock> {
     memorials: [],
     isAdmin: false,
     calls: [],
+    shareCheckout: { error: 'sharing_closed' },
     unexpected: [],
     signedIn: false,
     visitor: false,
@@ -353,6 +355,19 @@ async function installSupabaseMock(page: Page): Promise<SupabaseMock> {
       ] as const);
     },
   };
+
+  await page.route('**/api/share/checkout', async (route: Route) => {
+    const request = route.request();
+    const body = request.postDataJSON() as unknown;
+    mock.calls.push({ method: request.method(), path: '/api/share/checkout', body });
+    const authorized = /^Bearer .+/.test(request.headers()['authorization'] ?? '');
+    const outcome = authorized ? mock.shareCheckout : { error: 'needs_account' };
+    await route.fulfill({
+      status: 'url' in outcome ? 200 : outcome.error === 'needs_account' ? 401 : 403,
+      contentType: 'application/json',
+      body: JSON.stringify(outcome),
+    });
+  });
 
   await page.route('**/api/memos**', async (route: Route) => {
     const request = route.request();
