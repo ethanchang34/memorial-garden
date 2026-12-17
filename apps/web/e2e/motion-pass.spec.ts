@@ -237,3 +237,29 @@ test('a quick list of your gardens skips the fade', async ({ page, supabase }) =
   await expect(page.getByText('Rosa Martínez')).toBeVisible();
   expect(await ghosts()).toBe(0);
 });
+
+test('a keepsake count rolls up when a note is added, and not on load', async ({
+  page,
+  supabase,
+}) => {
+  const memorial = memorialRow({ slug: SLUG, full_name: 'Rosa Martínez', died_date: '2024-07-19' });
+  supabase.memorials.push(memorial);
+  supabase.notes.push(noteRow({ memorial_id: memorial.id, author_id: OTHER, body: 'Miss you.' }));
+  await supabase.signIn();
+  await page.goto(`/m/${SLUG}`);
+  const count = page
+    .locator('[data-object="notes"], [data-toolbar="notes"]')
+    .filter({ visible: true })
+    .locator('[data-pop]');
+  await expect(
+    page.getByRole('button', { name: 'Notes (1)', exact: true }).filter({ visible: true }),
+  ).toBeVisible();
+  await expect(count).toHaveCount(0);
+  const string = await openString(page, 'Notes');
+  await string.getByRole('button', { name: 'Write a note' }).click();
+  const composer = page.getByRole('dialog', { name: 'Write a note' });
+  await composer.getByLabel('Your note').fill('Every Sunday.');
+  await composer.getByRole('button', { name: 'Post note' }).click();
+  await expect(count).toHaveAttribute('data-pop', 'up');
+  await expect(count).toHaveText('2');
+});

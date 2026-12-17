@@ -108,6 +108,12 @@ Phone (later):
 - [ ] With a slow connection (DevTools, Network, "Slow 4G"), open a garden: the grey stone shape fades into the real garden instead of vanishing.
 - [ ] Open Your gardens on the same slow connection: the grey boxes fade into your cards. On a normal connection no boxes appear at all.
 
+## Number pop-in (WORK_LOG 96)
+
+- [ ] On a garden with notes, write a note: on a computer, the "Notes (n)" label beside the stone rolls up to the new number.
+- [ ] Delete one of your notes: the number rolls down.
+- [ ] With some of the notes yours, open the notes and check the Yours (n) filter does the same.
+
 ## Phone (later)
 
 - [ ] Open Notes, Photos and Voice memos. No freeze; leaves and fireflies keep moving behind the panel.

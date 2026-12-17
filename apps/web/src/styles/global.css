@@ -1828,6 +1828,20 @@ html[data-garden-page] .site-header[data-over-garden] {
     filter: blur(2px);
   }
 }
+@keyframes ui-number-up {
+  from {
+    opacity: 0;
+    top: 0.5em;
+    filter: blur(2px);
+  }
+}
+@keyframes ui-number-down {
+  from {
+    opacity: 0;
+    top: -0.5em;
+    filter: blur(2px);
+  }
+}
 @keyframes ui-text-in {
   from {
     opacity: 0;
@@ -2133,6 +2147,15 @@ html[data-garden-page] .site-header[data-over-garden] {
   }
   [data-text-swap] {
     animation: ui-text-in 220ms var(--ease-soft) both;
+  }
+  [data-pop] {
+    position: relative;
+  }
+  [data-pop='up'] {
+    animation: ui-number-up 260ms var(--ease-soft) both;
+  }
+  [data-pop='down'] {
+    animation: ui-number-down 260ms var(--ease-soft) both;
   }
   p[role='alert'] {
     animation: ui-alert-in 300ms var(--ease-soft) both;

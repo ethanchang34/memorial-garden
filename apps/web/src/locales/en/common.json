@@ -389,7 +389,7 @@
       "filter": {
         "label": "Show notes from",
         "everyone": "Everyone",
-        "mine": "Yours ({{count}})"
+        "mine": "Yours (<n>{{count}}</n>)"
       }
     },
     "report": {
@@ -470,7 +470,7 @@
     },
     "objects": {
       "toolbar": "Memories",
-      "withCount": "{{name}} ({{count}})",
+      "withCount": "{{name}} (<n>{{count}}</n>)",
       "photos": {
         "label": "Photos",
         "title": "Photos",

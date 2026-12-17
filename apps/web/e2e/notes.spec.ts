@@ -19,7 +19,7 @@ function seed(supabase: SupabaseMock, ownerId: string | null = null) {
 
 function notesLabel(page: Page) {
   return page
-    .locator('[data-object="notes"] span, [data-toolbar="notes"] span')
+    .locator('[data-object="notes"] > span, [data-toolbar="notes"] > span')
     .filter({ visible: true });
 }
 

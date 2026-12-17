@@ -155,7 +155,7 @@ Not started. Each needs research first, then an owner decision on whether it hel
 
 ### UI transitions (from a TikTok list; "similar to asking for Apple style")
 
-- [ ] Number pop-in (check whether the site shows numbers this would suit)
+- [x] Number pop-in: keepsake label counts and the notes filter's Yours count (2026-12-16); character counters left alone
 - [x] Text state swaps (soft blur): Copy link → Copied (2026-12-14)
 - [x] Petals drifting up on share (owner pick instead of confetti, which felt too celebratory for a memorial): on Copy link, and along the whole bottom of the window when a draft is first shared (2026-12-14)
 - [ ] "Gooey plus" reveal: a + that splits into a fan of actions. Not doing for now (owner, 2026-12-15): on the music button it would lose the "Music" and "Sound effects" labels, and for notes, memos and photos it would repeat the "add" slot each string already starts with. Revisit if a place with several actions appears.

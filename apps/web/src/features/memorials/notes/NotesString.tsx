@@ -1,10 +1,11 @@
 import { PenLine } from 'lucide-react';
 import { useRef, useState, type MouseEvent } from 'react';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { useDateFormat } from '@/app/useDateFormat';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { NumberPop } from '@/components/ui/number-pop';
 import type { Memorial } from '@/core/memorial';
 import type { Note } from '@/core/notes';
 import { useSession } from '@/features/auth/session';
@@ -276,7 +277,11 @@ function NotesFilter({
         className={option(mineOnly)}
         onClick={() => onChange(true)}
       >
-        {t('memorial.notes.filter.mine', { count: mineCount })}
+        <Trans
+          i18nKey="memorial.notes.filter.mine"
+          values={{ count: mineCount }}
+          components={{ n: <NumberPop /> }}
+        />
       </button>
     </div>
   );
