@@ -633,6 +633,32 @@ async function installSupabaseMock(page: Page): Promise<SupabaseMock> {
         );
       return json(row);
     }
+    if (url.pathname === '/rest/v1/rpc/set_memorial_resting' && method === 'POST') {
+      const args = body as { memorial_id: string; resting: boolean };
+      const row = mock.memorials.find((item) => item.id === args.memorial_id);
+      if (!row || !mock.signedIn || row.owner_id !== TEST_USER_ID)
+        return json(
+          { code: 'P0002', message: 'Memorial not found', hint: null, details: null },
+          404,
+        );
+      if (args.resting && row.status === 'published') row.status = 'hidden';
+      else if (!args.resting && row.status === 'hidden') row.status = 'published';
+      else if (row.status !== (args.resting ? 'hidden' : 'published'))
+        return json(
+          {
+            code: '22023',
+            message: 'Only shared gardens can rest',
+            hint: 'not_shared',
+            details: null,
+          },
+          400,
+        );
+      return json(row.status);
+    }
+    if (url.pathname === '/rest/v1/rpc/memorial_is_resting' && method === 'POST') {
+      const slug = (body as { slug: string }).slug;
+      return json(mock.memorials.some((row) => row.slug === slug && row.status === 'hidden'));
+    }
     if (url.pathname === '/rest/v1/rpc/publish_memorial' && method === 'POST') {
       if (!mock.isAdmin) {
         return json(

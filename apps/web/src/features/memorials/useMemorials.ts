@@ -78,6 +78,34 @@ export function useShareMemorial(slug: string) {
   });
 }
 
+export function useSetResting(slug: string) {
+  const services = useServices();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, resting }: { id: string; resting: boolean }) => {
+      if (!services) throw new Error('Unavailable');
+      return services.memorials.setResting(id, resting);
+    },
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: memorialKey(slug) }),
+        queryClient.invalidateQueries({ queryKey: ['memorials', 'mine'] }),
+      ]),
+  });
+}
+
+export function useMemorialResting(slug: string, enabled: boolean) {
+  const services = useServices();
+  return useQuery({
+    queryKey: ['memorial-resting', slug],
+    queryFn: () => {
+      if (!services) throw new Error('Unavailable');
+      return services.memorials.isResting(slug);
+    },
+    enabled: Boolean(services) && enabled,
+  });
+}
+
 export function useRefreshMemorial(slug: string) {
   const queryClient = useQueryClient();
   return useCallback(

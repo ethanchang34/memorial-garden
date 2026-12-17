@@ -120,6 +120,8 @@ export interface MemorialRepository {
   listMine(ownerId: string): Promise<Memorial[]>;
   publish(id: string): Promise<string>;
   startShareCheckout(id: string): Promise<string>;
+  setResting(id: string, resting: boolean): Promise<void>;
+  isResting(slug: string): Promise<boolean>;
   deleteDraft(id: string): Promise<void>;
   search(query: string): Promise<Memorial[]>;
   listNeedingLove(limit: number): Promise<Memorial[]>;

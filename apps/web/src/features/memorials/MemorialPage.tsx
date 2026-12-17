@@ -44,7 +44,14 @@ import { ShareMemorial } from './ShareMemorial';
 import { CleanStone } from './stone/CleanStone';
 import { useCleanStone, useStone } from './stone/useStone';
 import { MemorialObjects } from './objects/MemorialObjects';
-import { useMemorial, useRefreshMemorial, useShareMemorial } from './useMemorials';
+import { RestingPage } from './RestingPage';
+import {
+  useMemorial,
+  useMemorialResting,
+  useRefreshMemorial,
+  useSetResting,
+  useShareMemorial,
+} from './useMemorials';
 
 export function MemorialPage() {
   const { slug = '' } = useParams();
@@ -58,8 +65,14 @@ export function MemorialPage() {
         {t('memorial.page.loadFailed')}
       </p>
     );
-  if (!memorial.data) return <NotFoundPage />;
+  if (!memorial.data) return <MissingMemorial slug={slug} />;
   return <MemorialView memorial={memorial.data} />;
+}
+
+function MissingMemorial({ slug }: { slug: string }) {
+  const resting = useMemorialResting(slug, true);
+  if (resting.isPending) return null;
+  return resting.data ? <RestingPage /> : <NotFoundPage />;
 }
 
 const PAYMENT_POLL_MS = 1500;
@@ -73,6 +86,7 @@ function MemorialView({ memorial }: { memorial: Memorial }) {
   const format = useDateFormat();
   const session = useSession();
   const publish = useShareMemorial(memorial.slug);
+  const resting = useSetResting(memorial.slug);
   const refreshMemorial = useRefreshMemorial(memorial.slug);
   const [searchParams, setSearchParams] = useSearchParams();
   const [leavingForCheckout, setLeavingForCheckout] = useState(false);
@@ -314,6 +328,29 @@ function MemorialView({ memorial }: { memorial: Memorial }) {
               </Button>
             </>
           )}
+        </div>
+      ) : null}
+      {memorial.status === 'hidden' && isOwner ? (
+        <div
+          role="status"
+          data-resting-notice=""
+          className="border-border bg-muted mx-auto my-4 flex w-[min(100%-2rem,48rem)] flex-col gap-3 rounded-xl border p-5 sm:flex-row sm:items-center sm:justify-between"
+        >
+          <p className="text-base">{t('memorial.page.restingNotice')}</p>
+          <Button
+            disabled={resting.isPending}
+            onClick={() =>
+              resting.mutate(
+                { id: memorial.id, resting: false },
+                {
+                  onSuccess: () => toast(t('memorial.page.sharedAgain')),
+                  onError: () => toast.error(t('memorial.page.restingFailed')),
+                },
+              )
+            }
+          >
+            {t('memorial.page.shareAgain')}
+          </Button>
         </div>
       ) : null}
       {memorial.status === 'removed' && isOwner ? (
