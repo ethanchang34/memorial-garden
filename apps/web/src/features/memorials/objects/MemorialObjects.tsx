@@ -1,6 +1,7 @@
 import { useRef, useState, type MouseEvent } from 'react';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { Drawer, DrawerContent, DrawerTitle } from '@/components/ui/drawer';
+import { NumberPop } from '@/components/ui/number-pop';
 import type { Memorial } from '@/core/memorial';
 import type { VoiceMemo } from '@/core/memos';
 import type { Note } from '@/core/notes';
@@ -54,7 +55,15 @@ export function MemorialObjects({
   const label = (key: ObjectKey) => {
     const name = t(`memorial.objects.${key}.label`);
     const count = key === 'story' ? 0 : counts[key];
-    return count > 0 ? t('memorial.objects.withCount', { name, count }) : name;
+    return count > 0 ? (
+      <Trans
+        i18nKey="memorial.objects.withCount"
+        values={{ name, count }}
+        components={{ n: <NumberPop /> }}
+      />
+    ) : (
+      name
+    );
   };
 
   const show = (key: ObjectKey) => (event: MouseEvent<HTMLButtonElement>) => {
@@ -106,7 +115,7 @@ export function MemorialObjects({
 
       <nav
         aria-label={t('memorial.objects.toolbar')}
-        className="bg-card/75 border-border/60 absolute inset-x-0 bottom-0 grid grid-cols-4 border-t pb-[env(safe-area-inset-bottom)] backdrop-blur-sm md:hidden"
+        className="bg-card/75 border-border/60 absolute inset-x-0 bottom-0 grid grid-cols-4 border-t backdrop-blur-sm md:hidden"
       >
         {TOOLBAR_ORDER.map((key) => (
           <button

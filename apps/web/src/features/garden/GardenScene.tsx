@@ -6,14 +6,18 @@ import { CandleCluster } from './CandleCluster';
 import { FlowerVases } from './FlowerVases';
 import { IncenseBurner } from './IncenseBurner';
 import { Headstone } from './Headstone';
-import { Companion, type Habitat } from './Companion';
+import { STONE_SHAPES, type StoneCarving, type StoneShape } from './stoneShapes';
+import type { Companion as CompanionKind } from '@/core/memorial';
+import { Companion } from './Companion';
+import type { CompanionStir } from './useCompanionStir';
+import { companionSpot } from './companion';
 import { StonePhotoCard, type StonePhotoImage } from './StonePhotoCard';
 import { buildHedgeRow, type HedgeLobe } from './hedges';
-import { FallingLeaves } from './FallingLeaves';
-import { Fireflies } from './Fireflies';
+import { Ambient } from './Ambient';
+import { CandleFlames } from './CandleFlames';
 import { seededRandom, smoothPath, type Point } from './geometry';
 import { ORCHARD, type GardenPalette } from './palette';
-import { fitView, GROUND_Y, SCENE_SPAN, viewBox } from './view';
+import { fitView, GROUND_Y, SCENE_SPAN, viewBox, type View } from './view';
 
 type GardenSceneProps = {
   name: string;
@@ -32,7 +36,12 @@ type GardenSceneProps = {
   wiping?: boolean;
   stoneCatching?: boolean;
   stonePhoto?: StonePhotoImage | null;
-  companion?: Habitat | null;
+  companion?: CompanionKind;
+  petting?: boolean;
+  petCount?: number;
+  companionStir?: CompanionStir | null;
+  stoneShape?: StoneShape;
+  stoneCarving?: StoneCarving;
   overlays?: readonly SceneOverlay[];
 };
 
@@ -42,6 +51,7 @@ export type SceneOverlay = {
   y: number;
   width?: number;
   height?: number;
+  at?: (view: View) => { x: number; y: number; width: number; height: number };
   children: ReactNode;
 };
 
@@ -180,7 +190,12 @@ export function GardenScene({
   wiping = false,
   stoneCatching = false,
   stonePhoto = null,
-  companion = null,
+  companion = 'none',
+  petting = false,
+  petCount = 0,
+  companionStir,
+  stoneShape = 'arch',
+  stoneCarving = 'wreath',
   overlays = [],
 }: GardenSceneProps) {
   const [loadedAt] = useState(() => now ?? new Date());
@@ -216,12 +231,15 @@ export function GardenScene({
     return () => observer.disconnect();
   }, []);
 
-  const place = (overlay: SceneOverlay) => ({
-    left: `${((overlay.x - view.x) / view.width) * 100}%`,
-    top: `${((overlay.y - view.y) / view.height) * 100}%`,
-    width: `${((overlay.width ?? 0) / view.width) * 100}%`,
-    height: `${((overlay.height ?? 0) / view.height) * 100}%`,
-  });
+  const place = (given: SceneOverlay) => {
+    const overlay = given.at ? { ...given, ...given.at(view) } : given;
+    return {
+      left: `${((overlay.x - view.x) / view.width) * 100}%`,
+      top: `${((overlay.y - view.y) / view.height) * 100}%`,
+      width: `${((overlay.width ?? 0) / view.width) * 100}%`,
+      height: `${((overlay.height ?? 0) / view.height) * 100}%`,
+    };
+  };
 
   return (
     <>
@@ -311,6 +329,8 @@ export function GardenScene({
             seed={seed}
             wiping={wiping}
             catching={stoneCatching}
+            shape={stoneShape}
+            carving={stoneCarving}
             p={p}
             id={id}
           />
@@ -329,16 +349,27 @@ export function GardenScene({
           id={id}
         />
         <IncenseBurner lit={incenseLit} justLit={justLitIncense} p={p} id={id} />
-        {companion ? (
+        {companion !== 'none' ? (
           <Companion
-            x={Math.min(right - 44, 640)}
-            base={companion === 'tree' ? 438 : 446}
-            habitat={companion}
+            kind={companion}
+            spot={companionSpot(view)}
+            petting={petting}
+            petCount={petCount}
+            stir={companionStir}
+            stoneTop={STONE_SHAPES[stoneShape].top}
             p={p}
             id={id}
           />
         ) : null}
-
+      </svg>
+      <CandleFlames view={view} lit={candlesLit} justLit={justLit} p={p} id={id} />
+      <svg
+        viewBox={viewBox(view)}
+        preserveAspectRatio="xMidYMax slice"
+        aria-hidden="true"
+        className="garden-layer"
+        data-layer="canopy"
+      >
         <g aria-hidden="true" data-canopy="">
           <Leaves leaves={canopy.leaves.filter((leaf) => leaf.layer === 0)} p={p} />
           {canopy.boughs.map((d, index) => (
@@ -354,32 +385,42 @@ export function GardenScene({
           <Leaves leaves={canopy.leaves.filter((leaf) => leaf.layer === 1)} p={p} />
           <Leaves leaves={canopy.leaves.filter((leaf) => leaf.layer === 2)} p={p} />
         </g>
-
-        <FallingLeaves
-          count={view.width > 900 ? 4 : 3}
-          colors={[0.45, 0.7, 0.9].map((tone) => {
+      </svg>
+      <Ambient
+        view={view}
+        leaves={{
+          count: view.width > 900 ? 4 : 3,
+          colors: [0.45, 0.7, 0.9].map((tone) => {
             const fill = leafFill(tone, p);
             return { fill, light: mixHex(fill, p.leafLight, 0.35), vein: p.leafVein };
-          })}
-          area={{
+          }),
+          area: {
             left: view.x + 30,
             right: right - 30,
             top: view.y + canopy.depth * 0.6,
             bottom: 470,
-          }}
-        />
-        <Fireflies
-          count={fireflies}
-          glow={p.fireflyGlow}
-          core={p.firefly}
-          halo={url('firefly')}
-          area={{
+          },
+        }}
+        fireflies={{
+          count: fireflies,
+          glow: p.fireflyGlow,
+          core: p.firefly,
+          halo: url('firefly'),
+          area: {
             left: view.x + 20,
             right: right - 20,
             top: Math.max(view.y + canopy.depth + 20, 250),
             bottom: 470,
-          }}
-        />
+          },
+        }}
+      />
+      <svg
+        viewBox={viewBox(view)}
+        preserveAspectRatio="xMidYMax slice"
+        aria-hidden="true"
+        className="garden-layer"
+        data-layer="grain"
+      >
         <rect
           x={view.x}
           y={view.y}

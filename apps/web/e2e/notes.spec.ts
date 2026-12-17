@@ -19,7 +19,7 @@ function seed(supabase: SupabaseMock, ownerId: string | null = null) {
 
 function notesLabel(page: Page) {
   return page
-    .locator('[data-object="notes"] span, [data-toolbar="notes"] span')
+    .locator('[data-object="notes"] > span, [data-toolbar="notes"] > span')
     .filter({ visible: true });
 }
 
@@ -211,6 +211,77 @@ test.describe('notes', () => {
     await form.getByText('Spam or advertising', { exact: true }).click();
     await form.getByRole('button', { name: 'Send report' }).click();
     await expect(page.getByText('You’ve already reported this.')).toBeVisible();
+  });
+
+  test('a member reports the name on a note instead of the note', async ({ page, supabase }) => {
+    const memorial = seed(supabase);
+    supabase.notes.push(
+      noteRow({ memorial_id: memorial.id, author_id: OTHER, body: 'A kind memory' }),
+    );
+    await supabase.signIn();
+    await page.goto(`/m/${SLUG}`);
+    const string = await openNotes(page);
+    const detail = await openNote(page, string, 'A kind memory', 'Maria L.');
+    await detail.getByRole('button', { name: 'Report' }).click();
+    const form = detail.getByRole('form', { name: 'Report this note' });
+    await expect(form.getByText('Not about this person', { exact: true })).toBeVisible();
+    await form.getByText('Not about this person', { exact: true }).click();
+    await form.getByText('The name “Maria L.”', { exact: true }).click();
+    await expect(form.getByText('Not about this person', { exact: true })).toHaveCount(0);
+    await form.getByRole('button', { name: 'Send report' }).click();
+    await expect(form.getByText('Choose a reason.')).toBeVisible();
+    await form.getByText('Hurtful, hateful or harassing', { exact: true }).click();
+    await form.getByRole('button', { name: 'Send report' }).click();
+    await expect(page.getByText('Thank you. We’ll take a look.')).toBeVisible();
+    expect(supabase.reports).toEqual([
+      { target_type: 'profile', target_id: OTHER, reason: 'hurtful', details: null },
+    ]);
+  });
+
+  test('members can show only their own notes', async ({ page, supabase }) => {
+    const memorial = seed(supabase);
+    supabase.notes.push(
+      noteRow({ memorial_id: memorial.id, author_id: OTHER, body: 'From Maria' }),
+      noteRow({ memorial_id: memorial.id, author_id: TEST_USER_ID, body: 'From me' }),
+    );
+    await page.goto(`/m/${SLUG}`);
+    let string = await openNotes(page);
+    await expect(string.locator('[data-notes-filter]')).toHaveCount(0);
+
+    await supabase.signIn();
+    await page.goto(`/m/${SLUG}`);
+    string = await openNotes(page);
+    const filter = string.getByRole('group', { name: 'Show notes from' });
+    const everyone = filter.getByRole('button', { name: 'Everyone' });
+    const yours = filter.getByRole('button', { name: 'Yours (1)' });
+    await expect(everyone).toHaveAttribute('aria-pressed', 'true');
+    await expect(string.locator('[data-note]')).toHaveCount(2);
+
+    await yours.click();
+    await expect(yours).toHaveAttribute('aria-pressed', 'true');
+    await expect(string.locator('[data-note]')).toHaveCount(1);
+    await expect(string.locator('[data-note]')).toContainText('From me');
+
+    await everyone.click();
+    await expect(string.locator('[data-note]')).toHaveCount(2);
+
+    await yours.click();
+    await string.getByRole('button', { name: 'Close' }).click();
+    string = await openNotes(page);
+    await expect(everyone).toHaveAttribute('aria-pressed', 'true');
+    await expect(string.locator('[data-note]')).toHaveCount(2);
+  });
+
+  test('the notes filter is hidden when every note is yours', async ({ page, supabase }) => {
+    const memorial = seed(supabase);
+    supabase.notes.push(
+      noteRow({ memorial_id: memorial.id, author_id: TEST_USER_ID, body: 'Only mine' }),
+    );
+    await supabase.signIn();
+    await page.goto(`/m/${SLUG}`);
+    const string = await openNotes(page);
+    await expect(string.locator('[data-note]')).toHaveCount(1);
+    await expect(string.locator('[data-notes-filter]')).toHaveCount(0);
   });
 
   test('your own notes have no Report button, and visitors are asked to sign in', async ({

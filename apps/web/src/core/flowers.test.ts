@@ -6,6 +6,7 @@ import {
   vasesShown,
   withNewFlower,
   type FlowerCredit,
+  type FlowerType,
 } from './flowers';
 
 const now = new Date('2026-11-16T12:00:00Z');
@@ -33,21 +34,25 @@ describe('withNewFlower', () => {
     expect(next.types).toEqual(['poppy']);
   });
 
-  it('only refreshes the bloom when every vase is full', () => {
-    const full = Array.from({ length: FLOWER_MAX }, () => 'tulip' as const);
+  it("when the vase is full, the new flower takes the oldest one's place", () => {
+    const full: FlowerType[] = [
+      'poppy',
+      ...Array.from({ length: FLOWER_MAX - 1 }, () => 'tulip' as const),
+    ];
     const next = withNewFlower(
       { types: full, bloomUntil: '2026-11-20T00:00:00Z', placedToday: false },
       'rose',
       now,
     );
     expect(next.types).toHaveLength(FLOWER_MAX);
-    expect(next.types).not.toContain('rose');
+    expect(next.types[0]).toBe('tulip');
+    expect(next.types.at(-1)).toBe('rose');
   });
 });
 
 describe('vasesShown', () => {
-  it('shows the next vase once the one before it is full', () => {
-    expect([0, 4, 5, 9, 10, 14, 15].map(vasesShown)).toEqual([1, 1, 2, 2, 3, 3, 3]);
+  it('always shows the one vase', () => {
+    expect([0, 1, 5, 14, 15].map(vasesShown)).toEqual([1, 1, 1, 1, 1]);
   });
 });
 

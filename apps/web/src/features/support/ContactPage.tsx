@@ -126,7 +126,7 @@ function ContactForm({
     <form
       noValidate
       onSubmit={onSubmit}
-      className="border-border bg-card shadow-soft flex flex-col gap-5 rounded-xl border p-6"
+      className="paper-panel flex flex-col gap-5 p-6"
       data-contact-form=""
     >
       <div className="flex flex-col gap-2">

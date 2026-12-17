@@ -72,13 +72,13 @@ export function playSound(effect: SoundEffect) {
   if (isEnabled('effects')) sound().play(effect);
 }
 
-export function useGardenSound() {
+export function useGardenSound(companion: SoundEffect | null = null) {
   const music = useSoundEnabled('music');
   const effects = useSoundEnabled('effects');
 
   useEffect(() => {
-    if (effects) sound().preload();
-  }, [effects]);
+    if (effects) sound().preload(companion ? [companion] : []);
+  }, [effects, companion]);
 
   useEffect(() => {
     if (!music) return;

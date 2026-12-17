@@ -1,19 +1,21 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { NOTIFICATION_SETTING_KEYS, type NotificationSettings } from '@/core/notifications';
 import { useMyProfile } from '@/features/profile/useMyProfile';
-import { cn } from '@/lib/utils';
 import { useUpdateNotificationSettings } from './useNotifications';
 
 export function NotificationSettingsForm() {
   const { t } = useTranslation();
   const profile = useMyProfile();
   const update = useUpdateNotificationSettings();
+  const [moved, setMoved] = useState<ReadonlySet<string>>(new Set());
 
   if (!profile.data) return null;
   const settings = profile.data.notifications;
 
   function toggle(key: keyof NotificationSettings) {
+    setMoved((current) => new Set(current).add(key));
     update.mutate(
       { [key]: !settings[key] },
       { onError: () => toast.error(t('notifications.settings.saveFailed')) },
@@ -24,7 +26,7 @@ export function NotificationSettingsForm() {
     <section
       id="notifications"
       aria-labelledby="notification-settings-heading"
-      className="border-border bg-card shadow-soft flex scroll-mt-24 flex-col gap-4 rounded-xl border p-6"
+      className="paper-panel flex scroll-mt-24 flex-col gap-4 p-6"
     >
       <div className="flex flex-col gap-1">
         <h2 id="notification-settings-heading" className="text-xl">
@@ -55,17 +57,12 @@ export function NotificationSettingsForm() {
             />
             <span
               aria-hidden="true"
-              className={cn(
-                'peer-focus-visible:outline-ring relative h-7 w-12 shrink-0 rounded-full transition-colors peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2',
-                settings[key] ? 'bg-primary' : 'bg-muted border-border border',
-              )}
+              className="ui-switch peer-focus-visible:outline-ring bg-muted border-border relative h-7 w-12 shrink-0 overflow-hidden rounded-full border peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2"
+              data-on={settings[key] || undefined}
+              data-moved={moved.has(key) || undefined}
             >
-              <span
-                className={cn(
-                  'bg-card shadow-soft absolute top-1 size-5 rounded-full transition-[left] motion-reduce:transition-none',
-                  settings[key] ? 'left-6' : 'left-1',
-                )}
-              />
+              <span className="ui-switch-fill bg-primary absolute inset-0" />
+              <span className="ui-switch-knob bg-card shadow-soft absolute top-[3px] left-[3px] size-5 rounded-full" />
             </span>
           </label>
         ))}

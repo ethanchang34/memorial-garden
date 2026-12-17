@@ -79,7 +79,7 @@ describe('withNewCandle', () => {
   });
 
   it('never grows past the cluster limit', () => {
-    const next = withNewCandle({ lit: 15, litUntil: '2026-11-17T00:00:00Z', litToday: false }, now);
-    expect(next.lit).toBe(15);
+    const next = withNewCandle({ lit: 9, litUntil: '2026-11-17T00:00:00Z', litToday: false }, now);
+    expect(next.lit).toBe(9);
   });
 });

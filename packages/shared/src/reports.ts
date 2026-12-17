@@ -1,4 +1,4 @@
-export const REPORT_REASONS = ['hurtful', 'spam', 'private', 'not_about', 'other'] as const;
+export const REPORT_REASONS = ['hurtful', 'spam', 'private', 'not_about', 'fake', 'other'] as const;
 export type ReportReason = (typeof REPORT_REASONS)[number];
 export const REPORT_DETAILS_MAX_LENGTH = 500;
 

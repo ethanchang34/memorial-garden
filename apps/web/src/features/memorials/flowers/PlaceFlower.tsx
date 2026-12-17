@@ -172,7 +172,7 @@ export function PlaceFlower({
           <>
             <fieldset className="flex flex-col gap-2">
               <legend className="sr-only">{t('memorial.flowers.typeLabel')}</legend>
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4" data-reveal-list="">
                 {FLOWER_TYPES.map((type) => (
                   <label
                     key={type}
@@ -330,7 +330,7 @@ function Credits({ credits, canHide, memorialId }: CreditsProps) {
                 </p>
               ) : null}
               {credit.messageHidden ? (
-                <span className="bg-muted self-start rounded-full px-2 py-0.5 text-xs">
+                <span className="bg-muted self-start rounded-sm px-2 py-0.5 text-xs">
                   {t('memorial.notes.hiddenLabel')}
                 </span>
               ) : null}

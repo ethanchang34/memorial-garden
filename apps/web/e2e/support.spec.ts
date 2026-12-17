@@ -84,6 +84,9 @@ test.describe('help page', () => {
     await page.getByText('How do I change or delete a note I wrote?').click();
     await expect(answer).toBeVisible();
 
+    await page.getByText('Where do the garden sounds come from?').click();
+    await expect(page.getByText(/Jonathon Jongsma.*CC BY-SA 4\.0/)).toBeVisible();
+
     await page.getByRole('main').getByRole('link', { name: 'Contact us' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Contact us' })).toBeVisible();
   });

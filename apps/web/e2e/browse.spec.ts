@@ -24,9 +24,10 @@ test.describe('finding a garden', () => {
   test('Find someone on the home page searches by name, ignoring accents', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: 'Find someone' }).click();
-    const box = page.getByRole('searchbox', { name: 'Search for a garden by name' });
+    const box = page.getByRole('combobox', { name: 'Search for a garden by name' });
     await expect(box).toBeFocused();
     await box.fill('martinez');
+    await expect(page.getByRole('option')).toHaveCount(1);
     await box.press('Enter');
 
     await expect(page).toHaveURL(/\/browse\?q=martinez$/);
@@ -37,6 +38,125 @@ test.describe('finding a garden', () => {
     await expect(cards).toContainText('2024');
     await cards.click();
     await expect(page).toHaveURL(/\/m\/rosa-martinez-2024$/);
+  });
+
+  test('the home page suggests gardens under the box while you type', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Find someone' }).click();
+    const box = page.getByRole('combobox', { name: 'Search for a garden by name' });
+    await expect(box).toHaveAttribute('aria-expanded', 'false');
+    await box.pressSequentially('ro', { delay: 40 });
+    const list = page.getByRole('listbox', { name: 'Matching gardens' });
+    await expect(list.getByRole('option')).toHaveCount(1);
+    await expect(list.getByRole('option')).toContainText('Rosa Martínez');
+    await expect(box).toHaveAttribute('aria-expanded', 'true');
+    await expect(page).toHaveURL('/');
+    await expect(box).toBeFocused();
+
+    await box.press('ArrowDown');
+    await expect(list.getByRole('option').first()).toHaveAttribute('aria-selected', 'true');
+    await box.press('Escape');
+    await expect(list).toBeHidden();
+    await box.press('ArrowDown');
+    await expect(list).toBeVisible();
+    await box.press('Enter');
+    await expect(page).toHaveURL(/\/m\/rosa-martinez-2024$/);
+    await expect(page.getByRole('heading', { name: 'Rosa Martínez', level: 1 })).toBeVisible();
+
+    await page.goBack();
+    await expect(page).toHaveURL('/');
+    await page.getByRole('button', { name: 'Find someone' }).click();
+    const again = page.getByRole('combobox', { name: 'Search for a garden by name' });
+    await again.fill('ro');
+    await page.getByRole('option', { name: /Rosa Martínez/ }).click();
+    await expect(page).toHaveURL(/\/m\/rosa-martinez-2024$/);
+  });
+
+  test('the home page shows at most five suggestions', async ({ page, supabase }) => {
+    for (let index = 0; index < 7; index += 1)
+      supabase.memorials.push(
+        memorialRow({ slug: `rosa-${index}`, full_name: `Rosa ${index}`, died_date: '2020-01-01' }),
+      );
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Find someone' }).click();
+    await page.getByRole('combobox', { name: 'Search for a garden by name' }).fill('rosa');
+    await expect(page.getByRole('option')).toHaveCount(5);
+  });
+
+  test('results show as you type, without pressing Search', async ({ page, supabase }) => {
+    await page.goto('/browse');
+    const box = page.getByRole('searchbox', { name: 'Search for a garden by name' });
+    await expect(box).toBeFocused();
+    await box.pressSequentially('ro', { delay: 40 });
+    await expect(page).toHaveURL(/\/browse\?q=ro$/);
+    await expect(box).toBeFocused();
+    await expect(box).toHaveValue('ro');
+    await expect(page.locator('[data-memorial-card]')).toHaveCount(1);
+
+    await box.pressSequentially('sa m', { delay: 40 });
+    await expect(page).toHaveURL(/\/browse\?q=rosa(\+|%20)m$/);
+    await expect(page.getByRole('heading', { name: 'Gardens matching “rosa m”' })).toBeVisible();
+    await expect(box).toBeFocused();
+    await expect(box).toHaveValue('rosa m');
+
+    const before = supabase.calls.filter((c) => c.path === '/rest/v1/rpc/search_memorials').length;
+    await box.fill('joe');
+    await expect(page.locator('[data-memorial-card]')).toContainText('Joe Grey');
+    const searches = supabase.calls.filter((c) => c.path === '/rest/v1/rpc/search_memorials');
+    expect(searches.length - before).toBe(1);
+
+    await box.fill('');
+    await expect(page).toHaveURL(/\/browse$/);
+    await expect(page.locator('[data-memorial-card]')).toHaveCount(0);
+  });
+
+  test('search results show a small drawing of each garden\u2019s stone', async ({
+    page,
+    supabase,
+  }) => {
+    supabase.memorials[1]!.stone_shape = 'stele';
+    supabase.memorials[1]!.stone_carving = 'lotus';
+    await page.goto('/browse?q=joe');
+    const card = page.locator('[data-memorial-card]');
+    await expect(card).toContainText('Joe Grey');
+    await expect(card.locator('[data-stone-thumb="stele"]')).toHaveCount(1);
+    await expect(card.locator('[data-stone-thumb-carving="lotus"]')).toHaveCount(1);
+  });
+
+  test('search results show the garden\u2019s photo, or its stone when there is none', async ({
+    page,
+    supabase,
+  }) => {
+    const photoId = '00000000-0000-4000-8000-0000000000f1';
+    supabase.photos.push({
+      id: photoId,
+      memorial_id: supabase.memorials[0]!.id,
+      caption: null,
+      width: 4,
+      height: 3,
+      status: 'visible',
+      created_at: '2026-11-01T12:00:00Z',
+    });
+    supabase.memorials[0]!.stone_photo_id = photoId;
+    supabase.memorials.push(
+      memorialRow({
+        slug: 'rosa-grey-2010',
+        full_name: 'Rosa Grey',
+        died_date: '2010-01-01',
+        stone_photo_id: '00000000-0000-4000-8000-0000000000f2',
+      }),
+    );
+    await page.goto('/browse?q=rosa');
+    const withPhoto = page.locator('[data-memorial-card]').filter({ hasText: 'Rosa Martínez' });
+    const photo = withPhoto.locator(`[data-card-photo="${photoId}"]`);
+    await expect(photo).toBeVisible();
+    await expect(photo).toHaveAttribute('src', `/api/photos/${photoId}?size=thumb`);
+    await expect(photo).toHaveJSProperty('complete', true);
+    await expect(withPhoto.locator('[data-stone-thumb]')).toHaveCount(0);
+
+    const hidden = page.locator('[data-memorial-card]').filter({ hasText: 'Rosa Grey' });
+    await expect(hidden.locator('[data-stone-thumb="arch"]')).toBeVisible();
+    await expect(hidden.locator('[data-card-photo]')).toHaveCount(0);
   });
 
   test('explains short searches and empty results, and never shows drafts', async ({ page }) => {
@@ -148,8 +268,27 @@ test.describe('finding a garden', () => {
         page.getByRole('region', { name: 'These gardens would love a visit' }),
       ).toBeVisible();
       await page.getByRole('button', { name: 'Find someone' }).click();
-      const create = (await page.getByRole('link', { name: 'Create a memorial' }).boundingBox())!;
-      const search = (await page.getByRole('search').boundingBox())!;
+      await expect
+        .poll(() =>
+          page
+            .locator('.hero-actions')
+            .evaluate(
+              (el) =>
+                el.getAnimations().filter((animation) => animation.playState === 'running').length,
+            ),
+        )
+        .toBe(0);
+      const boxes = await page.evaluate(() =>
+        [
+          document.querySelector('.hero-actions a[href="/memorials/new"]')!,
+          document.querySelector('.hero-actions [role="search"]')!,
+        ].map((element) => {
+          const box = element.getBoundingClientRect();
+          return { x: box.x, y: box.y, width: box.width, height: box.height };
+        }),
+      );
+      const create = boxes[0]!;
+      const search = boxes[1]!;
       const apart =
         search.y >= create.y + create.height ||
         search.x >= create.x + create.width ||

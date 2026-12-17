@@ -3,6 +3,7 @@ import { X } from 'lucide-react';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pager } from '@/components/ui/pager';
+import { focusFirstSoon } from '@/lib/focusFirstSoon';
 import { cn } from '@/lib/utils';
 
 const MIN_CELL_PX = 248;
@@ -26,6 +27,7 @@ type KeepsakeStringProps = {
   resetKey?: unknown;
   onCloseAutoFocus: (event: Event) => void;
   action?: ReactNode;
+  filter?: ReactNode;
   showPager?: boolean;
   children?: ReactNode;
 };
@@ -87,6 +89,7 @@ export function KeepsakeString({
   resetKey,
   onCloseAutoFocus,
   action,
+  filter,
   showPager,
   children,
 }: KeepsakeStringProps) {
@@ -191,6 +194,9 @@ export function KeepsakeString({
     target.current = next;
     window.clearTimeout(motion.current.targetTimer);
     motion.current.targetTimer = window.setTimeout(() => {
+      const left = (next * track.clientWidth) / perView;
+      if (target.current === next && Math.abs(track.scrollLeft - left) > 1)
+        track.scrollTo({ left, behavior: 'auto' });
       target.current = null;
       sync();
     }, 900);
@@ -208,8 +214,10 @@ export function KeepsakeString({
   }
 
   const stepRef = useRef(step);
+  const scrollToItemRef = useRef(scrollToItem);
   useEffect(() => {
     stepRef.current = step;
+    scrollToItemRef.current = scrollToItem;
   });
 
   useEffect(() => {
@@ -240,6 +248,17 @@ export function KeepsakeString({
     track.addEventListener('wheel', onWheel, { passive: false });
     return () => track.removeEventListener('wheel', onWheel);
   }, [track]);
+
+  const [settled, setSettled] = useState<ReadonlySet<string>>(() => new Set());
+  const newlyArrived = items.filter((item) => item.arriving && !settled.has(item.key));
+  if (newlyArrived.length > 0)
+    setSettled(new Set([...settled, ...newlyArrived.map((item) => item.key)]));
+  const landingIndex = items.findIndex((item) => item.arriving && !item.arrivingFrom);
+  const landingKey = landingIndex >= 0 ? items[landingIndex]!.key : null;
+  useEffect(() => {
+    if (landingKey === null || !track) return;
+    scrollToItemRef.current(landingIndex);
+  }, [landingKey, track, landingIndex]);
 
   const arriving = items.find((item) => item.arriving && item.arrivingFrom);
   useEffect(() => {
@@ -287,6 +306,7 @@ export function KeepsakeString({
         />
         <DialogPrimitive.Content
           aria-describedby={undefined}
+          onOpenAutoFocus={focusFirstSoon}
           onCloseAutoFocus={onCloseAutoFocus}
           onClick={(event) => {
             const target = event.target as HTMLElement;
@@ -325,6 +345,7 @@ export function KeepsakeString({
                 <X className="size-5" aria-hidden="true" />
               </DialogPrimitive.Close>
             </div>
+            {filter ? <div className="px-safe flex">{filter}</div> : null}
 
             <div className="relative">
               <ul
@@ -342,10 +363,11 @@ export function KeepsakeString({
                     key={item.key}
                     className={cn(
                       'relative w-[calc(100%/var(--per-view))] shrink-0 snap-start px-3 pt-5 pb-6',
-                      !item.arriving && 'keepsake-follow',
+                      !item.arriving && !settled.has(item.key) && 'keepsake-follow',
                     )}
                     data-tugged={tugged === item.key || undefined}
                     data-arriving={item.arriving || undefined}
+                    data-landing={(item.arriving && !item.arrivingFrom) || undefined}
                     onClick={() => setTugged(item.key)}
                     style={
                       {
@@ -390,7 +412,7 @@ export function KeepsakeString({
               <div className="px-safe flex justify-center">
                 <Pager
                   data-keep-open=""
-                  className="bg-card/90 w-full max-w-xs rounded-full px-1 shadow-sm"
+                  className="bg-card/90 w-full max-w-xs rounded-lg px-1 shadow-sm"
                   page={shownPage}
                   pageCount={pageCount}
                   onPage={goTo}

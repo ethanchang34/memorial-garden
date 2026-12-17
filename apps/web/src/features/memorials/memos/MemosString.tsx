@@ -1,5 +1,5 @@
 import { Download, Mic, Square } from 'lucide-react';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { useDateFormat } from '@/app/useDateFormat';
@@ -20,6 +20,7 @@ import { cn } from '@/lib/utils';
 import { KeepsakeString, PaperSlip, type StringItem } from '../objects/KeepsakeString';
 import { MemoPlayer } from './MemoPlayer';
 import { ReportForm } from '../report/ReportForm';
+import { useArrival } from '../objects/useArrival';
 import { useMemoActions, useMemoUrl, useRecorder } from './useMemos';
 
 type MemosStringProps = {
@@ -48,6 +49,8 @@ export function MemosString({
   const userId = session.status === 'signed-in' ? session.user.id : null;
   const isOwner = userId !== null && userId === memorial.ownerId;
   const [recording, setRecording] = useState(false);
+  const memoIds = useMemo(() => memos.map((memo) => memo.id), [memos]);
+  const arrival = useArrival(memoIds);
 
   const items: StringItem[] =
     loading || memos.length === 0
@@ -65,6 +68,7 @@ export function MemosString({
         ]
       : memos.map((memo) => ({
           key: memo.id,
+          arriving: memo.id === arrival.arrived,
           node: (
             <MemoSlip
               memorial={memorial}
@@ -103,6 +107,7 @@ export function MemosString({
             <Recorder
               memorial={memorial}
               left={memosLeft(memos, userId)}
+              onAdded={arrival.expect}
               onDone={() => setRecording(false)}
             />
           ) : (
@@ -142,7 +147,7 @@ function MemoSlip({
       </span>
       {src ? <MemoPlayer memo={memo} src={src} label={name} /> : null}
       {memo.hidden ? (
-        <span className="bg-muted text-foreground self-start rounded-full px-2 py-0.5 text-xs">
+        <span className="bg-muted text-foreground self-start rounded-sm px-2 py-0.5 text-xs">
           {t('memorial.memos.hiddenLabel')}
         </span>
       ) : null}
@@ -201,7 +206,13 @@ function MemoSlip({
           <DialogHeader>
             <DialogTitle>{t('memorial.report.titles.voice_memo')}</DialogTitle>
           </DialogHeader>
-          <ReportForm target="voice_memo" targetId={memo.id} onDone={() => setReporting(false)} />
+          <ReportForm
+            target="voice_memo"
+            targetId={memo.id}
+            author={memo.authorName ? { id: memo.authorId, name: memo.authorName } : null}
+            titled={false}
+            onDone={() => setReporting(false)}
+          />
         </DialogContent>
       </Dialog>
     </PaperSlip>
@@ -211,10 +222,12 @@ function MemoSlip({
 function Recorder({
   memorial,
   left,
+  onAdded,
   onDone,
 }: {
   memorial: Memorial;
   left: number;
+  onAdded: () => void;
   onDone: () => void;
 }) {
   const { t } = useTranslation();
@@ -229,6 +242,7 @@ function Recorder({
       { blob: state.blob, durationMs: state.durationMs },
       {
         onSuccess: () => {
+          onAdded();
           toast(t('memorial.memos.added'));
           reset();
           onDone();

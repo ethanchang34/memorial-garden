@@ -1,14 +1,19 @@
 import type { DatePrecision, MemorialInput } from '@memorial-garden/shared';
 import {
   MemorialError,
+  type Companion,
   type Memorial,
   type MemorialRepository,
   type MemorialStatus,
+  knownCompanion,
+  knownStoneCarving,
+  knownStoneShape,
+  type MemorialLook,
 } from '@/core/memorial';
 import type { AppSupabaseClient } from './client';
 
 const COLUMNS =
-  'id, slug, owner_id, full_name, born_date, born_precision, died_date, died_precision, epitaph, life_story, status, stone_photo_id';
+  'id, slug, owner_id, full_name, born_date, born_precision, died_date, died_precision, epitaph, life_story, status, stone_photo_id, companion, stone_shape, stone_carving';
 
 type MemorialRow = {
   id: string;
@@ -23,6 +28,9 @@ type MemorialRow = {
   life_story: string | null;
   status: MemorialStatus;
   stone_photo_id: string | null;
+  companion: Companion;
+  stone_shape: string;
+  stone_carving: string;
 };
 
 function toMemorial(row: MemorialRow): Memorial {
@@ -40,6 +48,9 @@ function toMemorial(row: MemorialRow): Memorial {
     lifeStory: row.life_story,
     status: row.status,
     stonePhotoId: row.stone_photo_id,
+    companion: knownCompanion(row.companion),
+    stoneShape: knownStoneShape(row.stone_shape),
+    stoneCarving: knownStoneCarving(row.stone_carving),
   };
 }
 
@@ -73,10 +84,15 @@ export function createSupabaseMemorials(client: AppSupabaseClient): MemorialRepo
       return toMemorial(data);
     },
 
-    async update(id, input) {
+    async update(id, input, look: MemorialLook = {}) {
+      const extra = {
+        ...(look.companion ? { companion: look.companion } : {}),
+        ...(look.stoneShape ? { stone_shape: look.stoneShape } : {}),
+        ...(look.stoneCarving ? { stone_carving: look.stoneCarving } : {}),
+      };
       const { data, error } = await client
         .from('memorials')
-        .update(toColumns(input))
+        .update({ ...toColumns(input), ...extra })
         .eq('id', id)
         .select(COLUMNS)
         .single();

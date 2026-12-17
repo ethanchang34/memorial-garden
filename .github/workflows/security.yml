@@ -23,8 +23,6 @@ jobs:
   semgrep:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    container:
-      image: semgrep/semgrep:1.183.0
     steps:
       - uses: actions/checkout@v7
-      - run: semgrep scan --error --config=p/security-audit --config=p/typescript .
+      - run: pipx run semgrep==1.183.0 scan --error --config=p/security-audit --config=p/typescript .

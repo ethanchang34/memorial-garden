@@ -2,7 +2,10 @@ import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { X } from 'lucide-react';
 import type { ComponentProps } from 'react';
 import { useTranslation } from 'react-i18next';
+import { fadeOutOnClose, mergeRefs } from '@/lib/fadeOutOnClose';
+import { focusFirstSoon } from '@/lib/focusFirstSoon';
 import { cn } from '@/lib/utils';
+import { SheetHandle } from './sheet-handle';
 
 export const Drawer = DialogPrimitive.Root;
 export const DrawerTrigger = DialogPrimitive.Trigger;
@@ -14,13 +17,19 @@ type DrawerContentProps = ComponentProps<typeof DialogPrimitive.Content> & {
   side: 'left' | 'right';
 };
 
-export function DrawerContent({ side, className, children, ...props }: DrawerContentProps) {
+export function DrawerContent({ side, className, children, ref, ...props }: DrawerContentProps) {
   const { t } = useTranslation();
 
   return (
     <DialogPrimitive.Portal>
-      <DialogPrimitive.Overlay className="bg-ink/15 data-[state=open]:animate-fade-in fixed inset-0 z-50" />
+      <DialogPrimitive.Overlay
+        ref={fadeOutOnClose}
+        className="bg-ink/15 data-[state=open]:animate-fade-in fixed inset-0 z-50"
+        data-drawer-overlay=""
+      />
       <DialogPrimitive.Content
+        ref={mergeRefs(fadeOutOnClose, ref)}
+        onOpenAutoFocus={focusFirstSoon}
         data-side={side}
         className={cn(
           'border-border bg-popover text-popover-foreground shadow-lift fixed z-50 flex flex-col gap-4 border outline-none',
@@ -33,12 +42,10 @@ export function DrawerContent({ side, className, children, ...props }: DrawerCon
         )}
         {...props}
       >
-        <span
-          aria-hidden="true"
-          className="bg-stone absolute top-3 left-1/2 h-1.5 w-12 -translate-x-1/2 rounded-full md:hidden"
-        />
+        <SheetHandle />
         {children}
         <DialogPrimitive.Close
+          data-sheet-close=""
           className="size-touch text-muted-foreground focus-visible:outline-ring can-hover:hover:bg-accent can-hover:hover:text-foreground press absolute top-3 right-3 grid place-items-center rounded-full transition-[background-color,color,scale] duration-150 focus-visible:outline-3 focus-visible:outline-offset-3"
           aria-label={t('common.close')}
         >

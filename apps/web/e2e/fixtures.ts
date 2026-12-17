@@ -40,6 +40,37 @@ export type MemorialRow = {
   life_story: string | null;
   status: 'draft' | 'published' | 'hidden' | 'removed';
   stone_photo_id: string | null;
+  companion:
+    | 'cat_calico'
+    | 'cat_tabby'
+    | 'cat_ginger'
+    | 'cat_black'
+    | 'cat_tuxedo'
+    | 'cat_grey'
+    | 'bird_sparrow'
+    | 'bird_robin'
+    | 'bird_bluebird'
+    | 'dog_corgi'
+    | 'dog_corgi_tricolor'
+    | 'dog_golden'
+    | 'dog_lab_yellow'
+    | 'dog_lab_black'
+    | 'dog_lab_chocolate'
+    | 'dog_shepherd'
+    | 'dog_beagle'
+    | 'dog_dachshund'
+    | 'dog_pug'
+    | 'dog_husky'
+    | 'dog_collie'
+    | 'dog_mixed'
+    | 'rabbit_brown'
+    | 'rabbit_white'
+    | 'rabbit_grey'
+    | 'rabbit_black'
+    | 'rabbit_dutch'
+    | 'none';
+  stone_shape: string;
+  stone_carving: string;
 };
 
 export type FlowerCreditRow = {
@@ -109,6 +140,9 @@ export function memorialRow(
     life_story: null,
     status: 'published',
     stone_photo_id: null,
+    companion: 'cat_calico',
+    stone_shape: 'arch',
+    stone_carving: 'wreath',
     ...overrides,
   };
 }
@@ -175,6 +209,7 @@ export type SupabaseMock = {
     waveform: number[] | null;
   }[];
   memoFailNext?: string;
+  profileFailNext?: 'name_limit';
   uploads: { memorial: string; caption: string | null; bytes: number; type: string }[];
   photoFailNext?: string;
   storage: {
@@ -190,6 +225,9 @@ export type SupabaseMock = {
   memorialFailNext?: boolean;
   reports: { target_type?: string; target_id: string; reason: string; details: string | null }[];
   mediaReportQueue: Record<string, unknown>[];
+  memorialReportQueue: Record<string, unknown>[];
+  nameReportQueue: Record<string, unknown>[];
+  otherDecisions: { rpc: string; target: string; decision: string; reason: string }[];
   needingLove: string[];
   favorites: string[];
   mediaDecisions: { kind: string; target: string; decision: string; reason: string }[];
@@ -297,6 +335,9 @@ async function installSupabaseMock(page: Page): Promise<SupabaseMock> {
     displayNames: {},
     reports: [],
     mediaReportQueue: [],
+    memorialReportQueue: [],
+    nameReportQueue: [],
+    otherDecisions: [],
     needingLove: [],
     favorites: [],
     mediaDecisions: [],
@@ -414,6 +455,9 @@ async function installSupabaseMock(page: Page): Promise<SupabaseMock> {
       return route.fulfill({ status: 204, body: '' });
     }
     if (method === 'GET' && id) {
+      const photo = mock.photos.find((item) => item.id === id);
+      if (url.searchParams.get('size') === 'thumb' && photo?.status !== 'visible' && !signedIn)
+        return route.fulfill({ status: 404, body: '' });
       return route.fulfill({ status: 200, contentType: 'image/png', body: TINY_PNG });
     }
     return route.fulfill({ status: 404, body: '' });
@@ -439,6 +483,18 @@ async function installSupabaseMock(page: Page): Promise<SupabaseMock> {
     if (url.pathname === '/rest/v1/profiles' && method === 'GET')
       return json({ ...mock.profile, is_admin: mock.isAdmin });
     if (url.pathname === '/rest/v1/profiles' && method === 'PATCH') {
+      if (mock.profileFailNext === 'name_limit') {
+        delete mock.profileFailNext;
+        return json(
+          {
+            code: 'P0001',
+            message: 'Display name changed too often',
+            hint: 'display_name_rate_limit',
+            details: null,
+          },
+          400,
+        );
+      }
       Object.assign(mock.profile, body as Partial<ProfileRow>);
       return json(mock.profile);
     }
@@ -855,8 +911,8 @@ async function installSupabaseMock(page: Page): Promise<SupabaseMock> {
       }
       const chosen = String(input.chosen_type);
       const credits = flowerCredits();
-      if (mock.flowers.types.length < 15) {
-        mock.flowers.types = [...mock.flowers.types, chosen];
+      {
+        mock.flowers.types = [...mock.flowers.types, chosen].slice(-15);
         credits.push({
           stem: credits.length + 1,
           flower_id: `flower-${credits.length + 1}`,
@@ -881,6 +937,28 @@ async function installSupabaseMock(page: Page): Promise<SupabaseMock> {
       return json([mock.storage]);
     if (url.pathname === '/rest/v1/rpc/admin_media_report_queue' && method === 'POST')
       return json(mock.mediaReportQueue);
+    if (url.pathname === '/rest/v1/rpc/admin_memorial_report_queue' && method === 'POST')
+      return json(mock.memorialReportQueue);
+    if (url.pathname === '/rest/v1/rpc/admin_name_report_queue' && method === 'POST')
+      return json(mock.nameReportQueue);
+    if (
+      (url.pathname === '/rest/v1/rpc/admin_resolve_memorial_reports' ||
+        url.pathname === '/rest/v1/rpc/admin_resolve_name_reports') &&
+      method === 'POST'
+    ) {
+      const input = body as { target: string; decision: string; reason: string };
+      const rpc = url.pathname.slice('/rest/v1/rpc/'.length);
+      mock.otherDecisions.push({ rpc, ...input });
+      if (rpc === 'admin_resolve_memorial_reports')
+        mock.memorialReportQueue = mock.memorialReportQueue.filter(
+          (row) => row['memorial_id'] !== input.target,
+        );
+      else
+        mock.nameReportQueue = mock.nameReportQueue.filter(
+          (row) => row['profile_id'] !== input.target,
+        );
+      return json(1);
+    }
     if (url.pathname === '/rest/v1/rpc/admin_resolve_media_reports' && method === 'POST') {
       const input = body as { kind: string; target: string; decision: string; reason: string };
       mock.mediaDecisions.push(input);
@@ -991,7 +1069,7 @@ async function installSupabaseMock(page: Page): Promise<SupabaseMock> {
           400,
         );
       }
-      mock.candles.lit = Math.min(15, mock.candles.lit + 1);
+      mock.candles.lit = Math.min(9, mock.candles.lit + 1);
       mock.candles.litToday = true;
       return json(candleRows());
     }

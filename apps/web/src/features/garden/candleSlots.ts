@@ -7,21 +7,15 @@ const MIDDLE = { base: 408, scale: 0.84 };
 const BACK = { base: 399, scale: 0.7 };
 
 const ORDER: [tier: typeof FRONT, x: number, height: number][] = [
-  [FRONT, 506, 30],
-  [MIDDLE, 496, 34],
-  [MIDDLE, 516, 28],
-  [FRONT, 486, 24],
-  [FRONT, 526, 27],
-  [BACK, 506, 36],
-  [MIDDLE, 536, 31],
-  [MIDDLE, 476, 26],
-  [FRONT, 466, 22],
-  [BACK, 490, 30],
-  [BACK, 522, 33],
-  [MIDDLE, 545, 25],
-  [BACK, 538, 29],
-  [BACK, 474, 27],
-  [BACK, 548, 34],
+  [FRONT, 496, 30],
+  [FRONT, 516, 26],
+  [MIDDLE, 506, 34],
+  [FRONT, 476, 24],
+  [FRONT, 536, 28],
+  [MIDDLE, 486, 30],
+  [MIDDLE, 526, 31],
+  [BACK, 496, 36],
+  [BACK, 516, 33],
 ];
 
 export const CANDLE_SLOTS: CandleSlot[] = ORDER.map(([tier, x, height], index) => ({

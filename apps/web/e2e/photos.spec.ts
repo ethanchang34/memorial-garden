@@ -58,7 +58,7 @@ test.describe('photos', () => {
       expect.objectContaining({
         memorial: memorial.id,
         caption: 'Summer at the lake',
-        type: 'image/jpeg',
+        type: expect.stringMatching(/^multipart\/form-data/),
       }),
     ]);
     expect(supabase.uploads[0]!.bytes).toBeGreaterThan(1000);

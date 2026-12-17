@@ -21,7 +21,7 @@
     "settingsLink": "Profile settings",
     "signInPrompt": "Sign in to choose the name others see on your notes and flowers.",
     "displayNameLabel": "Display name",
-    "displayNameHelp": "Shown on your notes, voice memos, and decorations.",
+    "displayNameHelp": "Shown on your notes, voice memos, and decorations. You can change it up to 5 times a day.",
     "displayNameErrors": {
       "length": "Enter a name between 1 and {{max}} characters.",
       "characters": "Use letters, numbers, spaces, and . , ' - only. Emoji and symbols aren’t allowed.",
@@ -32,7 +32,9 @@
     "save": "Save",
     "saving": "Saving…",
     "saved": "Profile saved",
+    "savedButton": "Saved",
     "saveFailed": "We couldn’t save your profile. Please try again.",
+    "nameLimit": "You’ve changed your name 5 times today. You can change it again tomorrow.",
     "loadFailed": "We couldn’t load your profile. Please refresh the page.",
     "deleteAccount": {
       "heading": "Delete your account",
@@ -64,6 +66,10 @@
       "save": "Save changes",
       "saved": "Changes saved.",
       "saveFailed": "We couldn’t save your changes. Please try again.",
+      "unsavedTitle": "Leave without saving?",
+      "unsavedBody": "Your changes to this memorial haven’t been saved yet. To keep them, stay and tap Save changes.",
+      "unsavedStay": "Keep editing",
+      "unsavedLeave": "Leave without saving",
       "link": "Edit memorial",
       "details": "Edit name and dates",
       "deleteHeading": "Delete this draft",
@@ -121,7 +127,9 @@
       "sharingClosed": "Sharing opens soon. Your draft is saved.",
       "publishFailed": "We couldn’t share the garden. Please try again.",
       "loadFailed": "We couldn’t load this memorial. Please refresh the page.",
-      "gardenLabel": "The garden for {{name}}: a gravestone engraved with their name, with a vase and candles beside it"
+      "gardenLabel": "The garden for {{name}}: a gravestone engraved with their name, with a vase and candles beside it",
+      "removedNotice": "This garden was taken down after a report, so visitors can no longer see it. If you think this was a mistake, please contact us.",
+      "removedContact": "Contact us"
     },
     "share": {
       "button": "Share",
@@ -163,7 +171,7 @@
       "placedToday": "You placed a flower today",
       "title": "Place a flower",
       "body": "Choose a flower for {{name}}. Each flower stays in bloom for 14 days.",
-      "full": "The vases are full. Your flower keeps every bloom fresh for another 14 days.",
+      "full": "The vase is full. Your flower joins the bouquet, and the oldest bloom makes room.",
       "typeLabel": "Flower",
       "types": {
         "rose": "Rose",
@@ -377,6 +385,11 @@
         },
         "open": "Give me an idea",
         "close": "Close the idea"
+      },
+      "filter": {
+        "label": "Show notes from",
+        "everyone": "Everyone",
+        "mine": "Yours (<n>{{count}}</n>)"
       }
     },
     "report": {
@@ -387,6 +400,7 @@
         "spam": "Spam or advertising",
         "private": "Shares someone’s private information",
         "not_about": "Not about this person",
+        "fake": "Fake, a joke, or about someone who is still alive",
         "other": "Something else"
       },
       "chooseReason": "Choose a reason.",
@@ -404,12 +418,23 @@
       "titles": {
         "note": "Report this note",
         "photo": "Report this photo",
-        "voice_memo": "Report this voice memo"
+        "voice_memo": "Report this voice memo",
+        "memorial": "Report this garden",
+        "profile": "Report this name"
       },
       "signInTo": {
         "note": "Sign in to report a note, so we can follow up if needed.",
         "photo": "Sign in to report a photo, so we can follow up if needed.",
-        "voice_memo": "Sign in to report a voice memo, so we can follow up if needed."
+        "voice_memo": "Sign in to report a voice memo, so we can follow up if needed.",
+        "memorial": "Sign in to report a garden, so we can follow up if needed.",
+        "profile": "Sign in to report a name, so we can follow up if needed."
+      },
+      "garden": "Report this garden",
+      "aboutLabel": "What would you like to report?",
+      "about": {
+        "note": "The note",
+        "voice_memo": "The voice memo",
+        "name": "The name “{{name}}”"
       }
     },
     "stone": {
@@ -418,11 +443,34 @@
       "about": "Wipe away the moss and dust so {{name}}’s name stays clear. Anyone can clean it once a day.",
       "cleanedToday": "You cleaned the stone today",
       "dailyLimit": "You’ve already cleaned this stone today. Come back tomorrow.",
-      "failed": "The stone wasn’t cleaned. Please try again."
+      "failed": "The stone wasn’t cleaned. Please try again.",
+      "heading": "Stone",
+      "carvingHeading": "Carving",
+      "shapes": {
+        "arch": "Arch",
+        "slab": "Slab",
+        "tablet": "Tablet",
+        "serpentine": "Serpentine",
+        "gothic": "Gothic",
+        "cross": "Cross",
+        "celtic": "Celtic cross",
+        "pillar": "Pillar",
+        "stele": "Stele"
+      },
+      "carvings": {
+        "wreath": "Wreath",
+        "none": "None",
+        "cross": "Cross",
+        "star_of_david": "Star of David",
+        "crescent": "Crescent",
+        "lotus": "Lotus",
+        "dharma_wheel": "Dharma wheel",
+        "om": "Om"
+      }
     },
     "objects": {
       "toolbar": "Memories",
-      "withCount": "{{name}} ({{count}})",
+      "withCount": "{{name}} (<n>{{count}}</n>)",
       "photos": {
         "label": "Photos",
         "title": "Photos",
@@ -533,6 +581,71 @@
       "removed": "Removed from your favorites.",
       "failed": "We couldn’t update your favorites. Please try again.",
       "signInPrompt": "Sign in to keep your favorite gardens on the home page."
+    },
+    "companion": {
+      "heading": "Companion",
+      "intro": "A small companion keeps the garden company. Visitors can tap it to say hello.",
+      "coatHeading": {
+        "cat": "Coat",
+        "bird": "Which bird",
+        "dog": "Breed",
+        "rabbit": "Coat"
+      },
+      "animals": {
+        "cat": {
+          "label": "Cat",
+          "help": "Sleeps in a woven basket beside the candles.",
+          "pet": "Pet the cat"
+        },
+        "bird": {
+          "label": "Bird",
+          "help": "Perches on a little branch beside the candles.",
+          "pet": "Say hello to the bird"
+        },
+        "dog": {
+          "label": "Dog",
+          "help": "Naps in a soft bed beside the candles.",
+          "pet": "Pet the dog"
+        },
+        "rabbit": {
+          "label": "Rabbit",
+          "help": "Dozes in a hay nest beside the candles.",
+          "pet": "Pet the rabbit"
+        },
+        "none": {
+          "label": "No companion",
+          "help": "The garden stays as it is."
+        }
+      },
+      "coats": {
+        "cat_calico": "Calico",
+        "cat_tabby": "Tabby",
+        "cat_ginger": "Ginger",
+        "cat_black": "Black",
+        "cat_tuxedo": "Tuxedo",
+        "cat_grey": "Grey",
+        "dog_corgi": "Corgi",
+        "dog_corgi_tricolor": "Corgi, tricolor",
+        "dog_golden": "Golden Retriever",
+        "dog_lab_yellow": "Labrador, yellow",
+        "dog_lab_black": "Labrador, black",
+        "dog_lab_chocolate": "Labrador, chocolate",
+        "dog_shepherd": "German Shepherd",
+        "dog_beagle": "Beagle",
+        "dog_dachshund": "Dachshund",
+        "dog_pug": "Pug",
+        "dog_husky": "Husky",
+        "dog_collie": "Border Collie",
+        "dog_mixed": "Mixed breed",
+        "bird_sparrow": "Sparrow",
+        "bird_robin": "Robin",
+        "bird_bluebird": "Bluebird",
+        "rabbit_brown": "Brown",
+        "rabbit_white": "White",
+        "rabbit_grey": "Grey",
+        "rabbit_black": "Black",
+        "rabbit_dutch": "Black and white"
+      }
     }
   },
   "home": {
@@ -544,6 +657,8 @@
     "findPlaceholder": "Their name",
     "findLabel": "Search for a garden by name",
     "findSubmit": "Search",
+    "findClear": "Clear search",
+    "suggestionsLabel": "Matching gardens",
     "howHeading": "How it works",
     "how": {
       "create": {
@@ -682,6 +797,40 @@
         "remove_and_suspend": "Removed, and the person was suspended."
       },
       "loading": "Loading the preview…"
+    },
+    "gardens": {
+      "heading": "Reported gardens",
+      "empty": "No reported gardens.",
+      "by": "Made by {{name}}",
+      "status": {
+        "removed": "This garden has already been taken down.",
+        "hidden": "This garden is hidden.",
+        "draft": "This garden is a draft."
+      },
+      "decisions": {
+        "dismiss": "Keep the garden (dismiss the reports)",
+        "remove": "Take the garden down",
+        "remove_and_suspend": "Take it down and suspend the owner"
+      },
+      "done": {
+        "dismiss": "Reports dismissed. The garden stays up.",
+        "remove": "Garden taken down.",
+        "remove_and_suspend": "Garden taken down and owner suspended."
+      }
+    },
+    "names": {
+      "heading": "Reported names",
+      "empty": "No reported names.",
+      "decisions": {
+        "dismiss": "Keep the name (dismiss the reports)",
+        "remove": "Reset the name to “Member”",
+        "remove_and_suspend": "Reset the name and suspend the person"
+      },
+      "done": {
+        "dismiss": "Reports dismissed. The name stays.",
+        "remove": "Name reset to “Member”.",
+        "remove_and_suspend": "Name reset and person suspended."
+      }
     }
   },
   "contact": {
@@ -743,7 +892,7 @@
       },
       "report": {
         "q": "How do I report something hurtful?",
-        "a": "Open the note and choose Report, and an admin will review it. For a whole garden, use the contact form and choose “A problem with a garden”."
+        "a": "Open the note, photo or voice memo and choose Report, and an admin will review it. From a note or voice memo you can also report the name on it. For a whole garden, choose Report this garden under its name."
       },
       "ownership": {
         "q": "Someone made a garden for my family member. Can I look after it?",
@@ -756,6 +905,10 @@
       "privacy": {
         "q": "Can I get a copy of my data?",
         "a": "Yes. Use the contact form with “Privacy or my data” chosen, and we’ll reply within 30 days."
+      },
+      "sounds": {
+        "q": "Where do the garden sounds come from?",
+        "a": "They are real recordings, trimmed and softened for the garden. The bluebird’s song is “Eastern Bluebird” by Jonathon Jongsma (xeno-canto XC171662, via Wikimedia Commons), shared under the CC BY-SA 4.0 license, and our trimmed copy is shared under the same license. The other sounds and the music are in the public domain (CC0)."
       }
     },
     "guidesPrompt": "Looking for ideas on remembering someone?",

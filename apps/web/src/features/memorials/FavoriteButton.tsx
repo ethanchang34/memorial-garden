@@ -56,6 +56,7 @@ export function FavoriteButton({ memorial }: { memorial: Memorial }) {
       });
       return;
     }
+    if (toggle.isPending) return;
     toggle.mutate(!on);
   }
 
@@ -65,10 +66,15 @@ export function FavoriteButton({ memorial }: { memorial: Memorial }) {
       size="small"
       aria-pressed={on}
       onClick={onClick}
-      disabled={Boolean(userId) && (favorite.isPending || toggle.isPending)}
+      disabled={Boolean(userId) && favorite.isPending}
       data-favorite=""
     >
-      <Heart aria-hidden="true" className={cn(on && 'fill-rose text-rose')} />
+      <span className="relative grid size-5 place-items-center" aria-hidden="true">
+        <Heart className={cn('col-start-1 row-start-1', on && 'text-rose')} />
+        {on ? (
+          <Heart data-heart-on="" className="fill-rose text-rose col-start-1 row-start-1" />
+        ) : null}
+      </span>
       {t('memorial.favorite.button')}
     </Button>
   );

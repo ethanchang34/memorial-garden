@@ -7,19 +7,27 @@ export const VASE_ORIGIN = { x: 300, base: 416 };
 export const VASE_MOUTH_Y = 334;
 
 export const VASE_SLOTS: readonly VaseSlot[] = [
-  { index: 0, x: 300, base: 416, scale: 1, spread: 1 },
-  { index: 1, x: 262, base: 404, scale: 0.8, spread: 0.7 },
-  { index: 2, x: 344, base: 430, scale: 0.72, spread: 0.85 },
+  { index: 0, x: 296, base: 418, scale: 1.08, spread: 1 },
 ];
 
-export const DRAW_ORDER = [1, 0, 2] as const;
+export const DRAW_ORDER = [0] as const;
 
 const STEM_POINTS: readonly { base: number; head: Point; size: number }[] = [
-  { base: 0, head: [0, -74], size: 11 },
-  { base: -4, head: [-24, -56], size: 10 },
-  { base: 4, head: [24, -60], size: 10.5 },
-  { base: -7, head: [-37, -34], size: 9 },
-  { base: 7, head: [36, -36], size: 9.5 },
+  { base: 0, head: [-2, -80], size: 11 },
+  { base: -4, head: [-24, -62], size: 10 },
+  { base: 4, head: [20, -64], size: 10.5 },
+  { base: -2, head: [-12, -72], size: 10 },
+  { base: 6, head: [30, -42], size: 9.5 },
+  { base: -7, head: [-40, -44], size: 9.5 },
+  { base: 2, head: [9, -84], size: 10 },
+  { base: -5, head: [-30, -76], size: 9.5 },
+  { base: 5, head: [24, -78], size: 9.5 },
+  { base: -8, head: [-52, -28], size: 9 },
+  { base: 7, head: [36, -24], size: 9 },
+  { base: -3, head: [-20, -90], size: 9.5 },
+  { base: 3, head: [14, -54], size: 10 },
+  { base: -6, head: [-46, -60], size: 9 },
+  { base: -1, head: [-6, -48], size: 9.5 },
 ];
 
 export type Stem = {

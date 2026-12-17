@@ -67,8 +67,8 @@ select throws_ok(
   '22023', 'Unknown reason', 'only known reasons'
 );
 select throws_ok(
-  $$select public.report_content('memorial', (select unkind from ids), 'hurtful')$$,
-  '22023', 'Notes, photos and voice memos can be reported', 'memorials themselves go through the contact form'
+  $$select public.report_content('comment', (select unkind from ids), 'hurtful')$$,
+  '22023', 'Unknown report target', 'only known kinds of things can be reported'
 );
 select throws_ok(
   $$select public.report_content('note', (select unkind from ids), 'other', repeat('a', 501))$$,

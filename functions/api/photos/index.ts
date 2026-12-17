@@ -1,5 +1,6 @@
 import {
   bearerToken,
+  cleanThumb,
   jpegSize,
   json,
   PHOTO_MAX_BYTES,
@@ -7,6 +8,8 @@ import {
   stripJpegMetadata,
   supabaseRpc,
   isUuid,
+  THUMB_MAX_BYTES,
+  thumbKey,
   type MediaEnv,
 } from '../../media';
 import { emptyTrash } from './trash';
@@ -31,9 +34,24 @@ export const onRequestPost: PagesFunction<MediaEnv> = async (context) => {
   const caption = (url.searchParams.get('caption') ?? '').slice(0, 400);
   if (!isUuid(memorial)) return json({ error: 'photo_invalid' }, 400);
   const declared = Number(request.headers.get('content-length') ?? '0');
-  if (declared > PHOTO_MAX_BYTES) return json({ error: 'photo_too_large' }, 413);
+  if (declared > PHOTO_MAX_BYTES + THUMB_MAX_BYTES + 4096)
+    return json({ error: 'photo_too_large' }, 413);
 
-  const raw = new Uint8Array(await request.arrayBuffer());
+  let raw: Uint8Array;
+  let thumb: Uint8Array | null = null;
+  if ((request.headers.get('content-type') ?? '').startsWith('multipart/form-data')) {
+    const form = await request.formData().catch(() => null);
+    const photo = form?.get('photo');
+    const small = form?.get('thumb');
+    if (!(photo instanceof File)) return json({ error: 'photo_invalid' }, 400);
+    raw = new Uint8Array(await photo.arrayBuffer());
+    if (small instanceof File) {
+      thumb = cleanThumb(new Uint8Array(await small.arrayBuffer()));
+      if (!thumb) return json({ error: 'photo_invalid' }, 400);
+    }
+  } else {
+    raw = new Uint8Array(await request.arrayBuffer());
+  }
   if (raw.length > PHOTO_MAX_BYTES) return json({ error: 'photo_too_large' }, 413);
   const clean = stripJpegMetadata(raw);
   const size = clean ? jpegSize(clean) : null;
@@ -42,7 +60,7 @@ export const onRequestPost: PagesFunction<MediaEnv> = async (context) => {
 
   const reserved = await rpc('reserve_photo_upload', {
     target_memorial: memorial,
-    photo_bytes: clean.length,
+    photo_bytes: clean.length + (thumb?.length ?? 0),
     photo_width: size.width,
     photo_height: size.height,
     photo_caption: caption === '' ? null : caption,
@@ -59,6 +77,10 @@ export const onRequestPost: PagesFunction<MediaEnv> = async (context) => {
     await env.MEDIA.put(photoKey(row.photo_id), clean, {
       httpMetadata: { contentType: 'image/jpeg' },
     });
+    if (thumb)
+      await env.MEDIA.put(thumbKey(row.photo_id), thumb, {
+        httpMetadata: { contentType: 'image/jpeg' },
+      });
   } catch {
     await rpc('delete_photo', { photo: row.photo_id });
     return json({ error: 'unknown' }, 502);

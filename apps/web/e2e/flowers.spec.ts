@@ -104,33 +104,38 @@ test.describe('placing flowers', () => {
     await expect(page.locator('[data-flower="rose"]')).toHaveCount(1);
   });
 
-  test('the next vase appears once the one before it is full', async ({ page, supabase }) => {
-    supabase.flowers = { types: ['rose', 'tulip', 'daisy', 'poppy'], placedToday: false };
+  test('every flower goes in the one vase', async ({ page, supabase }) => {
+    supabase.flowers = { types: ['rose', 'tulip', 'daisy', 'poppy', 'rose'], placedToday: false };
     await page.goto(`/m/${SLUG}`);
-    await expect(page.locator('[data-vase]')).toHaveCount(1);
     await page.getByRole('button', { name: 'Place a flower' }).click();
     await page
       .getByRole('dialog', { name: 'Place a flower' })
       .getByRole('button', { name: 'Place flower' })
       .click();
-    await expect(page.locator('[data-vase="0"]')).toHaveAttribute('data-stems', '5');
-    await expect(page.locator('[data-vase]')).toHaveCount(2);
-    await expect(page.locator('[data-vase="1"]')).toHaveAttribute('data-stems', '0');
-
-    const button = await box(page.locator('[data-overlay="flower"]'));
-    const second = await box(page.locator('[data-vase="1"] path').first());
-    expect(overlaps(button, second)).toBe(true);
+    await expect(page.locator('[data-vase]')).toHaveCount(1);
+    await expect(page.locator('[data-vase="0"]')).toHaveAttribute('data-stems', '6');
   });
 
-  test('a full set of vases only refreshes the bloom', async ({ page, supabase }) => {
-    supabase.flowers = { types: Array.from({ length: 15 }, () => 'daisy'), placedToday: false };
+  test("when the vase is full, a new flower takes the oldest one's place", async ({
+    page,
+    supabase,
+  }) => {
+    supabase.flowers = {
+      types: ['poppy', ...Array.from({ length: 14 }, () => 'daisy')],
+      placedToday: false,
+    };
     await page.goto(`/m/${SLUG}`);
-    await expect(page.locator('[data-vase]')).toHaveCount(3);
+    await expect(page.locator('[data-vase]')).toHaveCount(1);
     await expect(page.locator('[data-flower]')).toHaveCount(15);
+    await expect(page.locator('[data-flower="poppy"]')).toHaveCount(1);
     await page.getByRole('button', { name: 'Place a flower' }).click();
-    await expect(page.getByRole('dialog', { name: 'Place a flower' })).toContainText(
-      'The vases are full.',
-    );
+    const sheet = page.getByRole('dialog', { name: 'Place a flower' });
+    await expect(sheet).toContainText('The vase is full. Your flower joins the bouquet');
+    await sheet.getByText('Rose', { exact: true }).click();
+    await sheet.getByRole('button', { name: 'Place flower' }).click();
+    await expect(page.locator('[data-flower]')).toHaveCount(15);
+    await expect(page.locator('[data-flower="rose"]')).toHaveCount(1);
+    await expect(page.locator('[data-flower="poppy"]')).toHaveCount(0);
   });
 
   test('the daily limit from the server is explained and the flower comes back out', async ({

@@ -1,14 +1,16 @@
+import { Check } from 'lucide-react';
 import {
   DISPLAY_NAME_MAX_LENGTH,
   displayNameProblem,
   normalizeDisplayName,
   type DisplayNameProblem,
 } from '@memorial-garden/shared';
-import { useId, useState, type FormEvent } from 'react';
+import { useEffect, useId, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
+import { Swap } from '@/components/ui/swap';
 import {
   Dialog,
   DialogClose,
@@ -25,7 +27,10 @@ import { ProfileError } from '@/core/profile';
 import { useSession } from '@/features/auth/session';
 import { SignInPrompt } from '@/features/auth/SignInPrompt';
 import { NotificationSettingsForm } from '@/features/notifications/NotificationSettingsForm';
+import { cn } from '@/lib/utils';
 import { useDeleteMyAccount, useMyProfile, useUpdateDisplayName } from './useMyProfile';
+
+const SAVED_MS = 1600;
 
 export function ProfileSettingsPage() {
   const { t } = useTranslation();
@@ -73,7 +78,22 @@ function DisplayNameFields({ initialValue }: { initialValue: string }) {
   const helpId = useId();
   const errorId = useId();
   const [value, setValue] = useState(initialValue);
+  const [savedName, setSavedName] = useState(initialValue);
+  const unchanged = normalizeDisplayName(value) === savedName;
+  const savedLabel = (
+    <span className="inline-flex items-center gap-1.5">
+      <Check aria-hidden="true" className="ui-tick size-4!" />
+      {t('profile.savedButton')}
+    </span>
+  );
   const [error, setError] = useState<string | null>(null);
+  const [justSaved, setJustSaved] = useState(false);
+
+  useEffect(() => {
+    if (!justSaved) return undefined;
+    const timer = window.setTimeout(() => setJustSaved(false), SAVED_MS);
+    return () => window.clearTimeout(timer);
+  }, [justSaved]);
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -86,18 +106,21 @@ function DisplayNameFields({ initialValue }: { initialValue: string }) {
     update.mutate(normalizeDisplayName(value), {
       onSuccess: (saved) => {
         setValue(saved.displayName);
+        setSavedName(saved.displayName);
+        setJustSaved(true);
         toast(t('profile.saved'));
       },
-      onError: () => toast.error(t('profile.saveFailed')),
+      onError: (failure) =>
+        toast.error(
+          failure instanceof ProfileError && failure.code === 'name_limit'
+            ? t('profile.nameLimit')
+            : t('profile.saveFailed'),
+        ),
     });
   }
 
   return (
-    <form
-      noValidate
-      onSubmit={onSubmit}
-      className="border-border bg-card shadow-soft flex flex-col gap-5 rounded-xl border p-6"
-    >
+    <form noValidate onSubmit={onSubmit} className="paper-panel flex flex-col gap-5 p-6">
       <div className="flex flex-col gap-2">
         <Label htmlFor={inputId}>{t('profile.displayNameLabel')}</Label>
         <Input
@@ -120,8 +143,19 @@ function DisplayNameFields({ initialValue }: { initialValue: string }) {
         ) : null}
       </div>
       <div>
-        <Button type="submit" disabled={update.isPending}>
-          {update.isPending ? t('profile.saving') : t('profile.save')}
+        <Button
+          type="submit"
+          disabled={update.isPending || unchanged}
+          className={cn(justSaved && 'disabled:opacity-100')}
+          data-save=""
+        >
+          <Swap
+            id={justSaved ? 'saved' : update.isPending ? 'saving' : 'save'}
+            className="leading-none"
+            reserve={[t('profile.save'), t('profile.saving'), savedLabel]}
+          >
+            {justSaved ? savedLabel : update.isPending ? t('profile.saving') : t('profile.save')}
+          </Swap>
         </Button>
       </div>
     </form>

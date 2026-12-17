@@ -40,6 +40,31 @@ export type ReportedMedia = {
   firstReportedAt: string;
 };
 
+export type ReportedMemorial = {
+  id: string;
+  slug: string;
+  name: string;
+  epitaph: string | null;
+  status: string;
+  createdAt: string;
+  ownerName: string | null;
+  ownerStatus: string | null;
+  reportCount: number;
+  reasons: string[];
+  details: string[];
+  firstReportedAt: string;
+};
+
+export type ReportedName = {
+  profileId: string;
+  displayName: string;
+  status: string;
+  reportCount: number;
+  reasons: string[];
+  details: string[];
+  firstReportedAt: string;
+};
+
 export type StorageUsage = {
   usedBytes: number;
   capBytes: number;
@@ -65,4 +90,8 @@ export interface AdminRepository {
     reason: string,
   ): Promise<number>;
   resolveNoteReports(noteId: string, decision: AdminDecision, reason: string): Promise<number>;
+  memorialReportQueue(): Promise<ReportedMemorial[]>;
+  resolveMemorialReports(id: string, decision: AdminDecision, reason: string): Promise<number>;
+  nameReportQueue(): Promise<ReportedName[]>;
+  resolveNameReports(profileId: string, decision: AdminDecision, reason: string): Promise<number>;
 }

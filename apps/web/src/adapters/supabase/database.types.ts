@@ -48,6 +48,37 @@ export type Database = {
           published_at: string | null;
           last_cleaned_at: string | null;
           stone_photo_id: string | null;
+          companion:
+            | 'cat_calico'
+            | 'cat_tabby'
+            | 'cat_ginger'
+            | 'cat_black'
+            | 'cat_tuxedo'
+            | 'cat_grey'
+            | 'bird_sparrow'
+            | 'bird_robin'
+            | 'bird_bluebird'
+            | 'dog_corgi'
+            | 'dog_corgi_tricolor'
+            | 'dog_golden'
+            | 'dog_lab_yellow'
+            | 'dog_lab_black'
+            | 'dog_lab_chocolate'
+            | 'dog_shepherd'
+            | 'dog_beagle'
+            | 'dog_dachshund'
+            | 'dog_pug'
+            | 'dog_husky'
+            | 'dog_collie'
+            | 'dog_mixed'
+            | 'rabbit_brown'
+            | 'rabbit_white'
+            | 'rabbit_grey'
+            | 'rabbit_black'
+            | 'rabbit_dutch'
+            | 'none';
+          stone_shape: string;
+          stone_carving: string;
         };
         Insert: {
           owner_id: string;
@@ -67,6 +98,37 @@ export type Database = {
           died_precision?: 'day' | 'month' | 'year' | 'circa';
           epitaph?: string | null;
           life_story?: string | null;
+          companion?:
+            | 'cat_calico'
+            | 'cat_tabby'
+            | 'cat_ginger'
+            | 'cat_black'
+            | 'cat_tuxedo'
+            | 'cat_grey'
+            | 'bird_sparrow'
+            | 'bird_robin'
+            | 'bird_bluebird'
+            | 'dog_corgi'
+            | 'dog_corgi_tricolor'
+            | 'dog_golden'
+            | 'dog_lab_yellow'
+            | 'dog_lab_black'
+            | 'dog_lab_chocolate'
+            | 'dog_shepherd'
+            | 'dog_beagle'
+            | 'dog_dachshund'
+            | 'dog_pug'
+            | 'dog_husky'
+            | 'dog_collie'
+            | 'dog_mixed'
+            | 'rabbit_brown'
+            | 'rabbit_white'
+            | 'rabbit_grey'
+            | 'rabbit_black'
+            | 'rabbit_dutch'
+            | 'none';
+          stone_shape?: string;
+          stone_carving?: string;
         };
         Relationships: [];
       };
@@ -181,6 +243,44 @@ export type Database = {
       };
       admin_resolve_media_reports: {
         Args: { kind: string; target: string; decision: string; reason: string };
+        Returns: number;
+      };
+      admin_memorial_report_queue: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          memorial_id: string;
+          memorial_slug: string;
+          memorial_name: string;
+          epitaph: string | null;
+          status: string;
+          created_at: string;
+          owner_id: string | null;
+          owner_name: string | null;
+          owner_status: string | null;
+          report_count: number;
+          reasons: string[];
+          details: string[];
+          first_reported_at: string;
+        }[];
+      };
+      admin_resolve_memorial_reports: {
+        Args: { target: string; decision: string; reason: string };
+        Returns: number;
+      };
+      admin_name_report_queue: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          profile_id: string;
+          display_name: string;
+          status: string;
+          report_count: number;
+          reasons: string[];
+          details: string[];
+          first_reported_at: string;
+        }[];
+      };
+      admin_resolve_name_reports: {
+        Args: { target: string; decision: string; reason: string };
         Returns: number;
       };
       admin_storage: {

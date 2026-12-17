@@ -51,14 +51,14 @@ function NotificationList() {
   if (notifications.isError) return <p role="alert">{t('notifications.loadFailed')}</p>;
   if (notifications.data.length === 0)
     return (
-      <div className="border-border bg-card text-muted-foreground flex flex-col items-center gap-3 rounded-xl border p-8 text-center">
+      <div className="paper-panel text-muted-foreground flex flex-col items-center gap-3 p-8 text-center">
         <Bell aria-hidden="true" className="size-8" />
         <p className="leading-relaxed">{t('notifications.empty')}</p>
       </div>
     );
 
   return (
-    <ul className="flex flex-col gap-2">
+    <ul className="flex flex-col gap-2" data-reveal-list="">
       {notifications.data.map((notification) => (
         <li key={notification.id}>
           <NotificationRow notification={notification} />
@@ -90,8 +90,8 @@ function NotificationRow({ notification }: { notification: OwnerNotification }) 
     <Link
       to={`/m/${notification.memorialSlug}`}
       className={cn(
-        'border-border focus-visible:outline-ring can-hover:hover:shadow-lift min-h-touch flex flex-col gap-1 rounded-xl border p-4 transition-shadow focus-visible:outline-3 focus-visible:outline-offset-2',
-        notification.read ? 'bg-background' : 'bg-card shadow-soft',
+        'focus-visible:outline-ring min-h-touch flex flex-col gap-1 p-4 focus-visible:outline-3 focus-visible:outline-offset-2',
+        notification.read ? 'paper-panel opacity-80' : 'paper-panel',
       )}
       data-notification={notification.kind}
       data-unread={notification.read ? undefined : ''}

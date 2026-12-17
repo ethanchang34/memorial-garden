@@ -168,7 +168,7 @@ export function NoteCard({ note, memorialId, mine, canHide, author, onDeleted }:
           <span>{t('memorial.notes.edited', { date: format.timestamp(note.editedAt) })}</span>
         ) : null}
         {hidden ? (
-          <span className="bg-muted text-foreground rounded-full px-2 py-0.5 text-xs">
+          <span className="bg-muted text-foreground rounded-sm px-2 py-0.5 text-xs">
             {t('memorial.notes.hiddenLabel')}
           </span>
         ) : null}
@@ -214,7 +214,12 @@ export function NoteCard({ note, memorialId, mine, canHide, author, onDeleted }:
       ) : null}
 
       {mode === 'report' ? (
-        <ReportForm target="note" targetId={note.id} onDone={() => setMode('read')} />
+        <ReportForm
+          target="note"
+          targetId={note.id}
+          author={note.authorName ? { id: note.authorId, name: note.authorName } : null}
+          onDone={() => setMode('read')}
+        />
       ) : null}
 
       {mode === 'read' ? (

@@ -110,8 +110,8 @@ insert into public.candles (memorial_id, lit_by, lit_on)
   select (select shared from ids), null, current_date from generate_series(1, 20);
 select results_eq(
   $$select lit_count from public.candle_state((select shared from ids))$$,
-  $$values (15)$$,
-  'the cluster shows at most 15 candles'
+  $$values (9)$$,
+  'the cluster shows at most 9 candles'
 );
 
 update public.gesture_timers set started_at = now() - interval '5 days', expires_at = now() - interval '1 day';

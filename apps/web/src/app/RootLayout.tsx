@@ -4,10 +4,14 @@ import { Link, Outlet, useMatch } from 'react-router';
 import { AccountMenu } from '@/features/auth/AccountMenu';
 import { usePendingSignOut } from '@/features/auth/usePendingSignOut';
 import { SoundToggle } from '@/features/sound/SoundToggle';
+import { useInvalidNudge } from './useInvalidNudge';
+import { useNewVersion } from './useNewVersion';
 
 export function RootLayout() {
   const { t } = useTranslation();
   usePendingSignOut();
+  useNewVersion();
+  useInvalidNudge();
   const onGarden = useMatch('/m/:slug') !== null;
   const header = useRef<HTMLElement>(null);
 

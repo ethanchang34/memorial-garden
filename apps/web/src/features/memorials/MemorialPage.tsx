@@ -1,8 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { fadeOutOnUnmount } from '@/lib/fadeOutOnClose';
 import { Link, useParams } from 'react-router';
 import { toast } from 'sonner';
 import { useDateFormat } from '@/app/useDateFormat';
+import { useGardenPage } from '@/features/garden/useGardenPage';
+import { useGardenStates } from '@/features/garden/useGardenStates';
 import { Button } from '@/components/ui/button';
 import type { HoldState } from '@/components/ui/hold-button';
 import { NO_CANDLES } from '@/core/candles';
@@ -10,6 +13,7 @@ import { NO_FLOWERS } from '@/core/flowers';
 import { NO_INCENSE } from '@/core/incense';
 import { MemorialError, type Memorial } from '@/core/memorial';
 import { visibleCount } from '@/core/notes';
+import { companionSound } from '@/core/sound';
 import { UNKNOWN_STONE } from '@/core/stone';
 import { grimeLevel } from '@/core/weathering';
 import { useSession } from '@/features/auth/session';
@@ -19,8 +23,10 @@ import { INCENSE_AREA } from '@/features/garden/incense';
 import { GardenScene, type SceneOverlay } from '@/features/garden/GardenScene';
 import { STONE } from '@/features/garden/moss';
 import { cardBounds, cardSize } from '@/features/garden/stonePhoto';
+import { companionBox } from '@/features/garden/companion';
+import { PetCompanion } from './companion/PetCompanion';
 import { NotFoundPage } from '@/features/not-found/NotFoundPage';
-import { useGardenSound } from '@/features/sound/sound';
+import { playSound, useGardenSound } from '@/features/sound/sound';
 import { LightCandle } from './candles/LightCandle';
 import { useCandles, useLightCandle } from './candles/useCandles';
 import { PlaceFlower } from './flowers/PlaceFlower';
@@ -33,6 +39,7 @@ import { PhotoViewer } from './photos/PhotosString';
 import { StonePhotoButton } from './photos/StonePhotoButton';
 import { usePhotos, usePhotoUrl } from './photos/usePhotos';
 import { FavoriteButton } from './FavoriteButton';
+import { ReportGarden } from './report/ReportGarden';
 import { ShareMemorial } from './ShareMemorial';
 import { CleanStone } from './stone/CleanStone';
 import { useCleanStone, useStone } from './stone/useStone';
@@ -56,11 +63,14 @@ export function MemorialPage() {
 }
 
 function MemorialView({ memorial }: { memorial: Memorial }) {
+  useGardenPage();
+  const gardenFrame = useRef<HTMLElement>(null);
+  useGardenStates(gardenFrame);
   const { t } = useTranslation();
   const format = useDateFormat();
   const session = useSession();
   const publish = usePublishMemorial(memorial.slug);
-  useGardenSound();
+  useGardenSound(companionSound(memorial.companion));
   const isOwner = session.status === 'signed-in' && session.user.id === memorial.ownerId;
   const candles = useCandles(memorial.id);
   const light = useLightCandle(memorial.id);
@@ -75,6 +85,9 @@ function MemorialView({ memorial }: { memorial: Memorial }) {
     photoList.find((photo) => photo.id === memorial.stonePhotoId && !photo.hidden) ?? null;
   const stonePhotoUrl = usePhotoUrl(stonePhoto, isOwner && memorial.status !== 'published');
   const [viewingStonePhoto, setViewingStonePhoto] = useState(false);
+  const [petting, setPetting] = useState(0);
+  const [petCount, setPetCount] = useState(0);
+  const companion = memorial.companion;
   const canLight =
     memorial.status === 'published' && session.status !== 'unavailable' && candles.isSuccess;
   const flowers = useFlowers(memorial.id);
@@ -100,6 +113,12 @@ function MemorialView({ memorial }: { memorial: Memorial }) {
   const [stoneHold, setStoneHold] = useState<HoldState>('idle');
   const canClean =
     memorial.status === 'published' && session.status !== 'unavailable' && stone.isSuccess;
+
+  useEffect(() => {
+    if (petting === 0) return undefined;
+    const timer = window.setTimeout(() => setPetting(0), 1600);
+    return () => window.clearTimeout(timer);
+  }, [petting]);
 
   useEffect(() => {
     if (wipeFrom === null) return undefined;
@@ -138,6 +157,24 @@ function MemorialView({ memorial }: { memorial: Memorial }) {
       ...cardBounds(cardSize(stonePhoto.width, stonePhoto.height)),
       children: (
         <StonePhotoButton caption={stonePhoto.caption} onOpen={() => setViewingStonePhoto(true)} />
+      ),
+    });
+  if (companion !== 'none')
+    overlays.push({
+      key: 'companion',
+      x: 0,
+      y: 0,
+      at: (view) => companionBox(view, companion),
+      children: (
+        <PetCompanion
+          companion={companion}
+          onPet={() => {
+            setPetting((count) => count + 1);
+            setPetCount((count) => count + 1);
+            const sound = companionSound(companion);
+            if (sound) playSound(sound);
+          }}
+        />
       ),
     });
   if (canPlaceFlower)
@@ -206,7 +243,7 @@ function MemorialView({ memorial }: { memorial: Memorial }) {
   }
 
   return (
-    <article className="flex flex-col">
+    <article className="flex flex-col" data-reveal="fade">
       {memorial.status === 'draft' && isOwner ? (
         <div
           role="status"
@@ -219,7 +256,23 @@ function MemorialView({ memorial }: { memorial: Memorial }) {
           </Button>
         </div>
       ) : null}
-      <figure className="garden-frame relative min-h-72 w-full overflow-hidden" data-garden="">
+      {memorial.status === 'removed' && isOwner ? (
+        <div
+          role="status"
+          data-removed-notice=""
+          className="border-border bg-muted mx-auto my-4 flex w-[min(100%-2rem,48rem)] flex-col gap-2 rounded-xl border p-5"
+        >
+          <p className="text-base">{t('memorial.page.removedNotice')}</p>
+          <Button asChild variant="secondary" size="small" className="self-start">
+            <Link to="/contact">{t('memorial.page.removedContact')}</Link>
+          </Button>
+        </div>
+      ) : null}
+      <figure
+        ref={gardenFrame}
+        className="garden-frame relative min-h-72 w-full overflow-hidden"
+        data-garden=""
+      >
         <GardenScene
           name={memorial.fullName}
           dates={format.lifespan(memorial.born, memorial.died)}
@@ -233,6 +286,11 @@ function MemorialView({ memorial }: { memorial: Memorial }) {
           justLitIncense={lightIncense.isPending || lightIncense.isSuccess}
           grime={wipeFrom ?? grime}
           wiping={wipeFrom !== null}
+          companion={companion}
+          stoneShape={memorial.stoneShape}
+          stoneCarving={memorial.stoneCarving}
+          petting={petting > 0}
+          petCount={petCount}
           stonePhoto={
             stonePhoto && stonePhotoUrl
               ? { href: stonePhotoUrl, width: stonePhoto.width, height: stonePhoto.height }
@@ -266,6 +324,7 @@ function MemorialView({ memorial }: { memorial: Memorial }) {
       </figure>
       <header
         data-memorial-heading=""
+        data-text-reveal=""
         className="mx-auto flex w-[min(100%-2rem,48rem)] flex-col items-center gap-2 py-8 text-center"
       >
         <h1 className="max-w-full [overflow-wrap:anywhere]">{memorial.fullName}</h1>
@@ -289,12 +348,15 @@ function MemorialView({ memorial }: { memorial: Memorial }) {
               />
             ) : null}
             {memorial.status === 'published' ? <FavoriteButton memorial={memorial} /> : null}
-            {isOwner ? (
+            {isOwner && memorial.status !== 'removed' ? (
               <Button asChild variant="ghost" size="small">
                 <Link to={`/m/${memorial.slug}/edit`}>{t('memorial.edit.link')}</Link>
               </Button>
             ) : null}
           </div>
+        ) : null}
+        {memorial.status === 'published' && !isOwner && session.status !== 'unavailable' ? (
+          <ReportGarden memorialId={memorial.id} />
         ) : null}
       </header>
     </article>
@@ -302,8 +364,9 @@ function MemorialView({ memorial }: { memorial: Memorial }) {
 }
 
 function GardenSkeleton({ label }: { label: string }) {
+  useGardenPage();
   return (
-    <div className="flex flex-col" data-garden-loading="">
+    <div ref={fadeOutOnUnmount} className="flex flex-col" data-garden-loading="">
       <div
         aria-hidden="true"
         className="garden-frame from-accent to-muted relative w-full overflow-hidden bg-gradient-to-b"

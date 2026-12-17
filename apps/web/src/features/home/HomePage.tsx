@@ -8,6 +8,7 @@ import { SearchForm } from '@/features/browse/SearchForm';
 import { GardenScene } from '@/features/garden/GardenScene';
 import type { Memorial } from '@/core/memorial';
 import { useFavorites, useGardensNeedingLove } from '@/features/browse/useBrowse';
+import { useScrollReveal } from '@/lib/useScrollReveal';
 
 const STEPS = ['create', 'visit', 'tend'] as const;
 const PROMISES = ['free', 'quiet', 'private'] as const;
@@ -17,11 +18,13 @@ const SECTION_HEADING = 'font-display text-3xl sm:text-4xl';
 export function HomePage() {
   const { t } = useTranslation();
   const [finding, setFinding] = useState(false);
+  const revealHow = useScrollReveal<HTMLElement>();
+  const revealPromise = useScrollReveal<HTMLElement>();
 
   return (
     <>
       <section className="hero" aria-labelledby="hero-heading">
-        <div className="hero-copy">
+        <div className="hero-copy" data-text-reveal="">
           <p className="eyebrow">{t('home.eyebrow')}</p>
           <h1 id="hero-heading">{t('home.heading')}</h1>
           <p className="hero-description">{t('home.description')}</p>
@@ -30,7 +33,7 @@ export function HomePage() {
               <Link to="/memorials/new">{t('home.createAction')}</Link>
             </Button>
             {finding ? (
-              <SearchForm autoFocus />
+              <SearchForm autoFocus suggest />
             ) : (
               <Button variant="secondary" onClick={() => setFinding(true)}>
                 {t('home.findAction')}
@@ -53,6 +56,8 @@ export function HomePage() {
       <Favorites />
       <NeedsLove />
       <section
+        ref={revealHow}
+        data-scroll-reveal=""
         aria-labelledby="how-heading"
         className="mx-auto flex w-[min(100%-2rem,1280px)] flex-col gap-5 py-10"
       >
@@ -61,10 +66,7 @@ export function HomePage() {
         </h2>
         <ol className="grid gap-4 sm:grid-cols-3">
           {STEPS.map((step, index) => (
-            <li
-              key={step}
-              className="border-border bg-card shadow-soft flex flex-col gap-2 rounded-xl border p-5"
-            >
+            <li key={step} className="paper-slip flex flex-col gap-2 p-5">
               <span className="text-primary font-display text-2xl" aria-hidden="true">
                 {index + 1}
               </span>
@@ -75,6 +77,8 @@ export function HomePage() {
         </ol>
       </section>
       <section
+        ref={revealPromise}
+        data-scroll-reveal=""
         aria-labelledby="promise-heading"
         className="mx-auto flex w-[min(100%-2rem,1280px)] flex-col gap-5 py-10"
       >
@@ -109,8 +113,11 @@ function MemorialRow({
   memorials: Memorial[];
   scroll?: boolean;
 }) {
+  const reveal = useScrollReveal<HTMLElement>();
   return (
     <section
+      ref={reveal}
+      data-scroll-reveal=""
       aria-labelledby={id}
       className="mx-auto flex w-[min(100%-2rem,1280px)] flex-col gap-5 py-10"
     >

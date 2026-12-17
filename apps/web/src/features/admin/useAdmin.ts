@@ -91,3 +91,59 @@ export function useResolveReports() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: queueKey }),
   });
 }
+
+const memorialKey = ['admin', 'memorial-reports'] as const;
+
+export function useMemorialReportQueue() {
+  const services = useServices();
+  const session = useSession();
+  return useQuery({
+    queryKey: memorialKey,
+    queryFn: () => {
+      if (!services) throw new Error('Unavailable');
+      return services.admin.memorialReportQueue();
+    },
+    enabled: Boolean(services) && session.status === 'signed-in',
+    retry: false,
+  });
+}
+
+export function useResolveMemorialReports() {
+  const services = useServices();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { id: string; decision: AdminDecision; reason: string }) => {
+      if (!services) throw new Error('Unavailable');
+      return services.admin.resolveMemorialReports(input.id, input.decision, input.reason);
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: memorialKey }),
+  });
+}
+
+const nameKey = ['admin', 'name-reports'] as const;
+
+export function useNameReportQueue() {
+  const services = useServices();
+  const session = useSession();
+  return useQuery({
+    queryKey: nameKey,
+    queryFn: () => {
+      if (!services) throw new Error('Unavailable');
+      return services.admin.nameReportQueue();
+    },
+    enabled: Boolean(services) && session.status === 'signed-in',
+    retry: false,
+  });
+}
+
+export function useResolveNameReports() {
+  const services = useServices();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { profileId: string; decision: AdminDecision; reason: string }) => {
+      if (!services) throw new Error('Unavailable');
+      return services.admin.resolveNameReports(input.profileId, input.decision, input.reason);
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: nameKey }),
+  });
+}

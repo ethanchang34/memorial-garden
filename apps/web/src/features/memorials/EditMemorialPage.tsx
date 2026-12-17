@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate, useParams } from 'react-router';
+import { Link, useBlocker, useNavigate, useParams } from 'react-router';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import {
@@ -13,11 +13,13 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
-import type { Memorial } from '@/core/memorial';
+import type { Companion, Memorial, StoneCarving, StoneShape } from '@/core/memorial';
 import { useSession } from '@/features/auth/session';
 import { SignInPrompt } from '@/features/auth/SignInPrompt';
 import { NotFoundPage } from '@/features/not-found/NotFoundPage';
 import { MemorialForm } from './MemorialForm';
+import { CompanionPicker } from './companion/CompanionPicker';
+import { StonePicker } from './stone/StonePicker';
 import { useDeleteDraft, useMemorial, useUpdateMemorial } from './useMemorials';
 
 export function EditMemorialPage() {
@@ -53,6 +55,28 @@ function EditForm({ memorial }: { memorial: Memorial }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const update = useUpdateMemorial(memorial.slug);
+  const [companion, setCompanion] = useState<Companion>(memorial.companion);
+  const [stoneShape, setStoneShape] = useState<StoneShape>(memorial.stoneShape);
+  const [stoneCarving, setStoneCarving] = useState<StoneCarving>(memorial.stoneCarving);
+  const [formDirty, setFormDirty] = useState(false);
+  const leaving = useRef(false);
+  const dirty =
+    formDirty ||
+    companion !== memorial.companion ||
+    stoneShape !== memorial.stoneShape ||
+    stoneCarving !== memorial.stoneCarving;
+  const blocker = useBlocker(
+    ({ currentLocation, nextLocation }) =>
+      dirty && !leaving.current && currentLocation.pathname !== nextLocation.pathname,
+  );
+  const onDirtyChange = useCallback((next: boolean) => setFormDirty(next), []);
+
+  useEffect(() => {
+    if (!dirty) return undefined;
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [dirty]);
 
   return (
     <section className="mx-auto flex w-[min(100%-2rem,40rem)] flex-col gap-6 py-10">
@@ -67,11 +91,21 @@ function EditForm({ memorial }: { memorial: Memorial }) {
         submitLabel={t('memorial.edit.save')}
         savingLabel={t('memorial.create.saving')}
         pending={update.isPending}
+        onDirtyChange={onDirtyChange}
         onSubmit={(input) =>
           update.mutate(
-            { id: memorial.id, input },
+            {
+              id: memorial.id,
+              input,
+              look: {
+                ...(companion === memorial.companion ? {} : { companion }),
+                ...(stoneShape === memorial.stoneShape ? {} : { stoneShape }),
+                ...(stoneCarving === memorial.stoneCarving ? {} : { stoneCarving }),
+              },
+            },
             {
               onSuccess: (saved) => {
+                leaving.current = true;
                 toast(t('memorial.edit.saved'));
                 void navigate(`/m/${saved.slug}`, { replace: true });
               },
@@ -81,10 +115,52 @@ function EditForm({ memorial }: { memorial: Memorial }) {
         }
         secondary={
           <Button asChild variant="ghost">
-            <Link to={`/m/${memorial.slug}`}>{t('common.cancel')}</Link>
+            <Link
+              to={`/m/${memorial.slug}`}
+              onClick={() => {
+                leaving.current = true;
+              }}
+            >
+              {t('common.cancel')}
+            </Link>
           </Button>
         }
-      />
+      >
+        <StonePicker
+          shape={stoneShape}
+          carving={stoneCarving}
+          onShapeChange={setStoneShape}
+          onCarvingChange={setStoneCarving}
+          disabled={update.isPending}
+        />
+        <CompanionPicker value={companion} onChange={setCompanion} disabled={update.isPending} />
+      </MemorialForm>
+      <Dialog
+        open={blocker.state === 'blocked'}
+        onOpenChange={(open) => {
+          if (!open && blocker.state === 'blocked') blocker.reset();
+        }}
+      >
+        <DialogContent data-unsaved-dialog="">
+          <DialogHeader>
+            <DialogTitle>{t('memorial.edit.unsavedTitle')}</DialogTitle>
+            <DialogDescription>{t('memorial.edit.unsavedBody')}</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button
+              variant="ghost"
+              onClick={() => {
+                if (blocker.state === 'blocked') blocker.proceed();
+              }}
+            >
+              {t('memorial.edit.unsavedLeave')}
+            </Button>
+            <DialogClose asChild>
+              <Button>{t('memorial.edit.unsavedStay')}</Button>
+            </DialogClose>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
       {memorial.status === 'draft' ? <DeleteDraft memorial={memorial} /> : null}
     </section>
   );
