@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { fadeOutOnUnmount } from '@/lib/fadeOutOnClose';
 import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { useSession } from '@/features/auth/session';
@@ -35,7 +36,7 @@ function GardenList() {
 
   if (memorials.isPending)
     return (
-      <div className="flex flex-col gap-3" data-loading="" data-late="">
+      <div ref={fadeOutOnUnmount} className="flex flex-col gap-3" data-loading="" data-late="">
         {[0, 1].map((index) => (
           <div
             key={index}

@@ -103,6 +103,11 @@ Phone (later):
 - [ ] Try the same on Place a flower and on a note you're reading.
 - [ ] The × button still closes each sheet.
 
+## Loading (WORK_LOG 95)
+
+- [ ] With a slow connection (DevTools, Network, "Slow 4G"), open a garden: the grey stone shape fades into the real garden instead of vanishing.
+- [ ] Open Your gardens on the same slow connection: the grey boxes fade into your cards. On a normal connection no boxes appear at all.
+
 ## Phone (later)
 
 - [ ] Open Notes, Photos and Voice memos. No freeze; leaves and fireflies keep moving behind the panel.

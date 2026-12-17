@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { fadeOutOnUnmount } from '@/lib/fadeOutOnClose';
 import { Link, useParams } from 'react-router';
 import { toast } from 'sonner';
 import { useDateFormat } from '@/app/useDateFormat';
@@ -365,7 +366,7 @@ function MemorialView({ memorial }: { memorial: Memorial }) {
 function GardenSkeleton({ label }: { label: string }) {
   useGardenPage();
   return (
-    <div className="flex flex-col" data-garden-loading="">
+    <div ref={fadeOutOnUnmount} className="flex flex-col" data-garden-loading="">
       <div
         aria-hidden="true"
         className="garden-frame from-accent to-muted relative w-full overflow-hidden bg-gradient-to-b"
