@@ -271,6 +271,69 @@ test.describe('signed in', () => {
     await expect(page.getByText('This garden is resting. Only you can see it.')).toHaveCount(0);
   });
 
+  test('the owner deletes a resting garden and can restore it for 30 days', async ({
+    page,
+    supabase,
+  }) => {
+    const garden = memorialRow({
+      slug: 'rosa-2024',
+      owner_id: TEST_USER_ID,
+      status: 'hidden',
+      full_name: 'Rosa Martínez',
+      died_date: '2024-01-01',
+    });
+    supabase.memorials.push(garden);
+    await page.goto('/m/rosa-2024/edit');
+    await page.getByRole('button', { name: 'Delete garden' }).click();
+    const confirm = page.getByRole('dialog', { name: 'Delete the garden for Rosa Martínez?' });
+    const remove = confirm.getByRole('button', { name: 'Delete garden' });
+    await expect(remove).toBeDisabled();
+    await confirm.getByLabel('Type Rosa Martínez to confirm').fill('Rosa');
+    await expect(remove).toBeDisabled();
+    await confirm.getByLabel('Type Rosa Martínez to confirm').fill('Rosa Martínez');
+    await remove.click();
+    await expect(page).toHaveURL('/memorials');
+    await expect(
+      page.getByText('Garden deleted. You can restore it from Your gardens for 30 days.'),
+    ).toBeVisible();
+    expect(garden.status).toBe('deleted');
+
+    const deleted = page.locator('[data-deleted-gardens]');
+    await expect(deleted.getByRole('heading', { name: 'Recently deleted' })).toBeVisible();
+    await expect(deleted.getByText('Rosa Martínez')).toBeVisible();
+    await expect(deleted.getByText(/^Erased on /)).toBeVisible();
+    await expect(page.getByText('You haven’t started a garden yet.')).toBeVisible();
+    await expectResponsiveLayout(page);
+
+    await deleted.getByRole('button', { name: 'Restore' }).click();
+    await expect(
+      page.getByText('Restored. The garden is resting; share it again when you’re ready.'),
+    ).toBeVisible();
+    expect(garden.status).toBe('hidden');
+    await expect(page.locator('[data-deleted-gardens]')).toHaveCount(0);
+    await expect(page.locator('[data-card-badge]')).toHaveText('Resting');
+  });
+
+  test('a deleted garden shows its erase date and a restore button to the owner', async ({
+    page,
+    supabase,
+  }) => {
+    const garden = memorialRow({
+      slug: 'rosa-2024',
+      owner_id: TEST_USER_ID,
+      status: 'deleted',
+      full_name: 'Rosa',
+      died_date: '2024-01-01',
+    });
+    garden.deleted_at = new Date().toISOString();
+    supabase.memorials.push(garden);
+    await page.goto('/m/rosa-2024');
+    await expect(page.getByText(/^This garden is deleted\. It will be erased on /)).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Edit memorial' })).toHaveCount(0);
+    await page.getByRole('button', { name: 'Restore' }).click();
+    await expect(page.getByText('This garden is resting. Only you can see it.')).toBeVisible();
+  });
+
   test('your gardens marks a resting garden', async ({ page, supabase }) => {
     supabase.memorials.push(
       memorialRow({

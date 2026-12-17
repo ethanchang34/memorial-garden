@@ -80,6 +80,14 @@
       "rested": "Your garden is resting.",
       "restingHeading": "This garden is resting",
       "restingBody": "Only you can see it. Share it again whenever you’re ready; it’s already paid for.",
+      "deleteGardenHeading": "Delete this garden",
+      "deleteGardenBody": "It disappears for everyone straight away. For {{days}} days you can restore it from Your gardens. After that, the garden and everything left in it are erased for good.",
+      "deleteGarden": "Delete garden",
+      "deleteGardenConfirmTitle": "Delete the garden for {{name}}?",
+      "deleteGardenConfirmLabel": "Type {{name}} to confirm",
+      "deleteGardenKeep": "Keep the garden",
+      "gardenDeleted": "Garden deleted. You can restore it from Your gardens for {{days}} days.",
+      "deleteGardenFailed": "We couldn’t delete the garden. Please try again.",
       "deleteHeading": "Delete this draft",
       "deleteBody": "The draft hasn’t been shared, so no one else has visited it. Deleting it can’t be undone.",
       "delete": "Delete draft",
@@ -136,6 +144,10 @@
       "publishFailed": "We couldn’t share the garden. Please try again.",
       "paymentPending": "Thank you. Sharing your garden…",
       "restingNotice": "This garden is resting. Only you can see it.",
+      "deletedNotice": "This garden is deleted. It will be erased on {{date}}.",
+      "restore": "Restore",
+      "restored": "Restored. The garden is resting; share it again when you’re ready.",
+      "restoreFailed": "We couldn’t restore the garden. Please try again.",
       "shareAgain": "Share again",
       "sharedAgain": "Your garden is shared again.",
       "restingFailed": "We couldn’t change that. Please try again.",
@@ -162,13 +174,16 @@
       "heading": "Your gardens",
       "signInPrompt": "Sign in to see the gardens you’ve made.",
       "empty": "You haven’t started a garden yet.",
-      "loadFailed": "We couldn’t load your gardens. Please refresh the page."
+      "loadFailed": "We couldn’t load your gardens. Please refresh the page.",
+      "recentlyDeleted": "Recently deleted",
+      "erasedOn": "Erased on {{date}}"
     },
     "status": {
       "draft": "Draft",
       "published": "Shared",
       "hidden": "Resting",
-      "removed": "Removed"
+      "removed": "Removed",
+      "deleted": "Deleted"
     },
     "candles": {
       "light": "Light a candle",

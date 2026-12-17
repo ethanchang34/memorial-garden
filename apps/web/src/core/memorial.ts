@@ -1,6 +1,12 @@
 import type { MemorialDate, MemorialInput } from '@memorial-garden/shared';
 
-export type MemorialStatus = 'draft' | 'published' | 'hidden' | 'removed';
+export type MemorialStatus = 'draft' | 'published' | 'hidden' | 'removed' | 'deleted';
+
+export const RESTORE_DAYS = 30;
+
+export function eraseDate(deletedAt: string): string {
+  return new Date(new Date(deletedAt).getTime() + RESTORE_DAYS * 24 * 60 * 60 * 1000).toISOString();
+}
 
 export const COMPANION_ANIMALS = {
   cat: ['cat_calico', 'cat_tabby', 'cat_ginger', 'cat_black', 'cat_tuxedo', 'cat_grey'],
@@ -101,10 +107,11 @@ export type Memorial = {
   companion: Companion;
   stoneShape: StoneShape;
   stoneCarving: StoneCarving;
+  deletedAt: string | null;
 };
 
 export type MemorialErrorCode =
-  'draft_limit' | 'sharing_closed' | 'not_a_draft' | 'needs_account' | 'unknown';
+  'draft_limit' | 'sharing_closed' | 'not_a_draft' | 'needs_account' | 'name_mismatch' | 'unknown';
 
 export class MemorialError extends Error {
   constructor(readonly code: MemorialErrorCode) {
@@ -122,6 +129,8 @@ export interface MemorialRepository {
   startShareCheckout(id: string): Promise<string>;
   setResting(id: string, resting: boolean): Promise<void>;
   isResting(slug: string): Promise<boolean>;
+  deleteResting(id: string, confirmName: string): Promise<void>;
+  restoreDeleted(id: string): Promise<void>;
   deleteDraft(id: string): Promise<void>;
   search(query: string): Promise<Memorial[]>;
   listNeedingLove(limit: number): Promise<Memorial[]>;

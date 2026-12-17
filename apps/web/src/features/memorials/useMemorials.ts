@@ -94,6 +94,34 @@ export function useSetResting(slug: string) {
   });
 }
 
+function useMemorialChange<T>(slug: string, run: (input: T) => Promise<void> | undefined) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: T) => {
+      const pending = run(input);
+      if (!pending) throw new Error('Unavailable');
+      return pending;
+    },
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: memorialKey(slug) }),
+        queryClient.invalidateQueries({ queryKey: ['memorials', 'mine'] }),
+      ]),
+  });
+}
+
+export function useDeleteResting(slug: string) {
+  const services = useServices();
+  return useMemorialChange(slug, ({ id, confirmName }: { id: string; confirmName: string }) =>
+    services?.memorials.deleteResting(id, confirmName),
+  );
+}
+
+export function useRestoreDeleted(slug: string) {
+  const services = useServices();
+  return useMemorialChange(slug, (id: string) => services?.memorials.restoreDeleted(id));
+}
+
 export function useMemorialResting(slug: string, enabled: boolean) {
   const services = useServices();
   return useQuery({

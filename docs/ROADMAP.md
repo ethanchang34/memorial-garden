@@ -101,6 +101,8 @@ Model: [MONETIZATION.md](MONETIZATION.md) (no coins).
 - [ ] Live payments: live restricted key, live price in `SHARE_PRICES`, live webhook, statement descriptor (after the name, domain and lawyer review)
 - [ ] Refunds from the admin page (needs the Refunds permission on the key)
 - [x] Unshare and reshare (owner idea 2026-12-17, built the same day): the owner takes a shared garden offline from the Edit page and shares it again for free from the garden or the Edit page
+- [x] Delete a resting garden, restorable by the owner for 30 days from Your gardens, then erased by a daily job (2026-12-17)
+- [ ] Back up photos and voice memos (only the database is backed up today); options and costs in OPERATIONS.md → Backups → Photos and voice memos
 - [ ] Hardship codes (hashed, admin-issued, single use)
 - [x] Price shown before building ("Building is free; sharing is a one-time $20")
 - [ ] Premium stone styles and scenes, included in the fee; live preview
