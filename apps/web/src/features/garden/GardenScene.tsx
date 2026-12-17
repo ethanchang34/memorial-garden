@@ -14,6 +14,7 @@ import { companionSpot } from './companion';
 import { StonePhotoCard, type StonePhotoImage } from './StonePhotoCard';
 import { buildHedgeRow, type HedgeLobe } from './hedges';
 import { Ambient } from './Ambient';
+import { CandleFlames } from './CandleFlames';
 import { seededRandom, smoothPath, type Point } from './geometry';
 import { ORCHARD, type GardenPalette } from './palette';
 import { fitView, GROUND_Y, SCENE_SPAN, viewBox, type View } from './view';
@@ -361,6 +362,7 @@ export function GardenScene({
           />
         ) : null}
       </svg>
+      <CandleFlames view={view} lit={candlesLit} justLit={justLit} p={p} id={id} />
       <svg
         viewBox={viewBox(view)}
         preserveAspectRatio="xMidYMax slice"
