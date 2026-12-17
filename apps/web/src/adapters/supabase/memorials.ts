@@ -13,7 +13,7 @@ import {
 import type { AppSupabaseClient } from './client';
 
 const COLUMNS =
-  'id, slug, owner_id, full_name, born_date, born_precision, died_date, died_precision, epitaph, life_story, status, stone_photo_id, companion, stone_shape, stone_carving';
+  'id, slug, owner_id, full_name, born_date, born_precision, died_date, died_precision, epitaph, life_story, status, stone_photo_id, companion, stone_shape, stone_carving, deleted_at';
 
 type MemorialRow = {
   id: string;
@@ -31,6 +31,7 @@ type MemorialRow = {
   companion: Companion;
   stone_shape: string;
   stone_carving: string;
+  deleted_at: string | null;
 };
 
 function toMemorial(row: MemorialRow): Memorial {
@@ -51,6 +52,7 @@ function toMemorial(row: MemorialRow): Memorial {
     companion: knownCompanion(row.companion),
     stoneShape: knownStoneShape(row.stone_shape),
     stoneCarving: knownStoneCarving(row.stone_carving),
+    deletedAt: row.deleted_at ?? null,
   };
 }
 
@@ -69,6 +71,7 @@ function toError(error: { hint?: string | null }): MemorialError {
   if (error.hint === 'draft_limit') return new MemorialError('draft_limit');
   if (error.hint === 'sharing_closed') return new MemorialError('sharing_closed');
   if (error.hint === 'not_a_draft') return new MemorialError('not_a_draft');
+  if (error.hint === 'name_mismatch') return new MemorialError('name_mismatch');
   return new MemorialError('unknown');
 }
 
@@ -172,6 +175,19 @@ export function createSupabaseMemorials(
       const { data, error } = await client.rpc('memorial_is_resting', { slug });
       if (error) throw toError(error);
       return data === true;
+    },
+
+    async deleteResting(id, confirmName) {
+      const { error } = await client.rpc('delete_resting_garden', {
+        memorial_id: id,
+        confirm_name: confirmName,
+      });
+      if (error) throw toError(error);
+    },
+
+    async restoreDeleted(id) {
+      const { error } = await client.rpc('restore_deleted_garden', { memorial_id: id });
+      if (error) throw toError(error);
     },
 
     async deleteDraft(id) {

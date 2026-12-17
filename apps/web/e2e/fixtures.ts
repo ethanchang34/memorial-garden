@@ -38,7 +38,8 @@ export type MemorialRow = {
   died_precision: string;
   epitaph: string | null;
   life_story: string | null;
-  status: 'draft' | 'published' | 'hidden' | 'removed';
+  status: 'draft' | 'published' | 'hidden' | 'removed' | 'deleted';
+  deleted_at?: string | null;
   stone_photo_id: string | null;
   companion:
     | 'cat_calico'
@@ -654,6 +655,51 @@ async function installSupabaseMock(page: Page): Promise<SupabaseMock> {
           400,
         );
       return json(row.status);
+    }
+    if (url.pathname === '/rest/v1/rpc/delete_resting_garden' && method === 'POST') {
+      const args = body as { memorial_id: string; confirm_name: string };
+      const row = mock.memorials.find((item) => item.id === args.memorial_id);
+      if (!row || !mock.signedIn || row.owner_id !== TEST_USER_ID)
+        return json(
+          { code: 'P0002', message: 'Memorial not found', hint: null, details: null },
+          404,
+        );
+      if (row.status !== 'hidden')
+        return json(
+          {
+            code: '22023',
+            message: 'Only resting gardens can be deleted',
+            hint: 'not_resting',
+            details: null,
+          },
+          400,
+        );
+      if (args.confirm_name.trim() !== row.full_name)
+        return json(
+          {
+            code: '22023',
+            message: 'The name does not match',
+            hint: 'name_mismatch',
+            details: null,
+          },
+          400,
+        );
+      row.status = 'deleted';
+      row.deleted_at = new Date().toISOString();
+      return json(new Date(Date.now() + 30 * 86_400_000).toISOString());
+    }
+    if (url.pathname === '/rest/v1/rpc/restore_deleted_garden' && method === 'POST') {
+      const row = mock.memorials.find(
+        (item) => item.id === (body as { memorial_id: string }).memorial_id,
+      );
+      if (!row || !mock.signedIn || row.owner_id !== TEST_USER_ID || row.status !== 'deleted')
+        return json(
+          { code: 'P0002', message: 'Memorial not found', hint: null, details: null },
+          404,
+        );
+      row.status = 'hidden';
+      row.deleted_at = null;
+      return json('hidden');
     }
     if (url.pathname === '/rest/v1/rpc/memorial_is_resting' && method === 'POST') {
       const slug = (body as { slug: string }).slug;

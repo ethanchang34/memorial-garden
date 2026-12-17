@@ -20,7 +20,16 @@ import { NotFoundPage } from '@/features/not-found/NotFoundPage';
 import { MemorialForm } from './MemorialForm';
 import { CompanionPicker } from './companion/CompanionPicker';
 import { StonePicker } from './stone/StonePicker';
-import { useDeleteDraft, useMemorial, useSetResting, useUpdateMemorial } from './useMemorials';
+import {
+  useDeleteDraft,
+  useDeleteResting,
+  useMemorial,
+  useSetResting,
+  useUpdateMemorial,
+} from './useMemorials';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { RESTORE_DAYS } from '@/core/memorial';
 
 export function EditMemorialPage() {
   const { slug = '' } = useParams();
@@ -47,7 +56,12 @@ export function EditMemorialPage() {
         {t('memorial.page.loadFailed')}
       </p>
     );
-  if (!memorial.data || memorial.data.ownerId !== session.user.id) return <NotFoundPage />;
+  if (
+    !memorial.data ||
+    memorial.data.ownerId !== session.user.id ||
+    memorial.data.status === 'deleted'
+  )
+    return <NotFoundPage />;
   return <EditForm memorial={memorial.data} />;
 }
 
@@ -165,6 +179,7 @@ function EditForm({ memorial }: { memorial: Memorial }) {
       {memorial.status === 'published' || memorial.status === 'hidden' ? (
         <RestGarden memorial={memorial} />
       ) : null}
+      {memorial.status === 'hidden' ? <DeleteGarden memorial={memorial} /> : null}
     </section>
   );
 }
@@ -227,6 +242,92 @@ function RestGarden({ memorial }: { memorial: Memorial }) {
           </DialogContent>
         </Dialog>
       )}
+    </section>
+  );
+}
+
+function DeleteGarden({ memorial }: { memorial: Memorial }) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const remove = useDeleteResting(memorial.slug);
+  const [open, setOpen] = useState(false);
+  const [typed, setTyped] = useState('');
+  const matches = typed.trim() === memorial.fullName;
+
+  return (
+    <section
+      aria-labelledby="delete-garden-heading"
+      className="border-border mt-4 flex flex-col items-start gap-3 border-t pt-6"
+      data-delete-garden=""
+    >
+      <h2 id="delete-garden-heading" className="text-xl">
+        {t('memorial.edit.deleteGardenHeading')}
+      </h2>
+      <p className="text-muted-foreground leading-relaxed">
+        {t('memorial.edit.deleteGardenBody', { days: RESTORE_DAYS })}
+      </p>
+      <Dialog
+        open={open}
+        onOpenChange={(next) => {
+          setOpen(next);
+          if (!next) setTyped('');
+        }}
+      >
+        <DialogTrigger asChild>
+          <Button variant="outline">{t('memorial.edit.deleteGarden')}</Button>
+        </DialogTrigger>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>
+              {t('memorial.edit.deleteGardenConfirmTitle', { name: memorial.fullName })}
+            </DialogTitle>
+            <DialogDescription>
+              {t('memorial.edit.deleteGardenBody', { days: RESTORE_DAYS })}
+            </DialogDescription>
+          </DialogHeader>
+          <form
+            className="flex flex-col gap-4"
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (!matches) return;
+              remove.mutate(
+                { id: memorial.id, confirmName: typed.trim() },
+                {
+                  onSuccess: () => {
+                    setOpen(false);
+                    toast(t('memorial.edit.gardenDeleted', { days: RESTORE_DAYS }));
+                    void navigate('/memorials', { replace: true });
+                  },
+                  onError: () => toast.error(t('memorial.edit.deleteGardenFailed')),
+                },
+              );
+            }}
+          >
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="delete-garden-name">
+                {t('memorial.edit.deleteGardenConfirmLabel', { name: memorial.fullName })}
+              </Label>
+              <Input
+                id="delete-garden-name"
+                autoComplete="off"
+                spellCheck={false}
+                value={typed}
+                onChange={(event) => setTyped(event.target.value)}
+              />
+            </div>
+            <DialogFooter>
+              <DialogClose asChild>
+                <Button type="button" variant="ghost">
+                  {t('memorial.edit.deleteGardenKeep')}
+                </Button>
+              </DialogClose>
+              <Button type="submit" variant="destructive" disabled={!matches || remove.isPending}>
+                {t('memorial.edit.deleteGarden')}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </section>
   );
 }

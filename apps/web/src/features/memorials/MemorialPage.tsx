@@ -11,7 +11,7 @@ import type { HoldState } from '@/components/ui/hold-button';
 import { NO_CANDLES } from '@/core/candles';
 import { NO_FLOWERS } from '@/core/flowers';
 import { NO_INCENSE } from '@/core/incense';
-import { MemorialError, type Memorial } from '@/core/memorial';
+import { eraseDate, MemorialError, type Memorial } from '@/core/memorial';
 import { visibleCount } from '@/core/notes';
 import { companionSound } from '@/core/sound';
 import { UNKNOWN_STONE } from '@/core/stone';
@@ -48,6 +48,7 @@ import { RestingPage } from './RestingPage';
 import {
   useMemorial,
   useMemorialResting,
+  useRestoreDeleted,
   useRefreshMemorial,
   useSetResting,
   useShareMemorial,
@@ -87,6 +88,7 @@ function MemorialView({ memorial }: { memorial: Memorial }) {
   const session = useSession();
   const publish = useShareMemorial(memorial.slug);
   const resting = useSetResting(memorial.slug);
+  const restoreGarden = useRestoreDeleted(memorial.slug);
   const refreshMemorial = useRefreshMemorial(memorial.slug);
   const [searchParams, setSearchParams] = useSearchParams();
   const [leavingForCheckout, setLeavingForCheckout] = useState(false);
@@ -330,6 +332,30 @@ function MemorialView({ memorial }: { memorial: Memorial }) {
           )}
         </div>
       ) : null}
+      {memorial.status === 'deleted' && isOwner ? (
+        <div
+          role="status"
+          data-deleted-notice=""
+          className="border-border bg-muted mx-auto my-4 flex w-[min(100%-2rem,48rem)] flex-col gap-3 rounded-xl border p-5 sm:flex-row sm:items-center sm:justify-between"
+        >
+          <p className="text-base">
+            {t('memorial.page.deletedNotice', {
+              date: memorial.deletedAt ? format.timestamp(eraseDate(memorial.deletedAt)) : '',
+            })}
+          </p>
+          <Button
+            disabled={restoreGarden.isPending}
+            onClick={() =>
+              restoreGarden.mutate(memorial.id, {
+                onSuccess: () => toast(t('memorial.page.restored')),
+                onError: () => toast.error(t('memorial.page.restoreFailed')),
+              })
+            }
+          >
+            {t('memorial.page.restore')}
+          </Button>
+        </div>
+      ) : null}
       {memorial.status === 'hidden' && isOwner ? (
         <div
           role="status"
@@ -445,7 +471,7 @@ function MemorialView({ memorial }: { memorial: Memorial }) {
               />
             ) : null}
             {memorial.status === 'published' ? <FavoriteButton memorial={memorial} /> : null}
-            {isOwner && memorial.status !== 'removed' ? (
+            {isOwner && memorial.status !== 'removed' && memorial.status !== 'deleted' ? (
               <Button asChild variant="ghost" size="small">
                 <Link to={`/m/${memorial.slug}/edit`}>{t('memorial.edit.link')}</Link>
               </Button>

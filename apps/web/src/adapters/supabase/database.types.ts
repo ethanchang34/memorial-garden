@@ -42,7 +42,7 @@ export type Database = {
           life_story: string | null;
           kind: 'person' | 'pet';
           visibility: 'public';
-          status: 'draft' | 'published' | 'hidden' | 'removed';
+          status: 'draft' | 'published' | 'hidden' | 'removed' | 'deleted';
           created_at: string;
           updated_at: string;
           published_at: string | null;
@@ -79,6 +79,7 @@ export type Database = {
             | 'none';
           stone_shape: string;
           stone_carving: string;
+          deleted_at: string | null;
         };
         Insert: {
           owner_id: string;
@@ -207,6 +208,14 @@ export type Database = {
       };
       set_memorial_resting: {
         Args: { memorial_id: string; resting: boolean };
+        Returns: string;
+      };
+      delete_resting_garden: {
+        Args: { memorial_id: string; confirm_name: string };
+        Returns: string;
+      };
+      restore_deleted_garden: {
+        Args: { memorial_id: string };
         Returns: string;
       };
       memorial_is_resting: {
