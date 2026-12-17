@@ -23,7 +23,7 @@ Libraries (Radix, Motion, Rive, Sonner and so on) and the rules for adding one a
 
 ## How choices get made
 
-New art, sounds and effects are shown on a review page first, and the owner picks. Review pages are on draft PR #128 (never merged) and stay online at https://review-companions.memorial-garden-2ub.pages.dev/companion-review/:
+New art, sounds and effects are shown on a review page first, and the owner picks. Review pages live on the `review/companions` branch, which is never merged (its PR, #128, was closed on 2026-12-17 once every option was decided). New review pages go on the same branch. They stay online at https://review-companions.memorial-garden-2ub.pages.dev/companion-review/:
 
 | Page         | Topic                                                                                                   |
 | ------------ | ------------------------------------------------------------------------------------------------------- |
