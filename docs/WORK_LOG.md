@@ -184,6 +184,7 @@ Build free, pay once to share ($20 to start, test $29); visitors never pay; no c
 98. [x] Closed the review-pages PR #128 (2026-12-17). Every option on it had been decided, and its checks kept failing as main moved on. The `review/companions` branch stays, so the review pages are still online at the same address; new review pages go there. Dependabot's 23 minor and patch updates (#174) were merged after the full suite passed.
 99. [x] Share checkout in Stripe test mode (owner set up the Stripe sandbox, 2026-12-17). Pressing Share on a draft now goes to Stripe's hosted checkout for the $20 share; after paying, the garden shows "Thank you. Sharing your garden…" until the payment arrives, then opens the share window. The payment is recorded only by a signed Stripe webhook (`functions/api/stripe/webhook.ts`), once per event, in two new tables: `memorial_purchases` and an append-only `payments` ledger. A refund leaves the garden shared; a chargeback returns it to a draft. In test mode only admins can check out (previews and the live site share one database, and test cards cost nothing); everyone else still sees "Sharing opens soon", and admins without Stripe set up still share directly. Live mode stays closed until a live price is added. New: `begin_share_checkout()`, `record_share_payment()`, `record_share_refund()`, `record_share_dispute()` (the last three only for the server), the Stripe SDK in Pages Functions, and SETUP's Stripe section rewritten for the new model. Tests: 34 pgTAP checks (grants, idempotency, partial refunds, chargebacks, append-only), unit tests for the checkout and webhook logic with real signature checks, and e2e for checkout, the paid return and a non-Stripe link being refused.
 100. [x] Share stays usable after backing out of Stripe (owner, 2026-12-17): leaving Stripe's checkout with the browser's back arrow brought back the garden page from the browser's memory with Share still greyed out until a refresh. The page now re-enables Share when the browser restores it (`pageshow` with `persisted`). Stripe's own "Back to Memorial Garden" link already worked because it loads the page fresh. Test: after a checkout starts, a restored page has Share enabled again.
+101. [x] A chargeback reported before its payment now unshares the garden (owner test with the 0259 card, 2026-12-17). Stripe sent `charge.dispute.created` before `checkout.session.completed`, so the chargeback found no purchase and was dropped, and the payment then shared the garden. Chargebacks are now kept in the ledger by payment intent even without a purchase, and a payment whose payment intent already has a chargeback records the purchase as disputed and leaves the garden a draft. Both use a lock on the payment intent so they can't miss each other. Test: a chargeback before its payment keeps the garden a draft; other payments still share.
 
 ### Before building further: core-loop test
 
@@ -363,6 +364,20 @@ Test on https://memorial-garden-2ub.pages.dev whenever it suits you; building ca
 - [x] Notes: signed out you're asked to sign in; signed in you can write (with a blank line), edit ("edited") and delete. On your own memorial, a hidden note disappears for others.
 - [x] Reporting: from a second account, report one of your notes; it shows in the `reports` table.
 - [x] Linking: light a candle signed out, then sign in with a new Google account; you keep the candle and get the Google name. Your usual Google account just signs you in.
+
+#### Payments (Stripe sandbox, as an admin; added 2026-12-17)
+
+Use test drafts with obviously fake names; successful payments make them public. Keep Stripe → Developers → Webhooks → your destination open to check each event shows 200.
+
+- [x] Cancel with the browser back arrow: Share works again (fixed in WORK_LOG 100).
+- [x] Declined `4000 0000 0000 0002`, insufficient funds `4000 0000 0000 9995`, bank check failed `4000 0027 6000 3184` → Fail: the garden stays a draft.
+- [x] Bank check passed `4000 0027 6000 3184` → Complete: "Thank you. Sharing your garden…", then the share window; resending the event changes nothing.
+- [x] Partial refund ($5) and the rest ($15): `charge.refunded` 200 each time, the garden stays shared.
+- [ ] Chargeback `4000 0000 0000 0259` on a fresh draft: it may be shared for a moment, then is a draft again after a refresh (fixed in WORK_LOG 101). For the garden tested before the fix, press Resend on its `charge.dispute.created` event.
+- [ ] Plain success `4242 4242 4242 4242`.
+- [ ] A non-admin account: Share shows "Sharing opens soon" and no Stripe page opens.
+- [ ] On the iPhone: a plain success fits the screen and comes back to the share window.
+- [ ] Clean up the test gardens (ask the agent for the SQL that turns shared test gardens back into drafts).
 
 ### Reminders
 
