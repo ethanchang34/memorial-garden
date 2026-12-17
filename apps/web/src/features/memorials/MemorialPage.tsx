@@ -76,6 +76,13 @@ function MemorialView({ memorial }: { memorial: Memorial }) {
   const refreshMemorial = useRefreshMemorial(memorial.slug);
   const [searchParams, setSearchParams] = useSearchParams();
   const [leavingForCheckout, setLeavingForCheckout] = useState(false);
+  useEffect(() => {
+    const restored = (event: PageTransitionEvent) => {
+      if (event.persisted) setLeavingForCheckout(false);
+    };
+    window.addEventListener('pageshow', restored);
+    return () => window.removeEventListener('pageshow', restored);
+  }, []);
   useGardenSound(companionSound(memorial.companion));
   const isOwner = session.status === 'signed-in' && session.user.id === memorial.ownerId;
   const candles = useCandles(memorial.id);
