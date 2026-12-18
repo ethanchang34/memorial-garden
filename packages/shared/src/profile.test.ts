@@ -43,6 +43,8 @@ describe('displayNameProblem', () => {
     ['Admin', 'reserved'],
     ['The Moderator', 'reserved'],
     ['Memorial Garden Help', 'reserved'],
+    ['Emberly Grove', 'reserved'],
+    ['emberly groves fan', 'reserved'],
     ['www.spam', 'link'],
     ['Buy cheap.com', 'link'],
   ])('rejects %j as %s', (name, problem) => {

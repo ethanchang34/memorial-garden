@@ -1,6 +1,6 @@
 # Name & domain
 
-"Memorial Garden" is a **working name**. The public name and domain must be decided together, and **before launch**: after search engines index the site, changing the domain means redirecting every memorial page and losing some search ranking (DESIGN §6.14: URLs never change once published).
+**Decided 2026-12-18: Emberly Grove, emberlygrove.com** (see Decision). "Memorial Garden" was the working name. The public name and domain must be decided together, and **before launch**: after search engines index the site, changing the domain means redirecting every memorial page and losing some search ranking (DESIGN §6.14: URLs never change once published).
 
 ## Deadline
 
@@ -31,15 +31,18 @@ Not legal advice. Do these before buying the domain, and consider a short lawyer
 
 ## Candidates
 
-| Name | Domain | USPTO | Other checks | Notes |
-| ---- | ------ | ----- | ------------ | ----- |
-|      |        |       |              |       |
+| Name                                                         | Domain                                         | USPTO                                                                                                                                                                               | Other checks                                                                                   | Notes                                                      |
+| ------------------------------------------------------------ | ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| **Emberly Grove**                                            | emberlygrove.com (also emberlygroves.com free) | "emberly": 10 marks, none in 9/38/41/42/45 (dolls, wine, clothing, sewing, jewelry, apartments). "ember*" in 9/42/45: many EMBER marks, the class 45 ones unrelated (owner checked) | Unregistered "Emberly" apps exist (menopause tracker, note taking); emberly.com is an art site | Chosen                                                     |
+| Remembergrove                                                | remembergrove.com                              | No results                                                                                                                                                                          | Nothing on the web                                                                             | Clean but descriptive, hard to register; long for a handle |
+| Memorial Garden                                              | taken (.com/.net/.org/.app since 1997+)        | n/a                                                                                                                                                                                 | memorialgarden.life is an online memorial service                                              | Dropped                                                    |
+| Robins Near, Fondly, Tenderlit, Candleglade, Gloaming Garden | free .com (2026-12-17)                         | not searched                                                                                                                                                                        |                                                                                                | Runners-up                                                 |
 
 ## Decision
 
-- Name: _TBD_
-- Domain: _TBD_
-- Decided on: _TBD_ (then update DESIGN §2 "Name")
+- Name: **Emberly Grove**
+- Domain: **emberlygrove.com**
+- Decided on: 2026-12-18 (DESIGN §2 "Name" updated). Not filing a trademark for now (owner: $350+ per class is too much at this stage); revisit with traction or at the lawyer review.
 
 ## Rename checklist (once decided)
 

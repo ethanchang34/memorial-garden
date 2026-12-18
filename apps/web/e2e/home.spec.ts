@@ -6,7 +6,7 @@ test.describe('home page', () => {
   test('shows the welcome heading and actions', async ({ page }) => {
     await page.goto('/');
 
-    await expect(page).toHaveTitle('Memorial Garden');
+    await expect(page).toHaveTitle('Emberly Grove');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Create a memorial' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Find someone' })).toBeVisible();

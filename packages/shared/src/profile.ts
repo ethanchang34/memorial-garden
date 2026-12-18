@@ -11,7 +11,7 @@ const DENIED_CHARACTERS =
   /[\u0001-\u001F\u007F-\u009F!"#$%&()*+/:;<=>?@[\\\]^_`{|}~\u00A0-\u00BF\u00D7\u00F7\u061C\u180E\u2000-\u2018\u201A-\u2BFF\u3000-\u303F\uE000-\uF8FF\uFE00-\uFE0F\uFE30-\uFE4F\uFEFF\uFFF0-\uFFFF\u{1F000}-\u{1FAFF}\u{E0000}-\u{E007F}]/u;
 const HAS_LETTER = /[^0-9 .,'’-]/u;
 const RESERVED =
-  /\b(admin|administrator|moderator|mod|staff|support|official)\b|memorial\s*garden/i;
+  /\b(admin|administrator|moderator|mod|staff|support|official)\b|memorial\s*garden|emberly\s*groves?/i;
 const LINK = /(^|[ .])www\.|\.(com|net|org|info|io|co|app|xyz|biz|me|ru)( |$)/i;
 
 export function normalizeDisplayName(value: string): string {
