@@ -67,7 +67,7 @@ test.describe('garden page header', () => {
     await expect(page.locator('[data-garden]')).toBeVisible();
     const brand = (await page
       .getByRole('banner')
-      .getByRole('link', { name: 'Memorial Garden' })
+      .getByRole('link', { name: 'Emberly Grove' })
       .boundingBox())!;
     const signIn = (await page
       .getByRole('banner')
@@ -80,7 +80,7 @@ test.describe('garden page header', () => {
     await page.goto('/');
     const homeBrand = (await page
       .getByRole('banner')
-      .getByRole('link', { name: 'Memorial Garden' })
+      .getByRole('link', { name: 'Emberly Grove' })
       .boundingBox())!;
     expect(homeBrand.x).toBeGreaterThan(300);
   });

@@ -1,6 +1,6 @@
 import { formatLifespan, type MemorialDate } from './dates';
 
-export const SITE_NAME = 'Memorial Garden';
+export const SITE_NAME = 'Emberly Grove';
 export const PREVIEW_IMAGE_PATH = '/og-garden.jpg';
 export const PREVIEW_IMAGE_ALT =
   'A gravestone in a garden at golden hour, with flowers in clay vases and lit candles beside it';

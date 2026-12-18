@@ -1,4 +1,4 @@
-# Memorial Garden
+# Emberly Grove
 
 An online cemetery where visitors leave notes and voice memos, place flowers and candles, and tend the gravestone of someone they've lost. Building and visiting are free; sharing a memorial is a one-time fee.
 

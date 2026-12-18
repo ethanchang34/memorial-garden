@@ -2,7 +2,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(39);
+select plan(40);
 
 select is(private.display_name_problem('Alex C.'), null, 'first name and initial');
 select is(private.display_name_problem('Zoë S.'), null, 'accented letters');
@@ -35,6 +35,7 @@ select is(private.display_name_problem('...'), 'no_letter', 'punctuation only');
 select is(private.display_name_problem('Admin'), 'reserved', 'admin');
 select is(private.display_name_problem('The Moderator'), 'reserved', 'moderator');
 select is(private.display_name_problem('Memorial Garden Help'), 'reserved', 'site name');
+select is(private.display_name_problem('Emberly Grove'), 'reserved', 'new site name');
 select is(private.display_name_problem('www.spam'), 'link', 'www');
 select is(private.display_name_problem('Buy cheap.com'), 'link', 'domain');
 

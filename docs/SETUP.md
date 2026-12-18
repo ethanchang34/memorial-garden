@@ -54,7 +54,7 @@ Create each account when its milestone starts; there's no need to sign up for ev
 Sign in with the project Gmail. The OAuth screens are under **Google Auth Platform**.
 
 - [x] Create the project `memorial-garden` (no billing needed).
-- [x] **Get started** (consent screen): app name "Memorial Garden", audience **External**, project email as support and contact address.
+- [x] **Get started** (consent screen): app name "Memorial Garden" (rename to "Emberly Grove" with the domain), audience **External**, project email as support and contact address.
 - [x] **Data Access**: only the non-sensitive `openid`, `userinfo.email`, `userinfo.profile` scopes (an empty list also works). Sensitive and restricted scopes must stay empty.
 - [x] **Audience → Test users**: add your own Google accounts.
 - [x] **Clients → Create client** of type **Web application**. JavaScript origin `http://localhost:5173`; redirect URI `https://qihwhgxpfvwvnuobgfbq.supabase.co/auth/v1/callback`. Save the client ID and secret in your password manager.

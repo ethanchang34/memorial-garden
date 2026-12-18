@@ -17,7 +17,7 @@ test.describe('guides', () => {
 
     await page.getByRole('link', { name: /How to write a eulogy/ }).click();
     await expect(page).toHaveURL(/\/guides\/how-to-write-a-eulogy$/);
-    await expect(page).toHaveTitle('How to write a eulogy · Memorial Garden');
+    await expect(page).toHaveTitle('How to write a eulogy · Emberly Grove');
     await expect(
       page.getByRole('heading', { level: 2, name: 'Keep it short and spoken' }),
     ).toBeVisible();

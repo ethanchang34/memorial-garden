@@ -63,7 +63,7 @@ select vault.create_secret('admin@example.com', 'alert_email');
 
 select is(
   private.send_alerts(),
-  'Memorial Garden: 1 report and 1 message',
+  'Emberly Grove: 1 report and 1 message',
   'one email covers the new report and message'
 );
 select is(
@@ -93,7 +93,7 @@ insert into net._http_response (id, status_code, content, created)
   select request_id, 500, 'Server error', now() from private.alert_sends;
 select is(
   private.send_alerts(),
-  'Memorial Garden: 1 report and 1 message',
+  'Emberly Grove: 1 report and 1 message',
   'a refused email is sent again on the next run'
 );
 select is(
@@ -118,12 +118,12 @@ select private.send_alerts();
 update private.alert_sends set created_at = now() - interval '1 hour' where settled_at is null;
 select is(
   private.send_alerts(),
-  'Memorial Garden: 1 message',
+  'Emberly Grove: 1 message',
   'a send with no answer after 30 minutes is tried again'
 );
 
 update public.app_settings set value = 1 where key = 'storage_warn_bytes';
-select is(private.send_alerts(), 'Memorial Garden: storage warning', 'storage nearing the limit sends a warning once');
+select is(private.send_alerts(), 'Emberly Grove: storage warning', 'storage nearing the limit sends a warning once');
 select is(
   (select value from public.app_settings where key = 'storage_alerted_level'),
   1::bigint,
