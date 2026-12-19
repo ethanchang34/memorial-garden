@@ -15,7 +15,7 @@ import {
 import type { Memorial } from '@/core/memorial';
 import { MemoError, memoClock, memosLeft, MEMO_MAX_MS, type VoiceMemo } from '@/core/memos';
 import { useSession } from '@/features/auth/session';
-import { useAuthActions } from '@/features/auth/useAuthActions';
+import { SignInButton } from '@/features/auth/SignInButton';
 import { cn } from '@/lib/utils';
 import { KeepsakeString, PaperSlip, type StringItem } from '../objects/KeepsakeString';
 import { MemoPlayer } from './MemoPlayer';
@@ -314,13 +314,10 @@ function Recorder({
 
 function SignInPrompt() {
   const { t } = useTranslation();
-  const { signIn, pending } = useAuthActions();
   return (
     <div className="flex flex-col items-start gap-3">
       <p className="leading-relaxed">{t('memorial.memos.signInPrompt')}</p>
-      <Button onClick={() => void signIn()} disabled={pending}>
-        {t('auth.signIn')}
-      </Button>
+      <SignInButton />
     </div>
   );
 }

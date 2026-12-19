@@ -59,6 +59,26 @@ async function sha256Hex(value: string): Promise<string> {
 
 export type GoogleCredential = { token: string; nonce: string };
 
+let setup: Promise<void> | null = null;
+let handler: ((credential: GoogleCredential) => void) | null = null;
+
+function initializeOnce(google: GoogleIdentity, clientId: string): Promise<void> {
+  setup ??= (async () => {
+    const nonce = crypto.randomUUID();
+    google.accounts.id.initialize({
+      client_id: clientId,
+      nonce: await sha256Hex(nonce),
+      ux_mode: 'popup',
+      use_fedcm_for_button: true,
+      itp_support: true,
+      callback: (response) => {
+        if (response.credential) handler?.({ token: response.credential, nonce });
+      },
+    });
+  })();
+  return setup;
+}
+
 export async function renderGoogleButton(
   parent: HTMLElement,
   clientId: string,
@@ -67,17 +87,8 @@ export async function renderGoogleButton(
   onCredential: (credential: GoogleCredential) => void,
 ): Promise<void> {
   const google = await loadGoogleIdentity();
-  const nonce = crypto.randomUUID();
-  google.accounts.id.initialize({
-    client_id: clientId,
-    nonce: await sha256Hex(nonce),
-    ux_mode: 'popup',
-    use_fedcm_for_button: true,
-    itp_support: true,
-    callback: (response) => {
-      if (response.credential) onCredential({ token: response.credential, nonce });
-    },
-  });
+  await initializeOnce(google, clientId);
+  handler = onCredential;
   google.accounts.id.renderButton(parent, {
     type: 'standard',
     theme: 'outline',
