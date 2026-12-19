@@ -28,7 +28,7 @@ export function AccountMenu() {
   if (session.status === 'unavailable' || session.status === 'loading') return null;
 
   if (session.status === 'signed-out' || session.status === 'visitor') {
-    if (GOOGLE_CLIENT_ID) return <GoogleSignInButton />;
+    if (GOOGLE_CLIENT_ID) return <GoogleSignInButton short />;
     return (
       <Button variant="secondary" size="small" onClick={() => void signIn()} disabled={pending}>
         {t('auth.signIn')}

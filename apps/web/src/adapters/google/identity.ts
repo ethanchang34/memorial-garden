@@ -63,6 +63,7 @@ export async function renderGoogleButton(
   parent: HTMLElement,
   clientId: string,
   width: number | undefined,
+  text: 'signin' | 'signin_with',
   onCredential: (credential: GoogleCredential) => void,
 ): Promise<void> {
   const google = await loadGoogleIdentity();
@@ -81,7 +82,7 @@ export async function renderGoogleButton(
     type: 'standard',
     theme: 'outline',
     size: 'large',
-    text: 'signin_with',
+    text,
     shape: 'pill',
     logo_alignment: 'left',
     ...(width ? { width } : {}),
