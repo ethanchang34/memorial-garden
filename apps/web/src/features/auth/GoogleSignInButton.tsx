@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { renderGoogleButton } from '@/adapters/google/identity';
 import { useAuthActions } from './useAuthActions';
 
-export const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined;
+import { GOOGLE_CLIENT_ID } from '@/adapters/google/config';
 
 export function GoogleSignInButton({ width, short = false }: { width?: number; short?: boolean }) {
   const services = useServices();

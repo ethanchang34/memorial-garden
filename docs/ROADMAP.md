@@ -138,7 +138,7 @@ Model: [MONETIZATION.md](MONETIZATION.md) (no coins).
 - [x] Final name + domain: **Emberly Grove**, emberlygrove.com (bought and connected 2026-12-19; USPTO search done, no filing for now; [NAMING.md](NAMING.md))
 - [ ] `noindex` header removed at launch
 - [ ] Logo and brand assets (owner request 2026-12-19): browser tab icon (favicon) and home-screen icon, logo on Google's sign-in screen (needs Google brand verification, so do it with the privacy and terms pages), logo on Stripe checkout and receipts, the mark on the link-preview image and social profiles
-- [ ] Sign-in address `auth.emberlygrove.com` instead of `….supabase.co` on Google's sign-in screen: Supabase custom domain add-on ($10/month, needs the $25/month plan), when moving to the paid plan at launch
+- [x] Google's sign-in screen shows the site's own address: Google's own sign-in button in the header and sign-in panels (2026-12-19), instead of the $10/month Supabase custom domain add-on. Revisit the add-on only if the redirect sign-ins that remain need it
 - [ ] Domain + Stripe live mode
 - [ ] Accessibility pass (keyboard, contrast, reduced motion) (automated axe WCAG 2.2 AA checks pass on every main page and dialog, `e2e/accessibility.spec.ts`; still to do: a screen-reader walk-through on iPhone VoiceOver)
 - [ ] Tradition review with people from each tradition (DESIGN §6.12)
@@ -160,6 +160,8 @@ Not started. Each needs research first, then an owner decision on whether it hel
 - [ ] A "Tools and choices" page explaining the system design: each tool used and why (owner request). Drafted as `docs/DESIGN_DECISIONS.md` (2026-12-16); a page on the site is still to do
 - [ ] Hyperframes, for making promotional videos for social media
 - [ ] Sellbird or something similar, for selling to businesses: finding businesses, sending emails, and replying to emails automatically (decide closer to launch: who to sell to, and a separate sending domain)
+
+- [ ] Owner appreciation on keepsakes (owner idea, 2026-12-19): the garden's owner can heart a visitor's note, voice memo, photo or flower message so the person who left it knows the family saw it. Open: owner only, or caretakers or everyone; a quiet mark ("♥ from the family") vs counts (counts and rankings would clash with the calm feel); whether the author gets a notification; which items; undo
 
 ### UI transitions (from a TikTok list; "similar to asking for Apple style")
 

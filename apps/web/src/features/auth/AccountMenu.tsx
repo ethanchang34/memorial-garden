@@ -14,7 +14,8 @@ import { unreadCount } from '@/core/notifications';
 import { useNotifications } from '@/features/notifications/useNotifications';
 import { useMyProfile } from '@/features/profile/useMyProfile';
 import { useSession } from './session';
-import { GOOGLE_CLIENT_ID, GoogleSignInButton } from './GoogleSignInButton';
+import { GOOGLE_CLIENT_ID } from '@/adapters/google/config';
+import { GoogleSignInButton } from './GoogleSignInButton';
 import { useAuthActions } from './useAuthActions';
 
 export function AccountMenu() {

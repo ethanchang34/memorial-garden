@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
-import { GOOGLE_CLIENT_ID, GoogleSignInButton } from './GoogleSignInButton';
+import { GOOGLE_CLIENT_ID } from '@/adapters/google/config';
+import { GoogleSignInButton } from './GoogleSignInButton';
 import { useAuthActions } from './useAuthActions';
 
 export function SignInPrompt({ message }: { message: string }) {

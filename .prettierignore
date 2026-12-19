@@ -3,4 +3,3 @@ dist
 coverage
 pnpm-lock.yaml
 .kiro/skills
-apps/web/public/google-buttons
