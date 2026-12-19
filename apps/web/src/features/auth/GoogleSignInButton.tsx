@@ -6,7 +6,7 @@ import { renderGoogleButton } from '@/adapters/google/identity';
 
 export const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined;
 
-export function GoogleSignInButton({ width = 220 }: { width?: number }) {
+export function GoogleSignInButton({ width }: { width?: number }) {
   const services = useServices();
   const { t } = useTranslation();
   const host = useRef<HTMLDivElement>(null);
