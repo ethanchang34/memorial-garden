@@ -72,9 +72,9 @@ Sign in with the project Gmail. The OAuth screens are under **Google Auth Platfo
 
 - [x] Bought through Cloudflare Registrar with the project Gmail as registrant (contact details hidden), auto-renew on. Click the registrar's verification email within 15 days.
 - [x] Pages → memorial-garden → Custom domains: `emberlygrove.com` and `www.emberlygrove.com` (Cloudflare adds the CNAME records; the pages.dev address keeps working).
-- [ ] Turnstile widget hostnames: add `emberlygrove.com` and `www.emberlygrove.com` (keep localhost and the pages.dev address).
-- [ ] Supabase → Authentication → URL Configuration: Site URL `https://emberlygrove.com`; add redirect URLs `https://emberlygrove.com/**` and `https://www.emberlygrove.com/**` (keep the localhost and pages.dev ones).
-- [ ] Google Auth Platform: Clients → JavaScript origins `https://emberlygrove.com` and `https://www.emberlygrove.com`; Branding → app name "Emberly Grove", home page `https://emberlygrove.com`, authorized domain `emberlygrove.com` (keep `supabase.co`, which sign-in returns to). No logo until brand verification at launch.
+- [x] Turnstile widget hostnames: add `emberlygrove.com` and `www.emberlygrove.com` (keep localhost and the pages.dev address).
+- [x] Supabase → Authentication → URL Configuration: Site URL `https://emberlygrove.com`; add redirect URLs `https://emberlygrove.com/**` and `https://www.emberlygrove.com/**` (keep the localhost and pages.dev ones).
+- [x] Google Auth Platform: client "Supabase" → Authorized JavaScript origins `http://localhost:5173`, `https://emberlygrove.com`, `https://www.emberlygrove.com`, `https://memorial-garden-2ub.pages.dev` (Google's sign-in button only works on these; exact, no wildcards, no trailing slash; keep this list in step with `apps/web/src/adapters/google/config.ts`). Branding → app name "Emberly Grove"; authorized domain `emberlygrove.com` (keep `supabase.co`). No logo until brand verification at launch.
 - [ ] Stripe: business name and website; webhook URL `https://emberlygrove.com/api/stripe/webhook` (same signing secret).
 
 ### Stripe (test mode now → live at launch)

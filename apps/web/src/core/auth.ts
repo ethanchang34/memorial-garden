@@ -6,6 +6,7 @@ export type AuthUser = {
 
 export interface AuthProvider {
   signInWithGoogle(returnTo: string): Promise<void>;
+  signInWithGoogleToken(token: string, nonce: string): Promise<void>;
   resumeSignIn(currentUrl: string): Promise<boolean>;
   signInAsVisitor(captchaToken: string | undefined): Promise<AuthUser>;
   signOut(): Promise<void>;

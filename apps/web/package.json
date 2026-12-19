@@ -8,7 +8,7 @@
     "build": "pnpm typecheck && vite build",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.node.json",
     "test": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test && playwright test -c playwright.google.config.ts"
   },
   "dependencies": {
     "@fontsource/cinzel": "^5.3.1",

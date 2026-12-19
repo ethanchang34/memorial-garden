@@ -190,6 +190,7 @@ Build free, pay once to share ($20 to start, test $29); visitors never pay; no c
 104. [x] Deleting a resting garden, with 30 days to restore (owner decisions, 2026-12-17). On the Edit page of a resting garden, "Delete this garden" asks the owner to type the name exactly. The garden disappears for everyone at once and moves to "Recently deleted" at the bottom of Your gardens, with its erase date and a Restore button; the garden's own page shows the same banner. Restoring brings it back as resting with everything kept. A daily database job erases gardens deleted more than 30 days ago, with their notes, photos, memos and gestures; their files go to the existing storage trash. Shared gardens must be unshared first, and drafts still delete straight away. Tests: 19 pgTAP checks (owner only, name must match, restore window, purge after 30 days, files queued for removal); e2e for deleting with the typed name, the Recently deleted list, restoring, and the banner.
 105. [x] The site is now **Emberly Grove** (owner pick, 2026-12-18; domain emberlygrove.com, to be bought and connected). Renamed everywhere visitors see it: the header, page titles, link previews, the owner alert emails, and the tests. "Emberly Grove" and "Emberly Groves" join "Memorial Garden" as reserved display names (a new migration updates `display_name_problem` and the alert email's subject and sender). Internal names (the `@memorial-garden/*` packages, the Supabase project, the GitHub repo, `memorial-garden-2ub.pages.dev`) stay. Name research and the USPTO search are in NAMING.md.
 106. [x] emberlygrove.com is live (owner bought it through Cloudflare, 2026-12-19) and serves the site on the bare domain and www; the pages.dev address still works. SETUP.md has the remaining owner steps (Turnstile, Supabase, Google, Stripe). Planned for launch (ROADMAP M6): logo and brand assets, and `auth.emberlygrove.com` so Google's sign-in screen stops showing the `….supabase.co` address (Supabase custom domain add-on, $10/month on the paid plan).
+107. [x] Google's own sign-in button (owner: Google's screen showed `qihwhgxpf….supabase.co`, which looked suspicious; tested on a spike branch, iPhone Safari works, 2026-12-19). The header now shows Google's white rounded "Sign in" pill and the sign-in panels show "Sign in with Google"; Google's popup names the site's own address. Google gives the site an ID token that Supabase checks (`signInWithIdToken`); a visitor who lit a candle is linked instead (`linkIdentity` with the token). It only turns on at the origins Google allows (emberlygrove.com, www, pages.dev, localhost); PR previews and blocked-script cases fall back to the redirect sign-in, which also stays on the inline sign-in links. This avoids the $10/month Supabase custom domain. Tests: a second e2e run with a fake Google script (`playwright.google.config.ts`, now part of `pnpm test:e2e`) checks both buttons, the token and nonce sent to Supabase, linking for visitors, and the fallback.
 
 ### Before building further: core-loop test
 
@@ -384,6 +385,11 @@ Use test drafts with obviously fake names; successful payments make them public.
 - [ ] On the iPhone: a plain success fits the screen and comes back to the share window.
 - [ ] Unshare: on a shared garden, Edit → Unshare → confirm. A private window shows "This garden is resting"; your garden shows the banner; Share again brings it back with no payment.
 - [ ] Delete: on a resting garden, Edit → Delete this garden → type the name. It appears under Recently deleted in Your gardens; Restore brings it back as resting. Use this to clean up the test gardens (unshare first).
+
+#### Sign-in (added 2026-12-19)
+
+- [x] iPhone Safari: Google's "Sign in" pill on emberlygrove.com signs you in.
+- [ ] In a private window, light a candle, then sign in with a Google account that has never used the site: you can't light a second candle today (your visitor account was linked).
 
 ### Reminders
 
