@@ -67,3 +67,17 @@ test('a garden shows a calm placeholder while it loads', async ({ page, supabase
   await expect(page.locator('[data-garden-loading]')).toHaveCount(0);
   await expect(page.getByRole('heading', { level: 1, name: 'Slow Garden' })).toBeVisible();
 });
+
+test('the site has a tab icon and a home-screen icon', async ({ page, request }) => {
+  await page.goto('/');
+  for (const [selector, path, type] of [
+    ['link[rel="icon"][type="image/svg+xml"]', '/favicon.svg', 'image/svg+xml'],
+    ['link[rel="icon"][sizes="32x32"]', '/favicon.ico', 'image/'],
+    ['link[rel="apple-touch-icon"]', '/apple-touch-icon.png', 'image/png'],
+  ] as const) {
+    await expect(page.locator(selector)).toHaveAttribute('href', path);
+    const response = await request.get(path);
+    expect(response.status(), path).toBe(200);
+    expect(response.headers()['content-type'], path).toContain(type);
+  }
+});

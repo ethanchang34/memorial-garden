@@ -75,7 +75,8 @@ Sign in with the project Gmail. The OAuth screens are under **Google Auth Platfo
 - [x] Turnstile widget hostnames: add `emberlygrove.com` and `www.emberlygrove.com` (keep localhost and the pages.dev address).
 - [x] Supabase → Authentication → URL Configuration: Site URL `https://emberlygrove.com`; add redirect URLs `https://emberlygrove.com/**` and `https://www.emberlygrove.com/**` (keep the localhost and pages.dev ones).
 - [x] Google Auth Platform: client "Supabase" → Authorized JavaScript origins `http://localhost:5173`, `https://emberlygrove.com`, `https://www.emberlygrove.com`, `https://memorial-garden-2ub.pages.dev` (Google's sign-in button only works on these; exact, no wildcards, no trailing slash; keep this list in step with `apps/web/src/adapters/google/config.ts`). Branding → app name "Emberly Grove"; authorized domain `emberlygrove.com` (keep `supabase.co`). No logo until brand verification at launch.
-- [ ] Stripe: business name and website; webhook URL `https://emberlygrove.com/api/stripe/webhook` (same signing secret).
+- [x] Stripe (sandbox): account name "Emberly Grove" (public business details unlock with live activation); webhook URL `https://emberlygrove.com/api/stripe/webhook` (same signing secret).
+- [x] Supabase Vault secret `site_url` = `https://emberlygrove.com`, so alert emails link to the domain.
 
 ### Stripe (test mode now → live at launch)
 

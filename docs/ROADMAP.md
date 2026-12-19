@@ -137,7 +137,8 @@ Model: [MONETIZATION.md](MONETIZATION.md) (no coins).
 - [x] Daily DB backup Action (encrypted, kept 30 days), test-restored on every run; owner key setup in `docs/OPERATIONS.md`
 - [x] Final name + domain: **Emberly Grove**, emberlygrove.com (bought and connected 2026-12-19; USPTO search done, no filing for now; [NAMING.md](NAMING.md))
 - [ ] `noindex` header removed at launch
-- [ ] Logo and brand assets (owner request 2026-12-19): browser tab icon (favicon) and home-screen icon, logo on Google's sign-in screen (needs Google brand verification, so do it with the privacy and terms pages), logo on Stripe checkout and receipts, the mark on the link-preview image and social profiles
+- [x] Browser tab icon (favicon) and phone home-screen icon: the header's flower, moss on paper (owner pick A on review r26, 2026-12-19)
+- [ ] Logo and brand assets at launch (owner request 2026-12-19): logo on Google's sign-in screen (needs Google brand verification, so do it with the privacy and terms pages), logo on Stripe checkout and receipts, the mark on the link-preview image and social profiles
 - [x] Google's sign-in screen shows the site's own address: Google's own sign-in button in the header and sign-in panels (2026-12-19), instead of the $10/month Supabase custom domain add-on. Revisit the add-on only if the redirect sign-ins that remain need it
 - [ ] Domain + Stripe live mode
 - [ ] Accessibility pass (keyboard, contrast, reduced motion) (automated axe WCAG 2.2 AA checks pass on every main page and dialog, `e2e/accessibility.spec.ts`; still to do: a screen-reader walk-through on iPhone VoiceOver)
