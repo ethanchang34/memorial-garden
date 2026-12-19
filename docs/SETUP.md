@@ -54,7 +54,7 @@ Create each account when its milestone starts; there's no need to sign up for ev
 Sign in with the project Gmail. The OAuth screens are under **Google Auth Platform**.
 
 - [x] Create the project `memorial-garden` (no billing needed).
-- [x] **Get started** (consent screen): app name "Memorial Garden" (rename to "Emberly Grove" with the domain), audience **External**, project email as support and contact address.
+- [x] **Get started** (consent screen): app name "Emberly Grove" (2026-12-19; was "Memorial Garden"), audience **External**, project email as support and contact address.
 - [x] **Data Access**: only the non-sensitive `openid`, `userinfo.email`, `userinfo.profile` scopes (an empty list also works). Sensitive and restricted scopes must stay empty.
 - [x] **Audience → Test users**: add your own Google accounts.
 - [x] **Clients → Create client** of type **Web application**. JavaScript origin `http://localhost:5173`; redirect URI `https://qihwhgxpfvwvnuobgfbq.supabase.co/auth/v1/callback`. Save the client ID and secret in your password manager.
@@ -67,6 +67,15 @@ Sign in with the project Gmail. The OAuth screens are under **Google Auth Platfo
 - [x] Projects `web` (React) and `api` (Hono), error monitoring only. Skip Sentry's setup wizard and agent plugin; the SDK is already wired in the repo.
 - [ ] Web DSN set in Cloudflare Pages as `VITE_SENTRY_DSN` (Production only), then redeploy.
 - [ ] (When the API is deployed) API DSN set on the API Worker as `SENTRY_DSN`. Keep DSNs out of local env files so local errors don't reach Sentry.
+
+### Domain (emberlygrove.com, bought 2026-12-19)
+
+- [x] Bought through Cloudflare Registrar with the project Gmail as registrant (contact details hidden), auto-renew on. Click the registrar's verification email within 15 days.
+- [x] Pages → memorial-garden → Custom domains: `emberlygrove.com` and `www.emberlygrove.com` (Cloudflare adds the CNAME records; the pages.dev address keeps working).
+- [ ] Turnstile widget hostnames: add `emberlygrove.com` and `www.emberlygrove.com` (keep localhost and the pages.dev address).
+- [ ] Supabase → Authentication → URL Configuration: Site URL `https://emberlygrove.com`; add redirect URLs `https://emberlygrove.com/**` and `https://www.emberlygrove.com/**` (keep the localhost and pages.dev ones).
+- [ ] Google Auth Platform: Clients → JavaScript origins `https://emberlygrove.com` and `https://www.emberlygrove.com`; Branding → app name "Emberly Grove", home page `https://emberlygrove.com`, authorized domain `emberlygrove.com` (keep `supabase.co`, which sign-in returns to). No logo until brand verification at launch.
+- [ ] Stripe: business name and website; webhook URL `https://emberlygrove.com/api/stripe/webhook` (same signing secret).
 
 ### Stripe (test mode now → live at launch)
 
