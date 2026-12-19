@@ -135,7 +135,10 @@ Model: [MONETIZATION.md](MONETIZATION.md) (no coins).
 - [x] Incident plan (`docs/OPERATIONS.md`)
 - [ ] Check employer outside-activities policy
 - [x] Daily DB backup Action (encrypted, kept 30 days), test-restored on every run; owner key setup in `docs/OPERATIONS.md`
-- [ ] Final name + domain decided and cleared ([NAMING.md](NAMING.md)), including a USPTO trademark search; rename checklist done; `noindex` header removed
+- [x] Final name + domain: **Emberly Grove**, emberlygrove.com (bought and connected 2026-12-19; USPTO search done, no filing for now; [NAMING.md](NAMING.md))
+- [ ] `noindex` header removed at launch
+- [ ] Logo and brand assets (owner request 2026-12-19): browser tab icon (favicon) and home-screen icon, logo on Google's sign-in screen (needs Google brand verification, so do it with the privacy and terms pages), logo on Stripe checkout and receipts, the mark on the link-preview image and social profiles
+- [ ] Sign-in address `auth.emberlygrove.com` instead of `….supabase.co` on Google's sign-in screen: Supabase custom domain add-on ($10/month, needs the $25/month plan), when moving to the paid plan at launch
 - [ ] Domain + Stripe live mode
 - [ ] Accessibility pass (keyboard, contrast, reduced motion) (automated axe WCAG 2.2 AA checks pass on every main page and dialog, `e2e/accessibility.spec.ts`; still to do: a screen-reader walk-through on iPhone VoiceOver)
 - [ ] Tradition review with people from each tradition (DESIGN §6.12)
