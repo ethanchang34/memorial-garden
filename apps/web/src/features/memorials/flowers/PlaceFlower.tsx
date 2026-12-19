@@ -32,7 +32,7 @@ import {
   type FlowerType,
 } from '@/core/flowers';
 import { useSession } from '@/features/auth/session';
-import { useAuthActions } from '@/features/auth/useAuthActions';
+import { SignInButton } from '@/features/auth/SignInButton';
 import { Bloom } from '@/features/garden/FlowerVases';
 import { playSound } from '@/features/sound/sound';
 import { cn } from '@/lib/utils';
@@ -265,13 +265,10 @@ function summaryText(credits: readonly FlowerCredit[], t: ReturnType<typeof useT
 
 function SignInForMessage() {
   const { t } = useTranslation();
-  const { signIn, pending } = useAuthActions();
   return (
     <div className="bg-muted flex flex-wrap items-center justify-between gap-2 rounded-lg px-4 py-2">
       <p className="text-sm">{t('memorial.flowers.messageSignIn')}</p>
-      <Button variant="ghost" size="small" onClick={() => void signIn()} disabled={pending}>
-        {t('auth.signIn')}
-      </Button>
+      <SignInButton variant="ghost" size="small" />
     </div>
   );
 }

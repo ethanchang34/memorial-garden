@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, memorialRow, test } from './fixtures';
+import { expect, memorialRow, test, type SupabaseMock } from './fixtures';
 
 const SLUG = 'rosa-martinez-2024';
 
@@ -160,3 +160,54 @@ function fakeUserSession() {
     },
   };
 }
+
+async function signInByToken(page: Page, supabase: SupabaseMock) {
+  await page.route('**/auth/v1/token?grant_type=id_token', async (route) => {
+    supabase.signedIn = true;
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(fakeUserSession()),
+    });
+  });
+}
+
+test('writing a note asks to sign in with Google’s button', async ({ page, supabase }) => {
+  supabase.memorials.push(
+    memorialRow({ slug: SLUG, full_name: 'Rosa Martínez', died_date: '2024-07-19' }),
+  );
+  await fakeGoogle(page);
+  await page.goto(`/m/${SLUG}`);
+  await page
+    .getByRole('button', { name: /^Notes( \(\d+\))?$/ })
+    .filter({ visible: true })
+    .click();
+  const string = page.getByRole('dialog', { name: 'Notes' });
+  await string.getByRole('button', { name: 'Write a note' }).click();
+  const prompt = page.getByRole('dialog', { name: 'Write a note' });
+  await expect(prompt.locator('[data-google-button] button')).toHaveText(
+    'Google: Sign in with Google',
+  );
+});
+
+test('Favorite asks to sign in, then saves the favorite', async ({ page, supabase }) => {
+  const memorial = memorialRow({
+    slug: SLUG,
+    full_name: 'Rosa Martínez',
+    died_date: '2024-07-19',
+  });
+  supabase.memorials.push(memorial);
+  await fakeGoogle(page);
+  await signInByToken(page, supabase);
+  await page.goto(`/m/${SLUG}`);
+  await page.getByRole('button', { name: 'Favorite' }).click();
+  const ask = page.getByRole('dialog', { name: 'Favorite' });
+  await expect(ask).toBeVisible();
+  await ask.locator('[data-google-button] button').click();
+  await expect(ask).toHaveCount(0);
+  await expect.poll(() => supabase.favorites).toEqual([memorial.id]);
+  await expect(page.getByRole('button', { name: 'Favorite' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+});

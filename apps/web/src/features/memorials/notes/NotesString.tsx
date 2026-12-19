@@ -9,7 +9,7 @@ import { NumberPop } from '@/components/ui/number-pop';
 import type { Memorial } from '@/core/memorial';
 import type { Note } from '@/core/notes';
 import { useSession } from '@/features/auth/session';
-import { useAuthActions } from '@/features/auth/useAuthActions';
+import { SignInButton } from '@/features/auth/SignInButton';
 import { cn } from '@/lib/utils';
 import { KeepsakeString, PaperSlip, type StringItem } from '../objects/KeepsakeString';
 import { useGrowFrom } from '../objects/useGrowFrom';
@@ -289,13 +289,10 @@ function NotesFilter({
 
 function SignInSlip() {
   const { t } = useTranslation();
-  const { signIn, pending } = useAuthActions();
   return (
     <div className="flex flex-col items-start gap-3">
       <p className="leading-relaxed">{t('memorial.notes.signInPrompt')}</p>
-      <Button onClick={() => void signIn()} disabled={pending}>
-        {t('auth.signIn')}
-      </Button>
+      <SignInButton />
     </div>
   );
 }

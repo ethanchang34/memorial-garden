@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { ReportError, reportReasons, type ReportTarget } from '@/core/reports';
 import { useSession } from '@/features/auth/session';
-import { useAuthActions } from '@/features/auth/useAuthActions';
+import { SignInButton } from '@/features/auth/SignInButton';
 import { cn } from '@/lib/utils';
 import { useReport } from './useReport';
 
@@ -59,7 +59,6 @@ export function ReportForm({
 }) {
   const { t } = useTranslation();
   const session = useSession();
-  const { signIn, pending: signingIn } = useAuthActions();
   const report = useReport();
   const groupId = useId();
   const detailsId = useId();
@@ -77,9 +76,7 @@ export function ReportForm({
       <div className="bg-muted flex flex-col items-start gap-2 rounded-lg p-4" role="group">
         <p className="text-sm">{t(`memorial.report.signInTo.${target}`)}</p>
         <div className="flex gap-2">
-          <Button size="small" onClick={() => void signIn()} disabled={signingIn}>
-            {t('auth.signIn')}
-          </Button>
+          <SignInButton size="small" />
           <Button variant="ghost" size="small" onClick={onDone}>
             {t('common.cancel')}
           </Button>
