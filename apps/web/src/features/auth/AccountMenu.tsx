@@ -14,6 +14,7 @@ import { unreadCount } from '@/core/notifications';
 import { useNotifications } from '@/features/notifications/useNotifications';
 import { useMyProfile } from '@/features/profile/useMyProfile';
 import { useSession } from './session';
+import { GOOGLE_CLIENT_ID, GoogleSignInButton } from './GoogleSignInButton';
 import { useAuthActions } from './useAuthActions';
 
 export function AccountMenu() {
@@ -27,6 +28,7 @@ export function AccountMenu() {
   if (session.status === 'unavailable' || session.status === 'loading') return null;
 
   if (session.status === 'signed-out' || session.status === 'visitor') {
+    if (GOOGLE_CLIENT_ID) return <GoogleSignInButton width={180} />;
     return (
       <Button variant="secondary" size="small" onClick={() => void signIn()} disabled={pending}>
         {t('auth.signIn')}

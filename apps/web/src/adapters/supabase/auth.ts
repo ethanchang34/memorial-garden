@@ -29,6 +29,16 @@ export function createSupabaseAuth(client: AppSupabaseClient): AuthProvider {
       if (error) throw error;
     },
 
+    async signInWithGoogleToken(token, nonce) {
+      const { data } = await client.auth.getSession();
+      if (data.session?.user.is_anonymous) {
+        const linked = await client.auth.linkIdentity({ provider: 'google', token, nonce });
+        if (!linked.error) return;
+      }
+      const { error } = await client.auth.signInWithIdToken({ provider: 'google', token, nonce });
+      if (error) throw error;
+    },
+
     async resumeSignIn(currentUrl) {
       const returnTo = linkConflictReturnUrl(currentUrl);
       if (!returnTo) return false;
